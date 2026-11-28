@@ -71,8 +71,8 @@ $$;
 
 CREATE OR REPLACE FUNCTION select_train_leg_points_by_user_id (
     p_user_id INTEGER_NOTNULL,
-    p_search_start TIMESTAMP WITH TIME ZONE,
-    p_search_end TIMESTAMP WITH TIME ZONE
+    p_start_date TIMESTAMP WITH TIME ZONE,
+    p_end_date TIMESTAMP WITH TIME ZONE
 )
 RETURNS SETOF train_leg_points_out_data
 LANGUAGE sql
@@ -88,11 +88,11 @@ INNER JOIN transport_user_train_leg
 ON transport_user_train_leg.train_leg_id = train_leg_points_view.train_leg_id
 WHERE transport_user_train_leg.user_id = p_user_id
 AND (
-    p_search_start IS NULL
-    OR train_leg_points_view.first_call_time >= p_search_start
+    p_start_date IS NULL
+    OR train_leg_points_view.first_call_time >= p_start_date
 )
 AND (
-    p_search_end IS NULL
-    OR train_leg_points_view.first_call_time < p_search_end
+    p_end_date IS NULL
+    OR train_leg_points_view.first_call_time < p_end_date
 )
 $$;

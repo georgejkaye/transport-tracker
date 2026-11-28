@@ -13,8 +13,8 @@ DROP FUNCTION IF EXISTS select_shortest_transport_user_train_legs_by_user_id CAS
 
 CREATE FUNCTION select_longest_distance_transport_user_train_legs_by_user_id (
     p_user_id INTEGER_NOTNULL,
-    p_search_start TIMESTAMP WITH TIME ZONE,
-    p_search_end TIMESTAMP WITH TIME ZONE,
+    p_start_date TIMESTAMP WITH TIME ZONE,
+    p_end_date TIMESTAMP WITH TIME ZONE,
     p_rows_to_return INTEGER
 )
 RETURNS SETOF transport_user_train_leg_out_data
@@ -34,8 +34,8 @@ SELECT
 FROM (
     SELECT * FROM transport_user_train_leg_view
     WHERE user_id = p_user_id
-    AND (p_search_start IS NULL OR start_datetime >= p_search_start)
-    AND (p_search_end IS NULL OR start_datetime < p_search_end)
+    AND (p_start_date IS NULL OR start_datetime >= p_start_date)
+    AND (p_end_date IS NULL OR start_datetime < p_end_date)
     ORDER BY
         transport_user_train_leg_view.distance DESC,
         transport_user_train_leg_view.start_datetime ASC
@@ -45,8 +45,8 @@ $$;
 
 CREATE FUNCTION select_shortest_distance_transport_user_train_legs_by_user_id (
     p_user_id INTEGER_NOTNULL,
-    p_search_start TIMESTAMP WITH TIME ZONE,
-    p_search_end TIMESTAMP WITH TIME ZONE,
+    p_start_date TIMESTAMP WITH TIME ZONE,
+    p_end_date TIMESTAMP WITH TIME ZONE,
     p_rows_to_return INTEGER
 )
 RETURNS SETOF transport_user_train_leg_out_data
@@ -66,8 +66,8 @@ SELECT
 FROM (
     SELECT * FROM transport_user_train_leg_view
     WHERE user_id = p_user_id
-    AND (p_search_start IS NULL OR start_datetime >= p_search_start)
-    AND (p_search_end IS NULL OR start_datetime < p_search_end)
+    AND (p_start_date IS NULL OR start_datetime >= p_start_date)
+    AND (p_end_date IS NULL OR start_datetime < p_end_date)
     ORDER BY
         transport_user_train_leg_view.distance ASC,
         transport_user_train_leg_view.start_datetime ASC
@@ -77,8 +77,8 @@ $$;
 
 CREATE FUNCTION select_longest_duration_transport_user_train_legs_by_user_id (
     p_user_id INTEGER_NOTNULL,
-    p_search_start TIMESTAMP WITH TIME ZONE,
-    p_search_end TIMESTAMP WITH TIME ZONE,
+    p_start_date TIMESTAMP WITH TIME ZONE,
+    p_end_date TIMESTAMP WITH TIME ZONE,
     p_rows_to_return INTEGER
 )
 RETURNS SETOF transport_user_train_leg_out_data
@@ -98,8 +98,8 @@ SELECT
 FROM (
     SELECT * FROM transport_user_train_leg_view
     WHERE user_id = p_user_id
-    AND (p_search_start IS NULL OR start_datetime >= p_search_start)
-    AND (p_search_end IS NULL OR start_datetime < p_search_end)
+    AND (p_start_date IS NULL OR start_datetime >= p_start_date)
+    AND (p_end_date IS NULL OR start_datetime < p_end_date)
     ORDER BY
         transport_user_train_leg_view.duration DESC,
         transport_user_train_leg_view.start_datetime ASC
@@ -109,8 +109,8 @@ $$;
 
 CREATE FUNCTION select_shortest_duration_transport_user_train_legs_by_user_id (
     p_user_id INTEGER_NOTNULL,
-    p_search_start TIMESTAMP WITH TIME ZONE,
-    p_search_end TIMESTAMP WITH TIME ZONE,
+    p_start_date TIMESTAMP WITH TIME ZONE,
+    p_end_date TIMESTAMP WITH TIME ZONE,
     p_rows_to_return INTEGER
 )
 RETURNS SETOF transport_user_train_leg_out_data
@@ -130,8 +130,8 @@ SELECT
 FROM (
     SELECT * FROM transport_user_train_leg_view
     WHERE user_id = p_user_id
-    AND (p_search_start IS NULL OR start_datetime >= p_search_start)
-    AND (p_search_end IS NULL OR start_datetime < p_search_end)
+    AND (p_start_date IS NULL OR start_datetime >= p_start_date)
+    AND (p_end_date IS NULL OR start_datetime < p_end_date)
     ORDER BY
         transport_user_train_leg_view.duration ASC,
         transport_user_train_leg_view.start_datetime ASC
@@ -141,8 +141,8 @@ $$;
 
 CREATE FUNCTION select_longest_delay_transport_user_train_legs_by_user_id (
     p_user_id INTEGER_NOTNULL,
-    p_search_start TIMESTAMP WITH TIME ZONE,
-    p_search_end TIMESTAMP WITH TIME ZONE,
+    p_start_date TIMESTAMP WITH TIME ZONE,
+    p_end_date TIMESTAMP WITH TIME ZONE,
     p_rows_to_return INTEGER
 )
 RETURNS SETOF transport_user_train_leg_out_data
@@ -162,8 +162,8 @@ SELECT
 FROM (
     SELECT * FROM transport_user_train_leg_view
     WHERE user_id = p_user_id
-    AND (p_search_start IS NULL OR start_datetime >= p_search_start)
-    AND (p_search_end IS NULL OR start_datetime < p_search_end)
+    AND (p_start_date IS NULL OR start_datetime >= p_start_date)
+    AND (p_end_date IS NULL OR start_datetime < p_end_date)
     ORDER BY
         transport_user_train_leg_view.delay DESC,
         transport_user_train_leg_view.start_datetime ASC
@@ -173,8 +173,8 @@ $$;
 
 CREATE FUNCTION select_shortest_delay_transport_user_train_legs_by_user_id (
     p_user_id INTEGER_NOTNULL,
-    p_search_start TIMESTAMP WITH TIME ZONE,
-    p_search_end TIMESTAMP WITH TIME ZONE,
+    p_start_date TIMESTAMP WITH TIME ZONE,
+    p_end_date TIMESTAMP WITH TIME ZONE,
     p_rows_to_return INTEGER
 )
 RETURNS SETOF transport_user_train_leg_out_data
@@ -194,8 +194,8 @@ SELECT
 FROM (
     SELECT * FROM transport_user_train_leg_view
     WHERE user_id = p_user_id
-    AND (p_search_start IS NULL OR start_datetime >= p_search_start)
-    AND (p_search_end IS NULL OR start_datetime < p_search_end)
+    AND (p_start_date IS NULL OR start_datetime >= p_start_date)
+    AND (p_end_date IS NULL OR start_datetime < p_end_date)
     ORDER BY
         transport_user_train_leg_view.delay ASC,
         transport_user_train_leg_view.start_datetime ASC
@@ -205,8 +205,8 @@ $$;
 
 CREATE FUNCTION select_transport_user_train_leg_stats_by_user_id (
     p_user_id INTEGER_NOTNULL,
-    p_search_start TIMESTAMP WITH TIME ZONE,
-    p_search_end TIMESTAMP WITH TIME ZONE,
+    p_start_date TIMESTAMP WITH TIME ZONE,
+    p_end_date TIMESTAMP WITH TIME ZONE,
     p_rows_to_return INTEGER
 )
 RETURNS SETOF transport_user_train_leg_stats
@@ -232,8 +232,8 @@ transport_user_train_leg_longest_distance_view AS (
     FROM (
         SELECT * FROM transport_user_train_leg_view
         WHERE user_id = p_user_id
-        AND (p_search_start IS NULL OR start_datetime >= p_search_start)
-        AND (p_search_end IS NULL OR start_datetime < p_search_end)
+        AND (p_start_date IS NULL OR start_datetime >= p_start_date)
+        AND (p_end_date IS NULL OR start_datetime < p_end_date)
         ORDER BY transport_user_train_leg_view.distance DESC
         LIMIT p_rows_to_return
     )
@@ -256,8 +256,8 @@ transport_user_train_leg_shortest_distance_view AS (
     FROM (
         SELECT * FROM transport_user_train_leg_view
         WHERE user_id = p_user_id
-        AND (p_search_start IS NULL OR start_datetime >= p_search_start)
-        AND (p_search_end IS NULL OR start_datetime < p_search_end)
+        AND (p_start_date IS NULL OR start_datetime >= p_start_date)
+        AND (p_end_date IS NULL OR start_datetime < p_end_date)
         ORDER BY transport_user_train_leg_view.distance ASC
         LIMIT p_rows_to_return
     )
@@ -280,8 +280,8 @@ transport_user_train_leg_longest_duration_view AS (
     FROM (
         SELECT * FROM transport_user_train_leg_view
         WHERE user_id = p_user_id
-        AND (p_search_start IS NULL OR start_datetime >= p_search_start)
-        AND (p_search_end IS NULL OR start_datetime < p_search_end)
+        AND (p_start_date IS NULL OR start_datetime >= p_start_date)
+        AND (p_end_date IS NULL OR start_datetime < p_end_date)
         ORDER BY transport_user_train_leg_view.duration DESC
         LIMIT p_rows_to_return
     )
@@ -304,8 +304,8 @@ transport_user_train_leg_shortest_duration_view AS (
     FROM (
         SELECT * FROM transport_user_train_leg_view
         WHERE user_id = p_user_id
-        AND (p_search_start IS NULL OR start_datetime >= p_search_start)
-        AND (p_search_end IS NULL OR start_datetime < p_search_end)
+        AND (p_start_date IS NULL OR start_datetime >= p_start_date)
+        AND (p_end_date IS NULL OR start_datetime < p_end_date)
         ORDER BY transport_user_train_leg_view.duration ASC
         LIMIT p_rows_to_return
     )
@@ -328,8 +328,8 @@ transport_user_train_leg_longest_delay_view AS (
     FROM (
         SELECT * FROM transport_user_train_leg_view
         WHERE user_id = p_user_id
-        AND (p_search_start IS NULL OR start_datetime >= p_search_start)
-        AND (p_search_end IS NULL OR start_datetime < p_search_end)
+        AND (p_start_date IS NULL OR start_datetime >= p_start_date)
+        AND (p_end_date IS NULL OR start_datetime < p_end_date)
         ORDER BY transport_user_train_leg_view.delay DESC
         LIMIT p_rows_to_return
     )
@@ -352,8 +352,8 @@ transport_user_train_leg_shortest_delay_view AS (
     FROM (
         SELECT * FROM transport_user_train_leg_view
         WHERE user_id = p_user_id
-        AND (p_search_start IS NULL OR start_datetime >= p_search_start)
-        AND (p_search_end IS NULL OR start_datetime < p_search_end)
+        AND (p_start_date IS NULL OR start_datetime >= p_start_date)
+        AND (p_end_date IS NULL OR start_datetime < p_end_date)
         ORDER BY transport_user_train_leg_view.delay ASC
         LIMIT p_rows_to_return
     )
@@ -389,8 +389,8 @@ FROM (
         MIN(delay) AS shortest_delay
     FROM transport_user_train_leg_view
     WHERE user_id = p_user_id
-    AND (p_search_start IS NULL OR start_datetime >= p_search_start)
-    AND (p_search_end IS NULL OR start_datetime < p_search_end)
+    AND (p_start_date IS NULL OR start_datetime >= p_start_date)
+    AND (p_end_date IS NULL OR start_datetime < p_end_date)
 ) train_leg_stat
 CROSS JOIN transport_user_train_leg_longest_distance_view longest_distance_leg
 CROSS JOIN transport_user_train_leg_shortest_distance_view shortest_distance_leg
@@ -402,8 +402,8 @@ $$;
 
 CREATE FUNCTION select_transport_user_train_legs_by_user_id_count (
     p_user_id INTEGER_NOTNULL,
-    p_search_start TIMESTAMP WITH TIME ZONE,
-    p_search_end TIMESTAMP WITH TIME ZONE
+    p_start_date TIMESTAMP WITH TIME ZONE,
+    p_end_date TIMESTAMP WITH TIME ZONE
 )
 RETURNS SETOF train_leg_count_result
 LANGUAGE sql
@@ -412,16 +412,16 @@ $$
 SELECT COUNT(*)
 FROM transport_user_train_leg_view
 WHERE user_id = p_user_id
-AND (p_search_start IS NULL OR start_datetime >= p_search_start)
-AND (p_search_end IS NULL OR start_datetime < p_search_end);
+AND (p_start_date IS NULL OR start_datetime >= p_start_date)
+AND (p_end_date IS NULL OR start_datetime < p_end_date);
 $$;
 
 CREATE FUNCTION select_transport_user_train_legs_by_user_id_desc (
     p_user_id INTEGER_NOTNULL,
     p_rows_to_return INTEGER,
     p_first_row INTEGER,
-    p_search_start TIMESTAMP WITH TIME ZONE,
-    p_search_end TIMESTAMP WITH TIME ZONE
+    p_start_date TIMESTAMP WITH TIME ZONE,
+    p_end_date TIMESTAMP WITH TIME ZONE
 )
 RETURNS SETOF transport_user_train_leg_out_data
 LANGUAGE sql
@@ -453,8 +453,8 @@ FROM (
         delay
     FROM transport_user_train_leg_view
     WHERE user_id = p_user_id
-    AND (p_search_start IS NULL OR start_datetime >= p_search_start)
-    AND (p_search_end IS NULL OR start_datetime < p_search_end)
+    AND (p_start_date IS NULL OR start_datetime >= p_start_date)
+    AND (p_end_date IS NULL OR start_datetime < p_end_date)
     ORDER BY start_datetime DESC
 )
 WHERE (p_first_row IS NULL OR rownum >= p_first_row + 1)
@@ -468,8 +468,8 @@ CREATE FUNCTION select_transport_user_train_legs_by_user_id_asc (
     p_user_id INTEGER_NOTNULL,
     p_rows_to_return INTEGER,
     p_first_row INTEGER,
-    p_search_start TIMESTAMP WITH TIME ZONE,
-    p_search_end TIMESTAMP WITH TIME ZONE
+    p_start_date TIMESTAMP WITH TIME ZONE,
+    p_end_date TIMESTAMP WITH TIME ZONE
 )
 RETURNS SETOF transport_user_train_leg_out_data
 LANGUAGE sql
@@ -501,8 +501,8 @@ FROM (
         delay
     FROM transport_user_train_leg_view
     WHERE user_id = p_user_id
-    AND (p_search_start IS NULL OR start_datetime >= p_search_start)
-    AND (p_search_end IS NULL OR start_datetime < p_search_end)
+    AND (p_start_date IS NULL OR start_datetime >= p_start_date)
+    AND (p_end_date IS NULL OR start_datetime < p_end_date)
     ORDER BY start_datetime ASC
 )
 WHERE (p_first_row IS NULL OR rownum >= p_first_row + 1)
@@ -514,8 +514,8 @@ $$;
 
 CREATE FUNCTION select_longest_transport_user_train_legs_by_user_id (
     p_user_id INTEGER_NOTNULL,
-    p_search_start TIMESTAMP WITH TIME ZONE,
-    p_search_end TIMESTAMP WITH TIME ZONE,
+    p_start_date TIMESTAMP WITH TIME ZONE,
+    p_end_date TIMESTAMP WITH TIME ZONE,
     p_rows_to_return INTEGER
 )
 RETURNS SETOF transport_user_train_leg_out_data
@@ -534,16 +534,16 @@ SELECT
     delay
 FROM transport_user_train_leg_view
 WHERE user_id = p_user_id
-AND (p_search_start IS NULL OR start_datetime >= p_search_start)
-AND (p_search_end IS NULL OR start_datetime < p_search_end)
+AND (p_start_date IS NULL OR start_datetime >= p_start_date)
+AND (p_end_date IS NULL OR start_datetime < p_end_date)
 ORDER BY distance DESC
 LIMIT p_rows_to_return;
 $$;
 
 CREATE FUNCTION select_shortest_transport_user_train_legs_by_user_id (
     p_user_id INTEGER_NOTNULL,
-    p_search_start TIMESTAMP WITH TIME ZONE,
-    p_search_end TIMESTAMP WITH TIME ZONE,
+    p_start_date TIMESTAMP WITH TIME ZONE,
+    p_end_date TIMESTAMP WITH TIME ZONE,
     p_rows_to_return INTEGER
 )
 RETURNS SETOF transport_user_train_leg_out_data
@@ -562,8 +562,8 @@ SELECT
     delay
 FROM transport_user_train_leg_view
 WHERE user_id = p_user_id
-AND (p_search_start IS NULL OR start_datetime >= p_search_start)
-AND (p_search_end IS NULL OR start_datetime < p_search_end)
+AND (p_start_date IS NULL OR start_datetime >= p_start_date)
+AND (p_end_date IS NULL OR start_datetime < p_end_date)
 ORDER BY distance ASC
 LIMIT p_rows_to_return;
 $$;

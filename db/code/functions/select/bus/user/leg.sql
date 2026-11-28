@@ -19,8 +19,8 @@ $$;
 
 CREATE OR REPLACE FUNCTION select_bus_leg_user_details_by_user_id_and_datetime (
     p_user_id INTEGER_NOTNULL,
-    p_search_start TIMESTAMP_NOTNULL,
-    p_search_end TIMESTAMP_NOTNULL
+    p_start_date TIMESTAMP_NOTNULL,
+    p_end_date TIMESTAMP_NOTNULL
 )
 RETURNS SETOF bus_leg_summary
 LANGUAGE sql
@@ -39,16 +39,16 @@ WHERE transport_user_bus_leg_summary_view.user_id = p_user_id
 AND COALESCE(
     (transport_user_bus_leg_summary_view.board_stop).plan_dep,
     (transport_user_bus_leg_summary_view.board_stop).act_dep
-) >= p_search_start
+) >= p_start_date
 AND COALESCE(
     (transport_user_bus_leg_summary_view.alight_stop).plan_arr,
     (transport_user_bus_leg_summary_view.alight_stop).act_arr
-) < p_search_end;
+) < p_end_date;
 $$;
 
 CREATE OR REPLACE FUNCTION select_bus_leg_user_details_by_user_id_and_start_datetime (
     p_user_id INTEGER_NOTNULL,
-    p_search_start TIMESTAMP_NOTNULL
+    p_start_date TIMESTAMP_NOTNULL
 )
 RETURNS SETOF bus_leg_summary
 LANGUAGE sql
@@ -67,12 +67,12 @@ WHERE transport_user_bus_leg_summary_view.user_id = p_user_id
 AND COALESCE(
     (transport_user_bus_leg_summary_view.board_stop).plan_dep,
     (transport_user_bus_leg_summary_view.board_stop).act_dep
-) >= p_search_start;
+) >= p_start_date;
 $$;
 
 CREATE OR REPLACE FUNCTION select_bus_leg_user_details_by_user_id_and_end_datetime (
     p_user_id INTEGER_NOTNULL,
-    p_search_end TIMESTAMP_NOTNULL
+    p_end_date TIMESTAMP_NOTNULL
 )
 RETURNS SETOF bus_leg_summary
 LANGUAGE sql
@@ -91,7 +91,7 @@ WHERE transport_user_bus_leg_summary_view.user_id = p_user_id
 AND COALESCE(
     (transport_user_bus_leg_summary_view.alight_stop).plan_arr,
     (transport_user_bus_leg_summary_view.alight_stop).act_arr
-) < p_search_end;
+) < p_end_date;
 $$;
 
 CREATE OR REPLACE FUNCTION select_bus_leg_user_details_by_user_id_and_leg_id (
