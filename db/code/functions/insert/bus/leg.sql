@@ -6,10 +6,10 @@ LANGUAGE plpgsql
 AS
 $$
 DECLARE
-    v_bus_journey bus_journey_in_data_notnull;
-    v_bus_journey_ids INTEGER_NOTNULL[] := '{}';
-    v_bus_journey_id INTEGER_NOTNULL;
-    v_bus_leg_id INTEGER_NOTNULL := 0;
+    v_bus_journey bus_leg_journey_in_data;
+    v_bus_journey_ids INTEGER[];
+    v_bus_journey_id INTEGER;
+    v_bus_leg_id INTEGER;
 BEGIN
     INSERT INTO bus_leg DEFAULT VALUES
     RETURNING bus_leg_id INTO v_bus_leg_id;
@@ -69,6 +69,7 @@ BEGIN
 
     RAISE LOG 'Inserted bus_leg_id: %', v_bus_leg_id;
 
-    RETURN QUERY SELECT v_bus_leg_id;
+    RETURN QUERY
+    SELECT v_bus_leg_id::INTEGER_NOTNULL;
 END;
 $$;
