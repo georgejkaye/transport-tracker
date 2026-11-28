@@ -53,21 +53,33 @@ BEGIN
 END;
 $$;
 
-INSERT INTO bus_leg_journey (
-    bus_leg_id,
-    bus_journey_id
-)
-SELECT
-    bus_leg_id,
-    bus_journey_id
-FROM bus_leg
-WHERE NOT EXISTS (
-    SELECT 1
-    FROM bus_leg_journey
-    WHERE bus_leg_journey.bus_leg_id = bus_leg_id
-    AND bus_leg_journey.bus_journey_id = bus_journey_id
-)
-ON CONFLICT DO NOTHING;
+DO $$
+BEGIN
+    IF EXISTS (
+        SELECT 1
+        FROM information_schema.columns
+        WHERE table_schema = current_schema()
+        AND table_name = 'bus_leg'
+        AND column_name = 'bus_journey_id'
+    ) THEN
+        INSERT INTO bus_leg_journey (
+            bus_leg_id,
+            bus_journey_id
+        )
+        SELECT
+            bus_leg_id,
+            bus_journey_id
+        FROM bus_leg
+        WHERE NOT EXISTS (
+            SELECT 1
+            FROM bus_leg_journey
+            WHERE bus_leg_journey.bus_leg_id = bus_leg_id
+            AND bus_leg_journey.bus_journey_id = bus_journey_id
+        )
+        ON CONFLICT DO NOTHING;
+    END IF;
+END;
+$$;
 
 -- join up bus legs that break over birmingham bus mall ms8 (281514) and square peg (281483)
 
