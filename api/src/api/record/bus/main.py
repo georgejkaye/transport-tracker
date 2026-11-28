@@ -1,14 +1,6 @@
 from datetime import datetime, timedelta
 from typing import Optional
 
-from api.record.bus.call import (
-    AlightAtCall,
-    AlightOption,
-    RemainOnBoard,
-    string_of_alight_option,
-)
-from api.record.bus.stop import get_stop_name_variations
-from api.record.bus.vehicle import get_and_insert_new_bus_vehicle_from_input
 from psycopg import Connection
 
 from api.data.bus.pages.bustimes import accept_bustimes_cookies
@@ -48,6 +40,14 @@ from api.db.types.bus.operator import BusOperatorDetails
 from api.db.types.bus.stop import BusStopDetails
 from api.db.types.bus.vehicle import BusVehicleDetails
 from api.db.types.register import register_types
+from api.record.bus.call import (
+    AlightAtCall,
+    AlightOption,
+    RemainOnBoard,
+    string_of_alight_option,
+)
+from api.record.bus.stop import get_stop_name_variations
+from api.record.bus.vehicle import get_and_insert_new_bus_vehicle_from_input
 from api.record.classes import BustimesJourneyData
 from api.record.user import get_users_from_input
 from api.utils.database import connect_with_env
@@ -96,10 +96,11 @@ def get_bus_stop_from_input(
 
 
 def get_bus_stop_departure_from_input(
+    stop_name: str,
     departures: list[BusStopDeparture],
 ) -> Optional[BusStopDeparture]:
     departure_choice = get_choice_from_input_paginate(
-        "Select departure",
+        f"Select departure from {stop_name}",
         departures,
         display=short_string_of_bus_stop_departure,
     )
@@ -108,16 +109,6 @@ def get_bus_stop_departure_from_input(
             return departure
         case _:
             return None
-
-
-def string_of_bus_call_in(bus_call: BusCallInData) -> str:
-    if bus_call.plan_arr is not None:
-        time_string = f" arr {bus_call.plan_arr.strftime('%H:%M')}"
-    else:
-        time_string = ""
-    if bus_call.plan_dep is not None:
-        time_string = f"{time_string} dep {bus_call.plan_dep.strftime('%H:%M')}"
-    return f"{bus_call.stop_name}{time_string}"
 
 
 def get_alight_call_from_input(
@@ -360,7 +351,7 @@ def _get_departure_from_bus_stop(
     if len(departures) == 0:
         print_information("No departures from bus stop")
         return None
-    return get_bus_stop_departure_from_input(departures)
+    return get_bus_stop_departure_from_input(board_stop.stop_name, departures)
 
 
 def _get_bus_journey_from_input(
@@ -426,7 +417,7 @@ def get_bus_leg_from_input(conn: Connection) -> Optional[BusLegInData]:
                 print_error("Could not get departure")
                 return None
             journey_and_alight = _get_bus_journey_from_input(
-                driver, departure, board_stop
+                driver, departure, current_departure_stop
             )
             if journey_and_alight is None:
                 print_error("Could not get journey")
@@ -448,7 +439,7 @@ def get_bus_leg_from_input(conn: Connection) -> Optional[BusLegInData]:
                 call_time = alight_call.plan_arr
             leg_journey = BusLegJourneyInData(
                 journey,
-                board_stop.atco_code,
+                current_departure_stop.atco_code,
                 departure.dep_time,
                 alight_call.stop_atco,
                 call_time,
@@ -457,14 +448,15 @@ def get_bus_leg_from_input(conn: Connection) -> Optional[BusLegInData]:
             match alight_option:
                 case RemainOnBoard():
                     current_departure_datetime = call_time
-                    current_departure_stop = (
-                        select_bus_stop_details_by_atco_fetchone(
-                            conn, alight_call.stop_atco
-                        )
+                    next_stop = select_bus_stop_details_by_atco_fetchone(
+                        conn, alight_call.stop_atco
                     )
-                    if current_departure_stop is None:
-                        print_error("Could not get departure stop")
+                    if next_stop is None:
+                        print_error(
+                            f"Could not get departure stop {alight_call.stop_atco}"
+                        )
                         return None
+                    current_departure_stop = next_stop
                 case _:
                     pass
 
