@@ -83,6 +83,39 @@ ON bus_vehicle.bus_operator_id = bus_vehicle_operator.bus_operator_id
 LEFT JOIN bus_model
 ON bus_vehicle.bus_model_id = bus_model.bus_model_id
 INNER JOIN (
+    WITH ordered_leg_journeys AS (
+        SELECT
+            bus_leg_journey.bus_leg_id,
+            bus_leg_journey.alight_call_id,
+            LEAD(bus_leg_journey.board_call_id) OVER (
+                PARTITION BY bus_leg_journey.bus_leg_id
+                ORDER BY
+                    COALESCE(
+                        board_call.plan_dep,
+                        board_call.plan_arr,
+                        board_call.act_dep,
+                        board_call.act_arr
+                    ),
+                    bus_leg_journey.bus_leg_journey_id
+            ) AS next_board_call_id
+        FROM bus_leg_journey
+        INNER JOIN bus_call board_call
+        ON bus_leg_journey.board_call_id = board_call.bus_call_id
+    ),
+    merged_transfer_calls AS (
+        SELECT
+            ordered_leg_journeys.bus_leg_id,
+            ordered_leg_journeys.alight_call_id,
+            next_board_call.bus_call_id AS next_board_call_id,
+            next_board_call.plan_dep,
+            next_board_call.act_dep
+        FROM ordered_leg_journeys
+        INNER JOIN bus_call alight_call
+        ON ordered_leg_journeys.alight_call_id = alight_call.bus_call_id
+        INNER JOIN bus_call next_board_call
+        ON ordered_leg_journeys.next_board_call_id = next_board_call.bus_call_id
+        AND alight_call.bus_stop_id = next_board_call.bus_stop_id
+    )
     SELECT
         bus_leg_journey.bus_leg_id,
         ARRAY_AGG (
@@ -98,11 +131,18 @@ INNER JOIN (
                 )::bus_call_stop_details,
                 bus_call.plan_arr,
                 bus_call.act_arr,
-                bus_call.plan_dep,
-                bus_call.act_dep
+                COALESCE(
+                    merged_transfer_calls.plan_dep,
+                    bus_call.plan_dep
+                ),
+                COALESCE(
+                    merged_transfer_calls.act_dep,
+                    bus_call.act_dep
+                )
             )::bus_call_details
             ORDER BY
                 COALESCE(
+                    merged_transfer_calls.plan_dep,
                     bus_call.plan_dep,
                     bus_call.plan_arr,
                     bus_call.act_dep,
@@ -112,15 +152,26 @@ INNER JOIN (
         ) AS leg_calls
     FROM bus_leg_journey
     INNER JOIN bus_call start_call
-    ON bus_leg_journey.start_call_id = start_call.bus_call_id
-    INNER JOIN bus_call end_call
-    ON bus_leg_journey.end_call_id = end_call.bus_call_id
+    ON bus_leg_journey.board_call_id = start_call.bus_call_id
+    INNER JOIN bus_call alight_call
+    ON bus_leg_journey.alight_call_id = alight_call.bus_call_id
     INNER JOIN bus_call
     ON bus_call.bus_journey_id = bus_leg_journey.bus_journey_id
-    AND bus_call.call_index >= start_call.call_index
-    AND bus_call.call_index <= end_call.call_index
+    AND COALESCE(bus_call.plan_arr, bus_call.plan_dep)
+        >= COALESCE(start_call.plan_arr, start_call.plan_dep)
+    AND COALESCE(bus_call.plan_arr, bus_call.plan_dep)
+        <= COALESCE(alight_call.plan_arr, alight_call.plan_dep)
+    LEFT JOIN merged_transfer_calls
+    ON merged_transfer_calls.bus_leg_id = bus_leg_journey.bus_leg_id
+    AND merged_transfer_calls.alight_call_id = bus_call.bus_call_id
     INNER JOIN bus_stop
     ON bus_call.bus_stop_id = bus_stop.bus_stop_id
+    WHERE NOT EXISTS (
+        SELECT 1
+        FROM merged_transfer_calls
+        WHERE merged_transfer_calls.bus_leg_id = bus_leg_journey.bus_leg_id
+        AND merged_transfer_calls.next_board_call_id = bus_call.bus_call_id
+    )
     GROUP BY bus_leg_journey.bus_leg_id
 ) leg_call_summary
 ON transport_user_bus_leg.bus_leg_id = leg_call_summary.bus_leg_id
