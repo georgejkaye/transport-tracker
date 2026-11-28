@@ -35,21 +35,25 @@ BEGIN
             (
                 SELECT bus_call_id
                 FROM bus_call
+                INNER JOIN bus_stop
+                ON bus_call.bus_stop_id = bus_stop.bus_stop_id
                 WHERE bus_journey_id = v_bus_journey_id
-                AND stop_atco = v_bus_journey.start_atco
+                AND atco_code = v_bus_journey.board_atco
                 AND (
-                    plan_dep = v_bus_journey.start_time
-                    OR plan_arr = v_bus_journey.start_time
+                    plan_dep = v_bus_journey.board_time
+                    OR plan_arr = v_bus_journey.board_time
                 )
             ),
             (
                 SELECT bus_call_id
                 FROM bus_call
+                INNER JOIN bus_stop
+                ON bus_call.bus_stop_id = bus_stop.bus_stop_id
                 WHERE bus_journey_id = v_bus_journey_id
-                AND stop_atco = v_bus_journey.end_atco
+                AND atco_code = v_bus_journey.alight_atco
                 AND (
-                    plan_dep = v_bus_journey.start_time
-                    OR plan_arr = v_bus_journey.start_time
+                    plan_dep = v_bus_journey.alight_time
+                    OR plan_arr = v_bus_journey.alight_time
                 )
             )
         );

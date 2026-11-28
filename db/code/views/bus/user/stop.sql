@@ -38,11 +38,11 @@ WITH leg_stop_call AS (
     INNER JOIN bus_leg_summary_view
     ON bus_leg.bus_leg_id = bus_leg_summary_view.bus_leg_id
     INNER JOIN bus_call board_call
-    ON bus_leg_journey.start_call_id = board_call.bus_call_id
+    ON bus_leg_journey.board_call_id = board_call.bus_call_id
     INNER JOIN bus_stop board_stop
     ON board_call.bus_stop_id = board_stop.bus_stop_id
     INNER JOIN bus_call alight_call
-    ON bus_leg_journey.end_call_id = alight_call.bus_call_id
+    ON bus_leg_journey.alight_call_id = alight_call.bus_call_id
     INNER JOIN bus_stop alight_stop
     ON alight_call.bus_stop_id = alight_stop.bus_stop_id
     WHERE COALESCE(

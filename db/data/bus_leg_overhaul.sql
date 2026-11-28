@@ -2,12 +2,12 @@ CREATE TABLE IF NOT EXISTS bus_leg_journey (
     bus_leg_journey_id SERIAL PRIMARY KEY,
     bus_leg_id INTEGER NOT NULL,
     bus_journey_id INTEGER NOT NULL,
-    start_call_id INTEGER NOT NULL,
-    end_call_id INTEGER NOT NULL,
+    board_call_id INTEGER NOT NULL,
+    alight_call_id INTEGER NOT NULL,
     FOREIGN KEY(bus_leg_id) REFERENCES bus_leg(bus_leg_id),
     FOREIGN KEY(bus_journey_id) REFERENCES bus_journey(bus_journey_id),
-    FOREIGN KEY(start_call_id) REFERENCES bus_call(bus_call_id),
-    FOREIGN KEY(end_call_id) REFERENCES bus_call(bus_call_id),
+    FOREIGN KEY(board_call_id) REFERENCES bus_call(bus_call_id),
+    FOREIGN KEY(alight_call_id) REFERENCES bus_call(bus_call_id),
     UNIQUE (bus_leg_id, bus_journey_id)
 );
 
@@ -23,8 +23,8 @@ BEGIN
         INSERT INTO bus_leg_journey (
             bus_leg_id,
             bus_journey_id,
-            start_call_id,
-            end_call_id
+            board_call_id,
+            alight_call_id
         )
         SELECT
             bus_leg_id,
@@ -86,7 +86,7 @@ BEGIN
             COALESCE(plan_arr, plan_dep) AS arr
         FROM bus_leg_journey
         INNER JOIN bus_call
-        ON bus_leg_journey.end_call_id = bus_call.bus_call_id
+        ON bus_leg_journey.alight_call_id = bus_call.bus_call_id
         WHERE bus_call.bus_stop_id IN (281514, 281483)
     ) alight
     INNER JOIN (
@@ -97,7 +97,7 @@ BEGIN
             plan_dep AS dep
         FROM bus_leg_journey
         INNER JOIN bus_call
-        ON bus_leg_journey.start_call_id = bus_call.bus_call_id
+        ON bus_leg_journey.board_call_id = bus_call.bus_call_id
         WHERE bus_call.bus_stop_id IN (281514, 281483)
     ) board
     ON (EXTRACT(EPOCH FROM (board.dep - alight.arr))) BETWEEN 0 AND 600
@@ -113,14 +113,14 @@ BEGIN
     INSERT INTO bus_leg_journey (
         bus_leg_id,
         bus_journey_id,
-        start_call_id,
-        end_call_id
+        board_call_id,
+        alight_call_id
     )
     SELECT
         arr_leg_id,
         dep_journey_id,
-        dep_start_call_id,
-        dep_end_call_id
+        dep_board_call_id,
+        dep_alight_call_id
     FROM (
         SELECT
             bus_leg_id AS arr_leg_id,
@@ -129,20 +129,20 @@ BEGIN
             COALESCE(plan_arr, plan_dep) AS arr
         FROM bus_leg_journey
         INNER JOIN bus_call
-        ON bus_leg_journey.end_call_id = bus_call.bus_call_id
+        ON bus_leg_journey.alight_call_id = bus_call.bus_call_id
         WHERE bus_call.bus_stop_id IN (281514, 281483)
     ) alight
     INNER JOIN (
         SELECT
             bus_leg_id AS dep_leg_id,
             bus_stop_id AS dep_stop_id,
-            bus_leg_journey.start_call_id AS dep_start_call_id,
-            bus_leg_journey.end_call_id AS dep_end_call_id,
+            bus_leg_journey.board_call_id AS dep_board_call_id,
+            bus_leg_journey.alight_call_id AS dep_alight_call_id,
             bus_leg_journey.bus_journey_id AS dep_journey_id,
             plan_dep AS dep
         FROM bus_leg_journey
         INNER JOIN bus_call
-        ON bus_leg_journey.start_call_id = bus_call.bus_call_id
+        ON bus_leg_journey.board_call_id = bus_call.bus_call_id
         WHERE bus_call.bus_stop_id IN (281514, 281483)
     ) board
     ON (EXTRACT(EPOCH FROM (board.dep - alight.arr))) BETWEEN 0 AND 600

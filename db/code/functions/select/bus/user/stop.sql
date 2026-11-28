@@ -83,11 +83,11 @@ LEFT JOIN LATERAL (
     ON bus_leg_journey.bus_leg_id = stop_leg.bus_leg_id
     AND bus_leg_journey.bus_journey_id = stop_leg.bus_journey_id
     INNER JOIN bus_call board_call
-    ON board_call.bus_call_id = bus_leg_journey.start_call_id
+    ON board_call.bus_call_id = bus_leg_journey.board_call_id
     INNER JOIN bus_stop board_stop
     ON board_stop.bus_stop_id = board_call.bus_stop_id
     INNER JOIN bus_call alight_call
-    ON alight_call.bus_call_id = bus_leg_journey.end_call_id
+    ON alight_call.bus_call_id = bus_leg_journey.alight_call_id
     INNER JOIN bus_stop alight_stop
     ON alight_stop.bus_stop_id = alight_call.bus_stop_id
     WHERE stop_leg.bus_stop_id = bus_stop.bus_stop_id
@@ -181,11 +181,11 @@ LEFT JOIN LATERAL (
     ON bus_leg_journey.bus_leg_id = stop_leg.bus_leg_id
     AND bus_leg_journey.bus_journey_id = stop_leg.bus_journey_id
     INNER JOIN bus_call board_call
-    ON board_call.bus_call_id = bus_leg_journey.start_call_id
+    ON board_call.bus_call_id = bus_leg_journey.board_call_id
     INNER JOIN bus_stop board_stop
     ON board_stop.bus_stop_id = board_call.bus_stop_id
     INNER JOIN bus_call alight_call
-    ON alight_call.bus_call_id = bus_leg_journey.end_call_id
+    ON alight_call.bus_call_id = bus_leg_journey.alight_call_id
     INNER JOIN bus_stop alight_stop
     ON alight_stop.bus_stop_id = alight_call.bus_stop_id
     WHERE stop_leg.bus_stop_id = bus_stop.bus_stop_id
@@ -226,13 +226,13 @@ INNER JOIN (
         COUNT(*) AS total,
         COUNT(
             CASE
-            WHEN stop_leg.bus_call_id = bus_leg_journey.start_call_id
+            WHEN stop_leg.bus_call_id = bus_leg_journey.board_call_id
             THEN 1
             END
         ) AS boards,
         COUNT(
             CASE
-            WHEN stop_leg.bus_call_id = bus_leg_journey.end_call_id
+            WHEN stop_leg.bus_call_id = bus_leg_journey.alight_call_id
             THEN 1
             END
         ) AS alights

@@ -86,7 +86,7 @@ INNER JOIN (
         board_call.act_arr
     FROM bus_leg_journey
     INNER JOIN bus_call board_call
-    ON bus_leg_journey.start_call_id = board_call.bus_call_id
+    ON bus_leg_journey.board_call_id = board_call.bus_call_id
     INNER JOIN bus_stop board_stop
     ON board_call.bus_stop_id = board_stop.bus_stop_id
     ORDER BY
@@ -113,7 +113,7 @@ INNER JOIN (
         alight_call.act_arr
     FROM bus_leg_journey
     INNER JOIN bus_call alight_call
-    ON bus_leg_journey.end_call_id = alight_call.bus_call_id
+    ON bus_leg_journey.alight_call_id = alight_call.bus_call_id
     INNER JOIN bus_stop alight_stop
     ON alight_call.bus_stop_id = alight_stop.bus_stop_id
     ORDER BY
@@ -179,7 +179,7 @@ WITH journey_start AS (
     ON bus_call.bus_stop_id = bus_stop.bus_stop_id
     ORDER BY
         bus_call.bus_journey_id,
-        bus_call.call_index,
+        COALESCE(bus_call.plan_arr, bus_call.plan_dep),
         bus_call.bus_call_id
 ),
 journey_end AS (
@@ -194,7 +194,7 @@ journey_end AS (
     ON bus_call.bus_stop_id = bus_stop.bus_stop_id
     ORDER BY
         bus_call.bus_journey_id,
-        bus_call.call_index DESC,
+        COALESCE(bus_call.plan_arr, bus_call.plan_dep) DESC,
         bus_call.bus_call_id DESC
 )
 SELECT
@@ -228,20 +228,20 @@ SELECT
             leg_end.indicator
         )::bus_leg_journey_stop_summary
     )::bus_leg_journey_summary ORDER BY COALESCE(
-        leg_start_call.plan_dep,
-        leg_start_call.plan_arr,
-        leg_start_call.act_dep,
-        leg_start_call.act_arr
+        leg_board_call.plan_dep,
+        leg_board_call.plan_arr,
+        leg_board_call.act_dep,
+        leg_board_call.act_arr
     ) ASC NULLS LAST, bus_leg_journey.bus_leg_journey_id) AS journeys,
     (ARRAY_AGG((
         bus_operator.bus_operator_id,
         bus_operator.operator_name,
         bus_operator.national_operator_code
     )::bus_operator_summary ORDER BY COALESCE(
-        leg_start_call.plan_dep,
-        leg_start_call.plan_arr,
-        leg_start_call.act_dep,
-        leg_start_call.act_arr
+        leg_board_call.plan_dep,
+        leg_board_call.plan_arr,
+        leg_board_call.act_dep,
+        leg_board_call.act_arr
     ) ASC NULLS LAST, bus_leg_journey.bus_leg_journey_id))[1]
         AS operator
 FROM bus_leg_journey
@@ -251,14 +251,14 @@ INNER JOIN bus_service
 ON bus_journey.bus_service_id = bus_service.bus_service_id
 INNER JOIN bus_operator
 ON bus_service.bus_operator_id = bus_operator.bus_operator_id
-INNER JOIN bus_call leg_start_call
-ON bus_leg_journey.start_call_id = leg_start_call.bus_call_id
+INNER JOIN bus_call leg_board_call
+ON bus_leg_journey.board_call_id = leg_board_call.bus_call_id
 INNER JOIN bus_stop leg_start
-ON leg_start_call.bus_stop_id = leg_start.bus_stop_id
-INNER JOIN bus_call leg_end_call
-ON bus_leg_journey.end_call_id = leg_end_call.bus_call_id
+ON leg_board_call.bus_stop_id = leg_start.bus_stop_id
+INNER JOIN bus_call leg_alight_call
+ON bus_leg_journey.alight_call_id = leg_alight_call.bus_call_id
 INNER JOIN bus_stop leg_end
-ON leg_end_call.bus_stop_id = leg_end.bus_stop_id
+ON leg_alight_call.bus_stop_id = leg_end.bus_stop_id
 INNER JOIN journey_start
 ON journey_start.bus_journey_id = bus_journey.bus_journey_id
 INNER JOIN journey_end

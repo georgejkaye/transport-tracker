@@ -6,10 +6,10 @@ DROP DOMAIN IF EXISTS bus_leg_journey_in_data_notnull CASCADE;
 
 CREATE TYPE bus_leg_journey_in_data AS (
     journey bus_journey_in_data_notnull,
-    start_atco TEXT_NOTNULL,
-    start_time TIMESTAMP_NOTNULL,
-    end_atco TEXT_NOTNULL,
-    end_time TIMESTAMP_NOTNULL
+    board_atco TEXT_NOTNULL,
+    board_time TIMESTAMP_NOTNULL,
+    alight_atco TEXT_NOTNULL,
+    alight_time TIMESTAMP_NOTNULL
 );
 
 CREATE DOMAIN bus_leg_journey_in_data_notnull

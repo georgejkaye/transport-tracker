@@ -34,19 +34,19 @@ SELECT
         (leg_call_endpoints.start_call).act_dep
     )::bus_leg_summary_board_stop AS board_stop,
     (
-        ((leg_call_endpoints.end_call).stop).bus_stop_id,
-        ((leg_call_endpoints.end_call).stop).stop_atco,
-        ((leg_call_endpoints.end_call).stop).stop_name,
-        ((leg_call_endpoints.end_call).stop).stop_locality,
-        ((leg_call_endpoints.end_call).stop).stop_indicator,
-        (leg_call_endpoints.end_call).plan_arr,
-        (leg_call_endpoints.end_call).act_arr
+        ((leg_call_endpoints.alight_call).stop).bus_stop_id,
+        ((leg_call_endpoints.alight_call).stop).stop_atco,
+        ((leg_call_endpoints.alight_call).stop).stop_name,
+        ((leg_call_endpoints.alight_call).stop).stop_locality,
+        ((leg_call_endpoints.alight_call).stop).stop_indicator,
+        (leg_call_endpoints.alight_call).plan_arr,
+        (leg_call_endpoints.alight_call).act_arr
     )::bus_leg_summary_alight_stop AS alight_stop,
     COALESCE(
-        (leg_call_endpoints.end_call).act_arr,
-        (leg_call_endpoints.end_call).plan_arr,
-        (leg_call_endpoints.end_call).act_dep,
-        (leg_call_endpoints.end_call).plan_dep
+        (leg_call_endpoints.alight_call).act_arr,
+        (leg_call_endpoints.alight_call).plan_arr,
+        (leg_call_endpoints.alight_call).act_dep,
+        (leg_call_endpoints.alight_call).plan_dep
     ) - COALESCE(
             (leg_call_endpoints.start_call).act_arr,
             (leg_call_endpoints.start_call).plan_arr,
@@ -62,7 +62,7 @@ INNER JOIN (
         bus_leg_journey.bus_journey_id
     FROM bus_leg_journey
     INNER JOIN bus_call board_call
-    ON bus_leg_journey.start_call_id = board_call.bus_call_id
+    ON bus_leg_journey.board_call_id = board_call.bus_call_id
     ORDER BY
         bus_leg_journey.bus_leg_id,
         COALESCE(
@@ -129,5 +129,5 @@ CROSS JOIN LATERAL (
         leg_call_summary.leg_calls[1] AS start_call,
         leg_call_summary.leg_calls[
             array_upper(leg_call_summary.leg_calls, 1)
-        ] AS end_call
+        ] AS alight_call
 ) leg_call_endpoints;

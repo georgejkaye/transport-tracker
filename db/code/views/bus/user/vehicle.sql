@@ -92,11 +92,11 @@ INNER JOIN (
         SELECT DISTINCT ON (bus_leg_journey.bus_leg_id)
             bus_leg_journey.bus_leg_id,
             bus_leg_journey.bus_journey_id,
-            bus_leg_journey.start_call_id,
-            bus_leg_journey.end_call_id
+            bus_leg_journey.board_call_id,
+            bus_leg_journey.alight_call_id
         FROM bus_leg_journey
         INNER JOIN bus_call board_call
-        ON bus_leg_journey.start_call_id = board_call.bus_call_id
+        ON bus_leg_journey.board_call_id = board_call.bus_call_id
         ORDER BY
             bus_leg_journey.bus_leg_id,
             COALESCE(
@@ -111,11 +111,11 @@ INNER JOIN (
     INNER JOIN bus_journey
     ON leg_journey.bus_journey_id = bus_journey.bus_journey_id
     INNER JOIN bus_call board_call
-    ON leg_journey.start_call_id = board_call.bus_call_id
+    ON leg_journey.board_call_id = board_call.bus_call_id
     INNER JOIN bus_stop board_stop
     ON board_call.bus_stop_id = board_stop.bus_stop_id
     INNER JOIN bus_call alight_call
-    ON leg_journey.end_call_id = alight_call.bus_call_id
+    ON leg_journey.alight_call_id = alight_call.bus_call_id
     INNER JOIN bus_stop alight_stop
     ON alight_call.bus_stop_id = alight_stop.bus_stop_id
     GROUP BY (bus_journey.bus_vehicle_id, transport_user_bus_leg.user_id)
