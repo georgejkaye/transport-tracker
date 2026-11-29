@@ -241,8 +241,8 @@ const LegCallPopup = (props: {
   )
 }
 
-const TrainLegMap = (props: { leg: TrainLegOutData }) => {
-  let { leg } = props
+const TrainLegMap = (props: { userId: number, leg: TrainLegOutData }) => {
+  let { userId, leg } = props
   const [currentStation, setCurrentStation] = useState<
     TrainLegCallOutData | undefined
   >(undefined)
@@ -250,9 +250,10 @@ const TrainLegMap = (props: { leg: TrainLegOutData }) => {
     data: geometries,
     isLoading,
     error,
-  } = client.useQuery("get", "/train/legs/geometries/{leg_id}", {
+  } = client.useQuery("get", "/users/{user_id}/train/legs/geometries/{leg_id}", {
     params: {
       path: {
+        user_id: userId,
         leg_id: leg.leg_id,
       },
     },
@@ -512,7 +513,7 @@ const Content = ({ userId, legId }: ContentProps) => {
         </div>
         <div>operated by {getLegOperator(leg)}</div>
       </div>
-      <TrainLegMap leg={leg} />
+      <TrainLegMap userId={userId} leg={leg} />
       <Line />
       <TrainLegStats leg={leg} />
       <Line />
