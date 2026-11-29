@@ -179,18 +179,14 @@ BEGIN
 END;
 $$;
 
-DROP VIEW IF EXISTS bus_leg_journey_summary_view CASCADE;
-DROP VIEW IF EXISTS bus_stop_leg_details_view CASCADE;
-DROP VIEW IF EXISTS bus_leg_user_details_view CASCADE;
+ALTER TABLE bus_leg
+DROP COLUMN IF EXISTS bus_journey_id CASCADE;
 
 ALTER TABLE bus_leg
-DROP COLUMN IF EXISTS bus_journey_id;
+DROP COLUMN IF EXISTS board_call_index CASCADE;
 
 ALTER TABLE bus_leg
-DROP COLUMN IF EXISTS board_call_index;
-
-ALTER TABLE bus_leg
-DROP COLUMN IF EXISTS alight_call_index;
+DROP COLUMN IF EXISTS alight_call_index CASCADE;
 
 ALTER TABLE bus_call
-DROP COLUMN IF EXISTS call_index;
+DROP COLUMN IF EXISTS call_index CASCADE;
