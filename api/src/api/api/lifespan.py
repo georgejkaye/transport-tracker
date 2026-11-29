@@ -1,10 +1,13 @@
 from __future__ import annotations
 
+import json
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
+from pathlib import Path
 from typing import AsyncGenerator, Optional
 
 from fastapi import FastAPI
+from fastapi.openapi.utils import get_openapi
 from networkx import MultiDiGraph
 from psycopg import Connection
 
@@ -17,7 +20,11 @@ from api.db.types.train.operator import (
     TrainOperatorDetailsOutData,
 )
 from api.network.libraries.networkx import load_osmnx_graphml
-from api.utils.environment import get_env_variable, get_secret
+from api.utils.environment import (
+    get_env_variable,
+    get_mandatory_env_variable,
+    get_secret,
+)
 
 
 @dataclass
@@ -56,6 +63,18 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     global rtt_api_client
     rtt_api_client = RttApiClient()
     print("Initialised RTT API client")
+    openapi_output = get_env_variable("OPENAPI_OUTPUT")
+    if openapi_output is not None and openapi_output != "":
+        openapi_json_path = Path(openapi_output)
+        openapi_json_path.parent.mkdir(parents=True, exist_ok=True)
+        openapi = get_openapi(
+            title="Transport tracker",
+            version=get_mandatory_env_variable("VERSION"),
+            routes=app.routes,
+        )
+        with open(openapi_json_path, "w") as f:
+            json.dump(openapi, f)
+        print("Generated openapi json")
     yield
     print("Shutting down db connectionn")
     conn.close()
