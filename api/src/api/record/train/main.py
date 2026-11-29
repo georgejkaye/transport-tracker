@@ -211,12 +211,15 @@ class TrainRecorder:
         )
 
     def _get_brand_from_input(
-        self, operator: TrainOperatorOutData
+        self, service: RttGbnrServiceData, operator: TrainOperatorOutData
     ) -> Optional[TrainBrandOutData]:
         if len(operator.operator_brands) == 0:
             return None
         if len(operator.operator_brands) == 1:
             return operator.operator_brands[0]
+        for brand in operator.operator_brands:
+            if service.get_operator().name == brand.brand_name:
+                return brand
         match get_choice_from_input(
             "Select brand",
             operator.operator_brands,
@@ -835,7 +838,7 @@ class TrainRecorder:
         if operator is None:
             print_error("Could not get operator")
             return None
-        brand = self._get_brand_from_input(operator)
+        brand = self._get_brand_from_input(service, operator)
         stock_segments = self._get_stock_from_input(
             leg_calls, service, operator, brand
         )
