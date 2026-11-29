@@ -7,7 +7,7 @@ with open(sys.argv[1]) as f:
 text_line = text.replace("\n", " ")
 statements = text_line.split(";")
 
-create_function_regex = r"CREATE\s+FUNCTION\s+([A-z_]+)"
+create_function_regex = r"CREATE\s+(?:OR REPLACE )?FUNCTION\s+([A-z_]+)"
 
 for statement in statements:
     result = re.search(create_function_regex, statement)
