@@ -104,11 +104,13 @@ services:
       DB_PASSWORD: /run/secrets/local_db_secret
       DB_NAME: transport
       TIMEZONE: ${TIMEZONE}
+      OPENAPI_OUTPUT: /app/openapi/openapi.json
       VERSION: ${VERSION:-0.0.1}
       NETWORK_PATH: /app/data/${NETWORK_FILE}
     volumes:
       - ./api/src:/app/src
       - ./api/data:/app/data
+      - ./api/openapi:/app/openapi
     secrets:
       - rtt_refresh_secret
       - local_db_secret
@@ -132,6 +134,7 @@ services:
     environment:
       OPENAPI_JSON_PATH: /app/input/openapi.json
       OPENAPI_TS_PATH: /app/output/api.d.ts
+      WATCH_FILES: "true"
     volumes:
       - ./api/openapi:/app/input
       - ./client/src/app/api:/app/output
