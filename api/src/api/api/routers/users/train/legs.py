@@ -2,6 +2,7 @@ from datetime import datetime
 from typing import Optional
 
 from fastapi import APIRouter, HTTPException
+from fastapi.responses import HTMLResponse
 
 from api.api.extract.train.legs import get_user_train_legs_in_range
 from api.api.lifespan import (
@@ -24,7 +25,6 @@ from api.network.map import (
     get_train_leg_geometries_for_leg_points,
     get_train_leg_geometry_for_leg_points,
 )
-from fastapi.responses import HTMLResponse
 
 router = APIRouter(prefix="/legs", tags=["users/train/legs"])
 
@@ -105,7 +105,7 @@ async def get_train_geometries_for_user_year(
 
 
 @router.get("/{leg_id}", summary="Get train leg with id")
-async def get_leg(leg_id: int) -> TrainLegOutData:
+async def get_leg(user_id: int, leg_id: int) -> TrainLegOutData:
     leg = select_train_leg_by_id_fetchone(get_db_connection(), leg_id)
     if leg is None:
         raise HTTPException(404, f"Could not find leg id {leg_id}")
@@ -113,7 +113,7 @@ async def get_leg(leg_id: int) -> TrainLegOutData:
 
 
 @router.get("/geometries/{leg_id}", summary="Get geometries for leg")
-async def get_geometries_for_leg(leg_id: int) -> TrainLegGeometry:
+async def get_geometries_for_leg(user_id: int, leg_id: int) -> TrainLegGeometry:
     leg_points = select_train_leg_points_by_leg_id_fetchone(
         get_db_connection(), leg_id
     )
@@ -129,6 +129,7 @@ async def get_geometries_for_leg(leg_id: int) -> TrainLegGeometry:
 
 @router.get("/geometries", summary="Get geometries for legs")
 async def get_geometries_for_legs(
+    user_id: int,
     train_leg_ids: list[int],
 ) -> list[TrainLegGeometry]:
     legs = select_train_leg_points_by_leg_ids_fetchall(
@@ -142,7 +143,7 @@ async def get_geometries_for_legs(
     summary="Get a map for a particular train leg",
     response_class=HTMLResponse,
 )
-async def get_map_by_train_leg(leg_id: int) -> str:
+async def get_map_by_train_leg(user_id: int, leg_id: int) -> str:
     return get_leg_map_page_by_leg_id(
         get_db_connection(),
         get_network(),
