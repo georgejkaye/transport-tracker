@@ -180,6 +180,7 @@ END;
 $$;
 
 DROP VIEW IF EXISTS bus_leg_journey_summary_view CASCADE;
+DROP VIEW IF EXISTS bus_stop_leg_details_view CASCADE;
 
 ALTER TABLE bus_leg
 DROP COLUMN IF EXISTS bus_journey_id;
