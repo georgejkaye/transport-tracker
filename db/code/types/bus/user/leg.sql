@@ -6,8 +6,8 @@ DROP TYPE IF EXISTS bus_leg_summary CASCADE;
 DROP TYPE IF EXISTS bus_leg_details CASCADE;
 DROP TYPE IF EXISTS bus_leg_summary_board_stop CASCADE;
 DROP TYPE IF EXISTS bus_leg_summary_alight_stop CASCADE;
-
 DROP TYPE IF EXISTS insert_bus_leg_result CASCADE;
+DROP TYPE IF EXISTS bus_leg_count_result;
 
 DROP DOMAIN IF EXISTS bus_leg_service_details_notnull CASCADE;
 DROP DOMAIN IF EXISTS bus_call_details_notnull CASCADE;
@@ -66,10 +66,10 @@ AS bus_leg_journey_summary NOT NULL;
 
 CREATE TYPE bus_leg_summary_board_stop AS (
     bus_stop_id INTEGER_NOTNULL,
-    stop_atco TEXT_NOTNULL,
-    stop_name TEXT_NOTNULL,
-    stop_locality TEXT_NOTNULL,
-    stop_indicator TEXT,
+    atco TEXT_NOTNULL,
+    name TEXT_NOTNULL,
+    locality TEXT_NOTNULL,
+    indicator TEXT,
     plan_dep TIMESTAMP WITH TIME ZONE,
     act_dep TIMESTAMP WITH TIME ZONE
 );
@@ -79,10 +79,10 @@ AS bus_leg_summary_board_stop NOT NULL;
 
 CREATE TYPE bus_leg_summary_alight_stop AS (
     bus_stop_id INTEGER_NOTNULL,
-    stop_atco TEXT_NOTNULL,
-    stop_name TEXT_NOTNULL,
-    stop_locality TEXT_NOTNULL,
-    stop_indicator TEXT,
+    atco TEXT_NOTNULL,
+    name TEXT_NOTNULL,
+    locality TEXT_NOTNULL,
+    indicator TEXT,
     plan_arr TIMESTAMP WITH TIME ZONE,
     act_arr TIMESTAMP WITH TIME ZONE
 );
@@ -107,6 +107,8 @@ CREATE TYPE bus_leg_summary AS (
     operator bus_operator_summary_notnull,
     services bus_service_summary_notnull[],
     vehicle bus_vehicle_summary,
+    board_datetime TIMESTAMP_NOTNULL,
+    alight_datetime TIMESTAMP_NOTNULL,
     board_stop bus_leg_summary_board_stop,
     alight_stop bus_leg_summary_alight_stop,
     duration INTERVAL
@@ -117,4 +119,9 @@ AS bus_leg_summary NOT NULL;
 
 CREATE TYPE insert_bus_leg_result AS (
     bus_leg_id INTEGER_NOTNULL
+);
+
+CREATE TYPE bus_leg_count_result
+AS (
+    count INTEGER_NOTNULL
 );

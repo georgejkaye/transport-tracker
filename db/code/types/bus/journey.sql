@@ -13,8 +13,8 @@ DROP DOMAIN IF EXISTS bus_journey_call_details_notnull CASCADE;
 DROP DOMAIN IF EXISTS bus_journey_details_notnull CASCADE;
 
 CREATE TYPE bus_call_in_data AS (
-    stop_name TEXT_NOTNULL,
-    stop_atco TEXT_NOTNULL,
+    name TEXT_NOTNULL,
+    atco TEXT_NOTNULL,
     plan_arr TIMESTAMP WITH TIME ZONE,
     act_arr TIMESTAMP WITH TIME ZONE,
     plan_dep TIMESTAMP WITH TIME ZONE,
@@ -43,11 +43,11 @@ CREATE DOMAIN bus_journey_service_details_notnull AS bus_journey_service_details
 
 CREATE TYPE bus_call_stop_details AS (
     bus_stop_id BIGINT,
-    stop_atco TEXT,
-    stop_name TEXT,
-    stop_locality TEXT,
-    stop_street TEXT,
-    stop_indicator TEXT
+    atco TEXT,
+    name TEXT,
+    locality TEXT,
+    street TEXT,
+    indicator TEXT
 );
 
 CREATE DOMAIN bus_call_stop_details_notnull AS bus_call_stop_details NOT NULL;

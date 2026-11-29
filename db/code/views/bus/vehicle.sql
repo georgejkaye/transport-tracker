@@ -7,13 +7,13 @@ SELECT
         bus_operator.bus_operator_id,
         bus_operator.operator_name,
         bus_operator.national_operator_code
-    )::bus_operator_summary AS vehicle_operator,
-    bus_vehicle.vehicle_identifier,
+    )::bus_operator_summary AS operator,
+    bus_vehicle.vehicle_identifier AS identifier,
     bus_vehicle.bustimes_id,
     bus_vehicle.numberplate,
-    bus_model.bus_model_name,
+    bus_model.bus_model_name AS model,
     bus_vehicle.livery_style,
-    bus_vehicle.vehicle_name
+    bus_vehicle.vehicle_name AS name
 FROM bus_vehicle
 INNER JOIN bus_operator
 ON bus_vehicle.bus_operator_id = bus_operator.bus_operator_id

@@ -26,19 +26,19 @@ SELECT
     leg_call_summary.leg_calls AS calls,
     (
         ((leg_call_endpoints.start_call).stop).bus_stop_id,
-        ((leg_call_endpoints.start_call).stop).stop_atco,
-        ((leg_call_endpoints.start_call).stop).stop_name,
-        ((leg_call_endpoints.start_call).stop).stop_locality,
-        ((leg_call_endpoints.start_call).stop).stop_indicator,
+        ((leg_call_endpoints.start_call).stop).atco,
+        ((leg_call_endpoints.start_call).stop).name,
+        ((leg_call_endpoints.start_call).stop).locality,
+        ((leg_call_endpoints.start_call).stop).indicator,
         (leg_call_endpoints.start_call).plan_dep,
         (leg_call_endpoints.start_call).act_dep
     )::bus_leg_summary_board_stop AS board_stop,
     (
         ((leg_call_endpoints.alight_call).stop).bus_stop_id,
-        ((leg_call_endpoints.alight_call).stop).stop_atco,
-        ((leg_call_endpoints.alight_call).stop).stop_name,
-        ((leg_call_endpoints.alight_call).stop).stop_locality,
-        ((leg_call_endpoints.alight_call).stop).stop_indicator,
+        ((leg_call_endpoints.alight_call).stop).atco,
+        ((leg_call_endpoints.alight_call).stop).name,
+        ((leg_call_endpoints.alight_call).stop).locality,
+        ((leg_call_endpoints.alight_call).stop).indicator,
         (leg_call_endpoints.alight_call).plan_arr,
         (leg_call_endpoints.alight_call).act_arr
     )::bus_leg_summary_alight_stop AS alight_stop,

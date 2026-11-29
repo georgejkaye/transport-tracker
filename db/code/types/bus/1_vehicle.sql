@@ -16,12 +16,12 @@ CREATE DOMAIN bus_model_in_data_notnull AS bus_model_in_data NOT NULL;
 
 CREATE TYPE bus_vehicle_in_data AS (
     operator_id INTEGER_NOTNULL,
-    vehicle_identifier TEXT,
+    identifier TEXT,
     bustimes_id TEXT,
-    vehicle_numberplate TEXT_NOTNULL,
-    vehicle_model TEXT,
-    vehicle_livery_style TEXT,
-    vehicle_name TEXT
+    numberplate TEXT_NOTNULL,
+    model TEXT,
+    livery_style TEXT,
+    name TEXT
 );
 
 CREATE DOMAIN bus_vehicle_in_data_notnull AS bus_vehicle_in_data NOT NULL;
@@ -29,12 +29,12 @@ CREATE DOMAIN bus_vehicle_in_data_notnull AS bus_vehicle_in_data NOT NULL;
 CREATE TYPE bus_vehicle_details AS (
     bus_vehicle_id INTEGER_NOTNULL,
     operator bus_operator_summary,
-    vehicle_identifier TEXT,
+    identifier TEXT,
     bustimes_id TEXT,
-    vehicle_numberplate TEXT_NOTNULL,
-    vehicle_model TEXT,
-    vehicle_livery_style TEXT,
-    vehicle_name TEXT
+    numberplate TEXT_NOTNULL,
+    model TEXT,
+    livery_style TEXT,
+    name TEXT
 );
 
 CREATE DOMAIN bus_vehicle_details_notnull AS bus_vehicle_details NOT NULL;
@@ -43,9 +43,9 @@ CREATE TYPE bus_vehicle_summary
 AS (
     bus_vehicle_id INTEGER_NOTNULL,
     operator bus_operator_summary,
-    vehicle_identifier TEXT,
-    vehicle_numberplate TEXT_NOTNULL,
-    vehicle_name TEXT
+    identifier TEXT,
+    numberplate TEXT_NOTNULL,
+    name TEXT
 );
 
 CREATE DOMAIN bus_vehicle_summary_notnull

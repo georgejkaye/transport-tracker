@@ -23,7 +23,7 @@ BEGIN
     ) SELECT
         v_stop.atco_code,
         v_stop.naptan_code,
-        v_stop.stop_name,
+        v_stop.name,
         v_stop.landmark_name,
         v_stop.street_name,
         v_stop.indicator,

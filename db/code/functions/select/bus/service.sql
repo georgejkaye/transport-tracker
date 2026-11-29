@@ -82,6 +82,6 @@ SELECT
 FROM bus_service_details_view
 WHERE LOWER(service_line) = LOWER(p_line_name)
 AND
-    LOWER((bus_service_details_view.service_operator).operator_name)
+    LOWER((bus_service_details_view.service_operator).name)
     LIKE '%' || LOWER(p_operator_name) || '%';
 $$;

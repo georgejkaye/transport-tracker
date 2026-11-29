@@ -6,7 +6,7 @@ SELECT
     bus_leg.bus_leg_id,
     (
         bus_leg_operator.bus_operator_id,
-        bus_leg_operator.operator_name,
+        bus_leg_operator.name,
         bus_leg_operator.national_operator_code
     )::bus_operator_summary AS operator,
     bus_leg_service.services,
@@ -17,7 +17,7 @@ SELECT
             bus_leg_vehicle.operator,
             bus_leg_vehicle.vehicle_identifier,
             bus_leg_vehicle.numberplate,
-            bus_leg_vehicle.vehicle_name
+            bus_leg_vehicle.name
         )::bus_vehicle_summary
     END AS vehicle,
     (
@@ -129,7 +129,7 @@ INNER JOIN (
     SELECT DISTINCT
         bus_leg.bus_leg_id,
         bus_operator.bus_operator_id,
-        bus_operator.operator_name,
+        bus_operator.operator_name AS name,
         bus_operator.national_operator_code
     FROM bus_leg
     INNER JOIN bus_leg_journey
@@ -153,7 +153,7 @@ LEFT JOIN (
         bus_vehicle.bus_vehicle_id,
         bus_vehicle.vehicle_identifier,
         bus_vehicle.numberplate,
-        bus_vehicle.vehicle_name
+        bus_vehicle.vehicle_name AS name
     FROM bus_leg
     INNER JOIN bus_leg_journey
     ON bus_leg.bus_leg_id = bus_leg_journey.bus_leg_id

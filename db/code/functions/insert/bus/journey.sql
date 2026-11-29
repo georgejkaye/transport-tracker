@@ -18,7 +18,7 @@ BEGIN
         (
             SELECT bus_stop_id
             FROM bus_stop
-            WHERE v_call.stop_atco = bus_stop.atco_code
+            WHERE v_call.atco = bus_stop.atco_code
         ),
         v_call.plan_arr,
         v_call.act_arr,
