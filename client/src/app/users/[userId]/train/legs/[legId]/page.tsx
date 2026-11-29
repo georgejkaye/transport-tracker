@@ -485,17 +485,18 @@ const TrainLegStockSegments = (props: {
 }
 
 interface ContentProps {
+  userId: number
   legId: number
 }
 
-const Content = ({ legId }: ContentProps) => {
+const Content = ({ userId, legId }: ContentProps) => {
   let router = useRouter()
   const {
     data: leg,
     error,
     isLoading,
-  } = client.useQuery("get", "/train/legs/{leg_id}", {
-    params: { path: { leg_id: legId } },
+  } = client.useQuery("get", "/users/{user_id}/train/legs/{leg_id}", {
+    params: { path: { user_id: userId, leg_id: legId } },
   })
   return !leg ? (
     <Loader />
@@ -531,8 +532,8 @@ const Content = ({ legId }: ContentProps) => {
 const Page = (props: {
   params: Promise<{ userId: string; legId: string }>
 }) => {
-  let { legId } = use(props.params)
-  return !isNumber(legId) ? notFound() : <Content legId={Number(legId)} />
+  let { userId, legId } = use(props.params)
+  return !isNumber(legId) || !isNumber(userId) ? notFound() : <Content userId={Number(userId)} legId={Number(legId)} />
 }
 
 export default Page
