@@ -9,7 +9,7 @@ BEGIN
         operator_name,
         national_operator_code
     ) SELECT
-        v_operator.operator_name,
+        v_operator.name,
         v_operator.national_operator_code
     FROM UNNEST(p_operators) AS v_operator
     ON CONFLICT DO NOTHING;

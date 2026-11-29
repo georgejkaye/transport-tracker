@@ -5,7 +5,6 @@ CREATE TABLE bus_stop (
     stop_name TEXT NOT NULL,
     landmark_name TEXT,
     street_name TEXT NOT NULL,
-    crossing_name TEXT,
     indicator TEXT,
     bearing TEXT NOT NULL,
     locality_name TEXT NOT NULL,
@@ -82,7 +81,6 @@ CREATE TABLE bus_journey (
 CREATE TABLE bus_call (
     bus_call_id SERIAL PRIMARY KEY,
     bus_journey_id INT NOT NULL,
-    call_index INT NOT NULL,
     bus_stop_id INT NOT NULL,
     plan_arr TIMESTAMP WITH TIME ZONE,
     act_arr TIMESTAMP WITH TIME ZONE,
@@ -94,10 +92,17 @@ CREATE TABLE bus_call (
 
 CREATE TABLE bus_leg (
     bus_leg_id SERIAL PRIMARY KEY,
-    user_id INT NOT NULL,
-    bus_journey_id INT,
-    board_call_index INT NOT NULL,
-    alight_call_index INT NOT NULL,
-    FOREIGN KEY(user_id) REFERENCES Traveller(user_id),
+);
+
+CREATE TABLE bus_leg_journey (
+    bus_leg_journey_id SERIAL PRIMARY KEY,
+    bus_leg_id INTEGER NOT NULL,
+    bus_journey_id INTEGER NOT NULL,
+    board_call_id INTEGER NOT NULL,
+    alight_call_id INTEGER NOT NULL,
+    FOREIGN KEY(bus_leg_id) REFERENCES bus_leg(bus_leg_id),
     FOREIGN KEY(bus_journey_id) REFERENCES bus_journey(bus_journey_id),
+    FOREIGN KEY(board_call_id) REFERENCES bus_call(bus_call_id),
+    FOREIGN KEY(alight_call_id) REFERENCES bus_call(bus_call_id),
+    UNIQUE (bus_leg_id, bus_journey_id)
 );

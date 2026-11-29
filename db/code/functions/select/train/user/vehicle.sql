@@ -10,8 +10,8 @@ DROP FUNCTION IF EXISTS select_transport_user_train_unit_stats_by_user_id;
 CREATE FUNCTION select_transport_user_train_class_by_user_id_and_class (
     p_user_id INTEGER_NOTNULL,
     p_stock_class INTEGER_NOTNULL,
-    p_search_start TIMESTAMP WITH TIME ZONE,
-    p_search_end TIMESTAMP WITH TIME ZONE
+    p_start_date TIMESTAMP WITH TIME ZONE,
+    p_end_date TIMESTAMP WITH TIME ZONE
 )
 RETURNS SETOF transport_user_train_class_out_data
 LANGUAGE sql
@@ -53,12 +53,12 @@ FROM (
         = transport_user_train_leg.train_leg_id
     WHERE transport_user_train_leg.user_id = p_user_id
     AND (
-        p_search_start IS NULL
-        OR train_leg_high_view.board_time >= p_search_start
+        p_start_date IS NULL
+        OR train_leg_high_view.board_time >= p_start_date
     )
     AND (
-        p_search_end IS NULL
-        OR train_leg_high_view.board_time < p_search_end
+        p_end_date IS NULL
+        OR train_leg_high_view.board_time < p_end_date
     )
     GROUP BY
         user_id,
@@ -71,8 +71,8 @@ $$;
 
 CREATE FUNCTION select_transport_user_train_class_by_user_id (
     p_user_id INTEGER_NOTNULL,
-    p_search_start TIMESTAMP WITH TIME ZONE,
-    p_search_end TIMESTAMP WITH TIME ZONE
+    p_start_date TIMESTAMP WITH TIME ZONE,
+    p_end_date TIMESTAMP WITH TIME ZONE
 )
 RETURNS SETOF transport_user_train_class_high_out_data
 LANGUAGE sql
@@ -99,12 +99,12 @@ FROM (
         = transport_user_train_leg.train_leg_id
     WHERE transport_user_train_leg.user_id = p_user_id
     AND (
-        p_search_start IS NULL
-        OR train_leg_high_view.board_time >= p_search_start
+        p_start_date IS NULL
+        OR train_leg_high_view.board_time >= p_start_date
     )
     AND (
-        p_search_end IS NULL
-        OR train_leg_high_view.board_time < p_search_end
+        p_end_date IS NULL
+        OR train_leg_high_view.board_time < p_end_date
     )
     GROUP BY
         user_id,
@@ -117,8 +117,8 @@ $$;
 
 CREATE FUNCTION select_top_transport_user_train_classes_by_user_id (
     p_user_id INTEGER_NOTNULL,
-    p_search_start TIMESTAMP WITH TIME ZONE,
-    p_search_end TIMESTAMP WITH TIME ZONE,
+    p_start_date TIMESTAMP WITH TIME ZONE,
+    p_end_date TIMESTAMP WITH TIME ZONE,
     p_rows_to_return INTEGER
 )
 RETURNS SETOF transport_user_train_class_high_out_data
@@ -146,12 +146,12 @@ FROM (
         = transport_user_train_leg.train_leg_id
     WHERE transport_user_train_leg.user_id = p_user_id
     AND (
-        p_search_start IS NULL
-        OR train_leg_high_view.board_time >= p_search_start
+        p_start_date IS NULL
+        OR train_leg_high_view.board_time >= p_start_date
     )
     AND (
-        p_search_end IS NULL
-        OR train_leg_high_view.board_time < p_search_end
+        p_end_date IS NULL
+        OR train_leg_high_view.board_time < p_end_date
     )
     GROUP BY
         user_id,
@@ -168,8 +168,8 @@ $$;
 
 CREATE FUNCTION select_transport_user_train_class_stats_by_user_id (
     p_user_id INTEGER_NOTNULL,
-    p_search_start TIMESTAMP WITH TIME ZONE,
-    p_search_end TIMESTAMP WITH TIME ZONE
+    p_start_date TIMESTAMP WITH TIME ZONE,
+    p_end_date TIMESTAMP WITH TIME ZONE
 )
 RETURNS SETOF transport_user_train_class_stats
 LANGUAGE sql
@@ -192,12 +192,12 @@ FROM (
         = transport_user_train_leg.train_leg_id
     WHERE transport_user_train_leg.user_id = p_user_id
     AND (
-        p_search_start IS NULL
-        OR train_leg_high_view.board_time >= p_search_start
+        p_start_date IS NULL
+        OR train_leg_high_view.board_time >= p_start_date
     )
     AND (
-        p_search_end IS NULL
-        OR train_leg_high_view.board_time < p_search_end
+        p_end_date IS NULL
+        OR train_leg_high_view.board_time < p_end_date
     )
     GROUP BY
         user_id,
@@ -210,8 +210,8 @@ $$;
 CREATE FUNCTION select_transport_user_train_unit_by_user_id_and_number (
     p_user_id INTEGER_NOTNULL,
     p_stock_number INTEGER_NOTNULL,
-    p_search_start TIMESTAMP WITH TIME ZONE,
-    p_search_end TIMESTAMP WITH TIME ZONE
+    p_start_date TIMESTAMP WITH TIME ZONE,
+    p_end_date TIMESTAMP WITH TIME ZONE
 )
 RETURNS SETOF transport_user_train_unit_out_data
 LANGUAGE sql
@@ -258,12 +258,12 @@ FROM (
         = transport_user_train_leg.train_leg_id
     WHERE transport_user_train_leg.user_id = p_user_id
     AND (
-        p_search_start IS NULL
-        OR train_leg_high_view.board_time >= p_search_start
+        p_start_date IS NULL
+        OR train_leg_high_view.board_time >= p_start_date
     )
     AND (
-        p_search_end IS NULL
-        OR train_leg_high_view.board_time < p_search_end
+        p_end_date IS NULL
+        OR train_leg_high_view.board_time < p_end_date
     )
     GROUP BY
         user_id,
@@ -277,8 +277,8 @@ $$;
 
 CREATE FUNCTION select_transport_user_train_unit_by_user_id (
     p_user_id INTEGER_NOTNULL,
-    p_search_start TIMESTAMP WITH TIME ZONE,
-    p_search_end TIMESTAMP WITH TIME ZONE
+    p_start_date TIMESTAMP WITH TIME ZONE,
+    p_end_date TIMESTAMP WITH TIME ZONE
 )
 RETURNS SETOF transport_user_train_unit_high_out_data
 LANGUAGE sql
@@ -310,12 +310,12 @@ FROM (
         = transport_user_train_leg.train_leg_id
     WHERE transport_user_train_leg.user_id = p_user_id
     AND (
-        p_search_start IS NULL
-        OR train_leg_high_view.board_time >= p_search_start
+        p_start_date IS NULL
+        OR train_leg_high_view.board_time >= p_start_date
     )
     AND (
-        p_search_end IS NULL
-        OR train_leg_high_view.board_time < p_search_end
+        p_end_date IS NULL
+        OR train_leg_high_view.board_time < p_end_date
     )
     GROUP BY
         user_id,
@@ -330,8 +330,8 @@ $$;
 
 CREATE FUNCTION select_top_transport_user_train_units_by_user_id (
     p_user_id INTEGER_NOTNULL,
-    p_search_start TIMESTAMP WITH TIME ZONE,
-    p_search_end TIMESTAMP WITH TIME ZONE,
+    p_start_date TIMESTAMP WITH TIME ZONE,
+    p_end_date TIMESTAMP WITH TIME ZONE,
     p_rows_to_return INTEGER_NOTNULL
 )
 RETURNS SETOF transport_user_train_unit_high_out_data
@@ -364,12 +364,12 @@ FROM (
         = transport_user_train_leg.train_leg_id
     WHERE transport_user_train_leg.user_id = p_user_id
     AND (
-        p_search_start IS NULL
-        OR train_leg_high_view.board_time >= p_search_start
+        p_start_date IS NULL
+        OR train_leg_high_view.board_time >= p_start_date
     )
     AND (
-        p_search_end IS NULL
-        OR train_leg_high_view.board_time < p_search_end
+        p_end_date IS NULL
+        OR train_leg_high_view.board_time < p_end_date
     )
     GROUP BY
         user_id,
@@ -388,8 +388,8 @@ $$;
 
 CREATE FUNCTION select_transport_user_train_unit_stats_by_user_id (
     p_user_id INTEGER_NOTNULL,
-    p_search_start TIMESTAMP WITH TIME ZONE,
-    p_search_end TIMESTAMP WITH TIME ZONE
+    p_start_date TIMESTAMP WITH TIME ZONE,
+    p_end_date TIMESTAMP WITH TIME ZONE
 )
 RETURNS SETOF transport_user_train_unit_stats
 LANGUAGE sql
@@ -415,12 +415,12 @@ FROM (
         = transport_user_train_leg.train_leg_id
     WHERE transport_user_train_leg.user_id = p_user_id
     AND (
-        p_search_start IS NULL
-        OR train_leg_high_view.board_time >= p_search_start
+        p_start_date IS NULL
+        OR train_leg_high_view.board_time >= p_start_date
     )
     AND (
-        p_search_end IS NULL
-        OR train_leg_high_view.board_time < p_search_end
+        p_end_date IS NULL
+        OR train_leg_high_view.board_time < p_end_date
     )
     GROUP BY
         user_id,
