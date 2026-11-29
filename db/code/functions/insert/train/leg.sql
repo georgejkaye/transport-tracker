@@ -32,8 +32,8 @@ BEGIN
             v_service.unique_identifier,
             v_service.run_date,
             v_service.headcode,
-            v_service.operator_id,
-            v_service.brand_id,
+            v_service.train_operator_id,
+            v_service.train_brand_id,
             v_service.power
         FROM UNNEST(p_leg.leg_services) AS v_service
         ON CONFLICT DO NOTHING

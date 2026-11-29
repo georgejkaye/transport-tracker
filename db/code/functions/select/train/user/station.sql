@@ -2,91 +2,134 @@ DROP FUNCTION IF EXISTS select_transport_user_train_stations_by_user_id;
 DROP FUNCTION IF EXISTS select_transport_user_train_station_by_user_id_and_station_id;
 DROP FUNCTION IF EXISTS select_transport_user_train_station_by_user_id_and_station_crs;
 
+CREATE FUNCTION select_transport_user_train_station_count (
+    p_user_id INTEGER_NOTNULL
+)
+RETURNS SETOF transport_user_train_station_count_result
+LANGUAGE sql
+AS
+$$
+SELECT COUNT(*)
+FROM (
+    SELECT train_station_id
+    FROM train_station_leg_view
+    INNER JOIN transport_user_train_leg
+    ON train_station_leg_view.train_leg_id = transport_user_train_leg.train_leg_id
+    WHERE user_id = p_user_id
+    GROUP BY train_station_id
+);
+$$;
+
 CREATE FUNCTION select_transport_user_train_stations_by_user_id (
     p_user_id INTEGER_NOTNULL,
-    p_start_date TIMESTAMP WITH TIME ZONE,
-    p_end_date TIMESTAMP WITH TIME ZONE
+    p_start_datetime TIMESTAMP WITH TIME ZONE,
+    p_end_datetime TIMESTAMP WITH TIME ZONE,
+    p_first_row INTEGER,
+    p_rows_to_return INTEGER
 )
-RETURNS SETOF transport_user_train_station_high_out_data
+RETURNS SETOF transport_user_train_station_summary
 LANGUAGE sql
 AS
 $$
 SELECT
-    train_station_high_view.train_station_id,
-    train_station_high_view.station_crs,
-    train_station_high_view.station_name,
-    train_station_high_view.operator,
-    train_station_high_view.brand,
-    train_station_leg_stat.boards,
-    train_station_leg_stat.alights,
-    train_station_leg_stat.total
-        - train_station_leg_stat.boards
-        - train_station_leg_stat.alights
-        AS calls
-FROM train_station_high_view
-INNER JOIN (
+    train_station_id,
+    station_crs,
+    station_name,
+    operator,
+    brand,
+    boards,
+    alights,
+    calls
+FROM (
     SELECT
-        train_station_leg_view.train_station_id,
-        COUNT(*) AS total,
-        COUNT(
-            CASE
-            WHEN
-                COALESCE(
-                    train_station_leg_view.plan_dep,
-                    train_station_leg_view.act_dep
-                ) = train_leg_high_view.board_time
-            THEN 1
-            END
-        ) AS boards,
-        COUNT(
-            CASE
-            WHEN
-                COALESCE(
-                    train_station_leg_view.plan_arr,
-                    train_station_leg_view.act_arr
-                ) = train_leg_high_view.alight_time
-            THEN 1
-            END
-        ) AS alights
-    FROM train_station_leg_view
-    INNER JOIN train_leg_high_view
-    ON train_station_leg_view.train_leg_id = train_leg_high_view.train_leg_id
-    INNER JOIN transport_user_train_leg
-    ON train_station_leg_view.train_leg_id
-        = transport_user_train_leg.train_leg_id
-    WHERE transport_user_train_leg.user_id = p_user_id
-    AND (
-        p_start_date IS NULL
-        OR train_leg_high_view.board_time >= p_start_date
-    )
-    AND (
-        p_end_date IS NULL
-        OR train_leg_high_view.alight_time < p_end_date
-    )
-    GROUP BY
-        train_station_leg_view.train_station_id
-) train_station_leg_stat
-ON train_station_high_view.train_station_id
-    = train_station_leg_stat.train_station_id
-ORDER BY station_name ASC;
+        ROW_NUMBER() OVER (
+            ORDER BY
+                train_station_leg_stat.boards + train_station_leg_stat.alights DESC,
+                train_station_leg_stat.total
+                    - train_station_leg_stat.boards
+                    - train_station_leg_stat.alights DESC
+        ) AS rownum,
+        train_station_summary_view.train_station_id,
+        train_station_summary_view.station_crs,
+        train_station_summary_view.station_name,
+        train_station_summary_view.operator,
+        train_station_summary_view.brand,
+        train_station_leg_stat.boards,
+        train_station_leg_stat.alights,
+        train_station_leg_stat.total
+            - train_station_leg_stat.boards
+            - train_station_leg_stat.alights
+            AS calls
+    FROM train_station_summary_view
+    INNER JOIN (
+        SELECT
+            train_station_leg_view.train_station_id,
+            COUNT(*) AS total,
+            COUNT(
+                CASE
+                WHEN
+                    COALESCE(
+                        train_station_leg_view.plan_dep,
+                        train_station_leg_view.act_dep
+                    ) = train_leg_summary_view.board_time
+                THEN 1
+                END
+            ) AS boards,
+            COUNT(
+                CASE
+                WHEN
+                    COALESCE(
+                        train_station_leg_view.plan_arr,
+                        train_station_leg_view.act_arr
+                    ) = train_leg_summary_view.alight_time
+                THEN 1
+                END
+            ) AS alights
+        FROM train_station_leg_view
+        INNER JOIN train_leg_summary_view
+        ON train_station_leg_view.train_leg_id = train_leg_summary_view.train_leg_id
+        INNER JOIN transport_user_train_leg
+        ON train_station_leg_view.train_leg_id
+            = transport_user_train_leg.train_leg_id
+        WHERE transport_user_train_leg.user_id = p_user_id
+        AND (
+            p_start_datetime IS NULL
+            OR train_leg_summary_view.board_time >= p_start_datetime
+        )
+        AND (
+            p_end_datetime IS NULL
+            OR train_leg_summary_view.alight_time < p_end_datetime
+        )
+        GROUP BY
+            train_station_leg_view.train_station_id
+    ) train_station_leg_stat
+    ON train_station_summary_view.train_station_id
+        = train_station_leg_stat.train_station_id
+    ORDER BY station_name ASC
+)
+WHERE (p_first_row IS NULL OR rownum >= p_first_row + 1)
+AND (
+    (p_rows_to_return IS NULL OR p_first_row IS NULL)
+    OR rownum <= p_first_row + p_rows_to_return
+);
 $$;
 
 CREATE FUNCTION select_transport_user_train_station_by_user_id_and_station_id (
     p_user_id INTEGER_NOTNULL,
     p_train_station_id INTEGER_NOTNULL,
-    p_start_date TIMESTAMP WITH TIME ZONE,
-    p_end_date TIMESTAMP WITH TIME ZONE
+    p_start_datetime TIMESTAMP WITH TIME ZONE,
+    p_end_datetime TIMESTAMP WITH TIME ZONE
 )
-RETURNS SETOF transport_user_train_station_out_data
+RETURNS SETOF transport_user_train_station_details
 LANGUAGE sql
 AS
 $$
 SELECT
-    train_station_high_view.train_station_id,
-    train_station_high_view.station_crs,
-    train_station_high_view.station_name,
-    train_station_high_view.operator,
-    train_station_high_view.brand,
+    train_station_summary_view.train_station_id,
+    train_station_summary_view.station_crs,
+    train_station_summary_view.station_name,
+    train_station_summary_view.operator,
+    train_station_summary_view.brand,
     train_station_leg_stat.boards,
     train_station_leg_stat.alights,
     train_station_leg_stat.total
@@ -94,7 +137,7 @@ SELECT
         - train_station_leg_stat.alights
         AS calls,
     train_station_leg_stat.legs
-FROM train_station_high_view
+FROM train_station_summary_view
 INNER JOIN (
     SELECT
         train_station_leg_view.train_station_id,
@@ -105,7 +148,7 @@ INNER JOIN (
                 COALESCE(
                     train_station_leg_view.plan_dep,
                     train_station_leg_view.act_dep
-                ) = train_leg_high_view.board_time
+                ) = train_leg_summary_view.board_time
             THEN 1
             END
         ) AS boards,
@@ -115,7 +158,7 @@ INNER JOIN (
                 COALESCE(
                     train_station_leg_view.plan_arr,
                     train_station_leg_view.act_arr
-                ) = train_leg_high_view.alight_time
+                ) = train_leg_summary_view.alight_time
             THEN 1
             END
         ) AS alights,
@@ -133,47 +176,47 @@ INNER JOIN (
                 train_station_leg_view.call_index,
                 train_station_leg_view.calls_before,
                 train_station_leg_view.calls_after
-            )::transport_user_train_station_leg_out_data
+            )::transport_user_train_station_leg_summary
         ) AS legs
     FROM train_station_leg_view
-    INNER JOIN train_leg_high_view
-    ON train_station_leg_view.train_leg_id = train_leg_high_view.train_leg_id
+    INNER JOIN train_leg_summary_view
+    ON train_station_leg_view.train_leg_id = train_leg_summary_view.train_leg_id
     INNER JOIN transport_user_train_leg
     ON train_station_leg_view.train_leg_id
         = transport_user_train_leg.train_leg_id
     WHERE transport_user_train_leg.user_id = p_user_id
     AND (
-        p_start_date IS NULL
-        OR train_leg_high_view.board_time >= p_start_date
+        p_start_datetime IS NULL
+        OR train_leg_summary_view.board_time >= p_start_datetime
     )
     AND (
-        p_end_date IS NULL
-        OR train_leg_high_view.alight_time < p_end_date
+        p_end_datetime IS NULL
+        OR train_leg_summary_view.alight_time < p_end_datetime
     )
     GROUP BY
         train_station_leg_view.train_station_id
 ) train_station_leg_stat
-ON train_station_high_view.train_station_id
+ON train_station_summary_view.train_station_id
     = train_station_leg_stat.train_station_id
-WHERE train_station_high_view.train_station_id = p_train_station_id;
+WHERE train_station_summary_view.train_station_id = p_train_station_id;
 $$;
 
 CREATE FUNCTION select_transport_user_train_station_by_user_id_and_station_crs (
     p_user_id INTEGER_NOTNULL,
     p_station_crs TEXT_NOTNULL,
-    p_start_date TIMESTAMP WITH TIME ZONE,
-    p_end_date TIMESTAMP WITH TIME ZONE
+    p_start_datetime TIMESTAMP WITH TIME ZONE,
+    p_end_datetime TIMESTAMP WITH TIME ZONE
 )
-RETURNS SETOF transport_user_train_station_out_data
+RETURNS SETOF transport_user_train_station_details
 LANGUAGE sql
 AS
 $$
 SELECT
-    train_station_high_view.train_station_id,
-    train_station_high_view.station_crs,
-    train_station_high_view.station_name,
-    train_station_high_view.operator,
-    train_station_high_view.brand,
+    train_station_summary_view.train_station_id,
+    train_station_summary_view.station_crs,
+    train_station_summary_view.station_name,
+    train_station_summary_view.operator,
+    train_station_summary_view.brand,
     train_station_leg_stat.boards,
     train_station_leg_stat.alights,
     train_station_leg_stat.total
@@ -181,7 +224,7 @@ SELECT
         - train_station_leg_stat.alights
         AS calls,
     train_station_leg_stat.legs
-FROM train_station_high_view
+FROM train_station_summary_view
 INNER JOIN (
     SELECT
         train_station_leg_view.train_station_id,
@@ -192,7 +235,7 @@ INNER JOIN (
                 COALESCE(
                     train_station_leg_view.plan_dep,
                     train_station_leg_view.act_dep
-                ) = train_leg_high_view.board_time
+                ) = train_leg_summary_view.board_time
             THEN 1
             END
         ) AS boards,
@@ -202,7 +245,7 @@ INNER JOIN (
                 COALESCE(
                     train_station_leg_view.plan_arr,
                     train_station_leg_view.act_arr
-                ) = train_leg_high_view.alight_time
+                ) = train_leg_summary_view.alight_time
             THEN 1
             END
         ) AS alights,
@@ -220,27 +263,27 @@ INNER JOIN (
                 train_station_leg_view.call_index,
                 train_station_leg_view.calls_before,
                 train_station_leg_view.calls_after
-            )::transport_user_train_station_leg_out_data
+            )::transport_user_train_station_leg_summary
         ) AS legs
     FROM train_station_leg_view
-    INNER JOIN train_leg_high_view
-    ON train_station_leg_view.train_leg_id = train_leg_high_view.train_leg_id
+    INNER JOIN train_leg_summary_view
+    ON train_station_leg_view.train_leg_id = train_leg_summary_view.train_leg_id
     INNER JOIN transport_user_train_leg
     ON train_station_leg_view.train_leg_id
         = transport_user_train_leg.train_leg_id
     WHERE transport_user_train_leg.user_id = p_user_id
     AND (
-        p_start_date IS NULL
-        OR train_leg_high_view.board_time >= p_start_date
+        p_start_datetime IS NULL
+        OR train_leg_summary_view.board_time >= p_start_datetime
     )
     AND (
-        p_end_date IS NULL
-        OR train_leg_high_view.alight_time < p_end_date
+        p_end_datetime IS NULL
+        OR train_leg_summary_view.alight_time < p_end_datetime
     )
     GROUP BY
         train_station_leg_view.train_station_id
 ) train_station_leg_stat
-ON train_station_high_view.train_station_id
+ON train_station_summary_view.train_station_id
     = train_station_leg_stat.train_station_id
-WHERE train_station_high_view.station_crs = p_station_crs;
+WHERE train_station_summary_view.station_crs = p_station_crs;
 $$;

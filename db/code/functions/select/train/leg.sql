@@ -8,33 +8,33 @@ DROP FUNCTION IF EXISTS select_train_leg_points_by_user_id;
 CREATE OR REPLACE FUNCTION select_train_leg_by_id (
     p_train_leg_id INTEGER_NOTNULL
 )
-RETURNS SETOF train_leg_out_data
+RETURNS SETOF train_leg_details
 LANGUAGE sql
 AS
 $$
 SELECT
-    train_leg_view.train_leg_id,
-    train_leg_view.services,
-    train_leg_view.calls,
-    train_leg_view.stock
-FROM train_leg_view
-WHERE train_leg_view.train_leg_id = p_train_leg_id;
+    train_leg_details_view.train_leg_id,
+    train_leg_details_view.services,
+    train_leg_details_view.calls,
+    train_leg_details_view.stock
+FROM train_leg_details_view
+WHERE train_leg_details_view.train_leg_id = p_train_leg_id;
 $$;
 
 CREATE OR REPLACE FUNCTION select_train_legs_by_ids (
     p_train_leg_ids INTEGER_NOTNULL[]
 )
-RETURNS SETOF train_leg_out_data
+RETURNS SETOF train_leg_details
 LANGUAGE sql
 AS
 $$
 SELECT
-    train_leg_view.train_leg_id,
-    train_leg_view.services,
-    train_leg_view.calls,
-    train_leg_view.stock
-FROM train_leg_view
-WHERE train_leg_view.train_leg_id = ANY(p_train_leg_ids);
+    train_leg_details_view.train_leg_id,
+    train_leg_details_view.services,
+    train_leg_details_view.calls,
+    train_leg_details_view.stock
+FROM train_leg_details_view
+WHERE train_leg_details_view.train_leg_id = ANY(p_train_leg_ids);
 $$;
 
 CREATE OR REPLACE FUNCTION select_train_leg_points_by_leg_id (

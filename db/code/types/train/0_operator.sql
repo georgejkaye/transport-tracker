@@ -1,12 +1,14 @@
 DROP DOMAIN IF EXISTS train_brand_out_data_notnull CASCADE;
 DROP DOMAIN IF EXISTS train_operator_out_data_notnull CASCADE;
 DROP DOMAIN IF EXISTS train_operator_details_out_data_notnull CASCADE;
-DROP DOMAIN IF EXISTS train_operator_high_out_data_notnull CASCADE;
+DROP DOMAIN IF EXISTS train_operator_summary_notnull CASCADE;
+DROP DOMAIN IF EXISTS train_brand_summary_notnull CASCADE;
 
 DROP TYPE IF EXISTS train_brand_out_data CASCADE;
 DROP TYPE IF EXISTS train_operator_out_data CASCADE;
 DROP TYPE IF EXISTS train_operator_details_out_data CASCADE;
-DROP TYPE IF EXISTS train_operator_high_out_data CASCADE;
+DROP TYPE IF EXISTS train_operator_summary CASCADE;
+DROP TYPE IF EXISTS train_brand_summary CASCADE;
 DROP TYPE IF EXISTS train_operator_or_brand_id CASCADE;
 
 CREATE TYPE train_brand_out_data AS (
@@ -34,10 +36,10 @@ CREATE DOMAIN train_operator_out_data_notnull
 AS train_operator_out_data NOT NULL;
 
 CREATE TYPE train_operator_details_out_data AS (
-    operator_id INTEGER_NOTNULL,
+    train_operator_id INTEGER_NOTNULL,
     is_brand BOOLEAN_NOTNULL,
-    operator_code TEXT_NOTNULL,
-    operator_name TEXT_NOTNULL,
+    code TEXT_NOTNULL,
+    name TEXT_NOTNULL,
     bg_colour TEXT,
     fg_colour TEXT
 );
@@ -45,14 +47,23 @@ CREATE TYPE train_operator_details_out_data AS (
 CREATE DOMAIN train_operator_details_out_data_notnull
 AS train_operator_details_out_data NOT NULL;
 
-CREATE TYPE train_operator_high_out_data AS (
-    operator_id INTEGER_NOTNULL,
-    operator_code TEXT_NOTNULL,
-    operator_name TEXT_NOTNULL
+CREATE TYPE train_operator_summary AS (
+    train_operator_id INTEGER_NOTNULL,
+    code TEXT_NOTNULL,
+    name TEXT_NOTNULL
 );
 
-CREATE DOMAIN train_operator_high_out_data_notnull
-AS train_operator_high_out_data NOT NULL;
+CREATE DOMAIN train_operator_summary_notnull
+AS train_operator_summary NOT NULL;
+
+CREATE TYPE train_brand_summary AS (
+    train_brand_id INTEGER_NOTNULL,
+    code TEXT_NOTNULL,
+    name TEXT_NOTNULL
+);
+
+CREATE DOMAIN train_brand_summary_notnull
+AS train_brand_summary NOT NULL;
 
 CREATE TYPE train_operator_or_brand_id AS (
     operator_or_brand_id INTEGER_NOTNULL,
