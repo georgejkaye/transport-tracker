@@ -74,7 +74,7 @@ def short_string_of_bus_stop_details(bus_stop: BusStopDetails) -> str:
         indicator_text = ""
     else:
         indicator_text = f" ({bus_stop.indicator})"
-    return f"{bus_stop.stop_name}{indicator_text}, {bus_stop.locality_name} ({bus_stop.atco_code})"
+    return f"{bus_stop.name}{indicator_text}, {bus_stop.locality} ({bus_stop.atco_code})"
 
 
 def get_bus_stop_from_input(
@@ -134,7 +134,7 @@ def get_bus_vehicle_from_input(
     vehicles: list[BusVehicleDetails],
 ) -> Optional[BusVehicleDetails]:
     result = get_choice_from_input_paginate(
-        "Select vehicle", vehicles, lambda v: f"{v.vehicle_numberplate}"
+        "Select vehicle", vehicles, lambda v: f"{v.numberplate}"
     )
     match result:
         case PickSingle(vehicle):
@@ -161,7 +161,7 @@ def get_bus_vehicle(
         if vehicle is not None:
             return vehicle
     print_information(
-        f"Vehicle {vehicle_identifier} not found for operator {bus_operator.operator_name}, falling back to all operators"
+        f"Vehicle {vehicle_identifier} not found for operator {bus_operator.name}, falling back to all operators"
     )
     vehicles = select_bus_vehicle_details_fetchall(
         conn, None, vehicle_identifier
@@ -237,7 +237,7 @@ def get_bus_journey_from_bustimes_journey(
     )
     if service is None:
         print_error(
-            f"Could not get service {journey.route.name} for operator {operator.operator_name}"
+            f"Could not get service {journey.route.name} for operator {operator.name}"
         )
         return None
     return BustimesJourneyData(
@@ -328,7 +328,7 @@ def get_bus_vehicle_from_bustimes_data(
     )
     if len(vehicle_options) == 0:
         print_information(
-            f"Could not find vehicle {bustimes_journey_data.vehicle.identifier} for {bustimes_journey_data.operator.operator_name}, skipping"
+            f"Could not find vehicle {bustimes_journey_data.vehicle.identifier} for {bustimes_journey_data.operator.name}, skipping"
         )
         confirmation = get_confirmation_from_input("Add new vehicle")
         if not confirmation:
@@ -351,7 +351,7 @@ def _get_departure_from_bus_stop(
     if len(departures) == 0:
         print_information("No departures from bus stop")
         return None
-    return get_bus_stop_departure_from_input(board_stop.stop_name, departures)
+    return get_bus_stop_departure_from_input(board_stop.name, departures)
 
 
 def _get_bus_journey_from_input(
@@ -441,7 +441,7 @@ def get_bus_leg_from_input(conn: Connection) -> Optional[BusLegInData]:
                 journey,
                 current_departure_stop.atco_code,
                 departure.dep_time,
-                alight_call.stop_atco,
+                alight_call.atco,
                 call_time,
             )
             leg_journeys.append(leg_journey)
@@ -449,11 +449,11 @@ def get_bus_leg_from_input(conn: Connection) -> Optional[BusLegInData]:
                 case RemainOnBoard():
                     current_departure_datetime = call_time
                     next_stop = select_bus_stop_details_by_atco_fetchone(
-                        conn, alight_call.stop_atco
+                        conn, alight_call.atco
                     )
                     if next_stop is None:
                         print_error(
-                            f"Could not get departure stop {alight_call.stop_atco}"
+                            f"Could not get departure stop {alight_call.atco}"
                         )
                         return None
                     current_departure_stop = next_stop

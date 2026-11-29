@@ -26,7 +26,7 @@ def main(conn: Connection) -> None:
         print_error(f"No operators found for {operator_name}")
         return
     operator_choice = get_choice_from_input(
-        "Operator", operators, lambda operator: operator.operator_name
+        "Operator", operators, lambda operator: operator.name
     )
     match operator_choice:
         case PickSingle(bus_operator):

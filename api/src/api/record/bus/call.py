@@ -23,7 +23,7 @@ def _string_of_bus_call_in(bus_call: BusCallInData) -> str:
         time_string = ""
     if bus_call.plan_dep is not None:
         time_string = f"{time_string} dep {bus_call.plan_dep.strftime('%H:%M')}"
-    return f"{bus_call.stop_name}{time_string}"
+    return f"{bus_call.name}{time_string}"
 
 
 def string_of_alight_option(alight_option: AlightOption) -> str:
