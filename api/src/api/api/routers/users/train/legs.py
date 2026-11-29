@@ -3,6 +3,7 @@ from typing import Optional
 
 from fastapi import APIRouter, HTTPException
 
+from api.api.extract.train.legs import get_user_train_legs_in_range
 from api.api.lifespan import (
     get_db_connection,
     get_network,
@@ -14,7 +15,6 @@ from api.db.functions.select.train.leg import (
 from api.db.types.user.train.leg import TransportUserTrainLegOutData
 from api.network.classes import TrainLegGeometry
 from api.network.map import get_train_leg_geometries_for_leg_points
-from api.transform.train.legs import get_user_train_legs_in_range
 
 router = APIRouter(prefix="/legs", tags=["users/train/legs"])
 
