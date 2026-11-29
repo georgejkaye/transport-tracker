@@ -115,9 +115,9 @@ export const LegMap = (props: { userId: number }) => {
     "/users/{user_id}/train/legs/geometries",
     {
       params: {
-        path: { user_id: userId },
-        query: { start_date: "", end_date: "" },
+        path: { user_id: userId }
       },
+      body: []
     },
   )
   let data = getLinesAndBoundingBox(
