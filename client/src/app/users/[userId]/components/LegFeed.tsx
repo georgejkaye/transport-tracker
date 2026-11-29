@@ -20,6 +20,7 @@ import { Loader } from "@/app/loader"
 import { Fragment } from "react"
 
 interface LegFeedItemMapProps {
+  userId: number
   leg: TransportUserTrainLegOutData
 }
 
@@ -34,13 +35,14 @@ const lineLayer = {
 
 const boundingBoxPadding = 0.1
 
-const LegFeedItemMap = ({ leg }: LegFeedItemMapProps) => {
+const LegFeedItemMap = ({ userId, leg }: LegFeedItemMapProps) => {
   let { data, isLoading, error } = client.useQuery(
     "get",
-    "/train/legs/geometries/{leg_id}",
+    "/users/{user_id}/train/legs/geometries/{leg_id}",
     {
       params: {
         path: {
+          user_id: userId,
           leg_id: leg.leg_id,
         },
       },
@@ -88,10 +90,11 @@ const LegFeedItemMap = ({ leg }: LegFeedItemMapProps) => {
 }
 
 interface LegFeedItemProps {
+  userId: number
   leg: TransportUserTrainLegOutData
 }
 
-const LegFeedItem = ({ leg }: LegFeedItemProps) => {
+const LegFeedItem = ({ userId, leg }: LegFeedItemProps) => {
   return (
     <div className="shadow-lg p-4 flex flex-col gap-2">
       <div className="text-sm text-gray-600">
@@ -112,7 +115,7 @@ const LegFeedItem = ({ leg }: LegFeedItemProps) => {
           <div>{getDelayString(leg.delay)} </div>
         )}
       </div>
-      <LegFeedItemMap leg={leg} />
+      <LegFeedItemMap userId={userId} leg={leg} />
     </div>
   )
 }
@@ -145,7 +148,7 @@ const LegFeed = ({ userId }: LegFeedProps) => {
         {data?.pages.map((page) => (
           <Fragment key={page.current_page}>
             {page.items.map((leg) => (
-              <LegFeedItem leg={leg} key={leg.leg_id} />
+              <LegFeedItem userId={userId} leg={leg} key={leg.leg_id} />
             ))}
           </Fragment>
         ))}

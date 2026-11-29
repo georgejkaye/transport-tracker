@@ -8,4 +8,3 @@ COPY ./package.json package.json
 RUN npm i -D openapi-typescript
 
 ENTRYPOINT [ "node", "main.js" ]
-

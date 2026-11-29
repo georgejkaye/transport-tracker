@@ -159,6 +159,7 @@ db/scripts/dump.pgdata
 cache
 .volume
 api/data
+api/openapi
 
 # Generated db code
 

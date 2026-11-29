@@ -241,8 +241,8 @@ const LegCallPopup = (props: {
   )
 }
 
-const TrainLegMap = (props: { leg: TrainLegOutData }) => {
-  let { leg } = props
+const TrainLegMap = (props: { userId: number, leg: TrainLegOutData }) => {
+  let { userId, leg } = props
   const [currentStation, setCurrentStation] = useState<
     TrainLegCallOutData | undefined
   >(undefined)
@@ -250,9 +250,10 @@ const TrainLegMap = (props: { leg: TrainLegOutData }) => {
     data: geometries,
     isLoading,
     error,
-  } = client.useQuery("get", "/train/legs/geometries/{leg_id}", {
+  } = client.useQuery("get", "/users/{user_id}/train/legs/geometries/{leg_id}", {
     params: {
       path: {
+        user_id: userId,
         leg_id: leg.leg_id,
       },
     },
@@ -485,17 +486,18 @@ const TrainLegStockSegments = (props: {
 }
 
 interface ContentProps {
+  userId: number
   legId: number
 }
 
-const Content = ({ legId }: ContentProps) => {
+const Content = ({ userId, legId }: ContentProps) => {
   let router = useRouter()
   const {
     data: leg,
     error,
     isLoading,
-  } = client.useQuery("get", "/train/legs/{leg_id}", {
-    params: { path: { leg_id: legId } },
+  } = client.useQuery("get", "/users/{user_id}/train/legs/{leg_id}", {
+    params: { path: { user_id: userId, leg_id: legId } },
   })
   return !leg ? (
     <Loader />
@@ -511,7 +513,7 @@ const Content = ({ legId }: ContentProps) => {
         </div>
         <div>operated by {getLegOperator(leg)}</div>
       </div>
-      <TrainLegMap leg={leg} />
+      <TrainLegMap userId={userId} leg={leg} />
       <Line />
       <TrainLegStats leg={leg} />
       <Line />
@@ -531,8 +533,8 @@ const Content = ({ legId }: ContentProps) => {
 const Page = (props: {
   params: Promise<{ userId: string; legId: string }>
 }) => {
-  let { legId } = use(props.params)
-  return !isNumber(legId) ? notFound() : <Content legId={Number(legId)} />
+  let { userId, legId } = use(props.params)
+  return !isNumber(legId) || !isNumber(userId) ? notFound() : <Content userId={Number(userId)} legId={Number(legId)} />
 }
 
 export default Page
