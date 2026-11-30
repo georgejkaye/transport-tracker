@@ -37,7 +37,7 @@
     "@eslint/eslintrc": "^3.3.7",
     "@eslint/js": "^10.0.1",
     "@types/node": "^26",
-    "@types/react": "19.3.0",
+    "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "eslint": "^10.15.0",
     "eslint-config-next": "^16.4.6",
@@ -48,7 +48,7 @@
     "typescript-7": "npm:typescript@^7.0.0"
   },
   "resolutions": {
-    "@types/react": "19.3.0",
+    "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0"
   }
 }
