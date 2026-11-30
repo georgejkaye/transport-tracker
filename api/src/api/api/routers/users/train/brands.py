@@ -1,13 +1,13 @@
 from datetime import datetime
 from typing import Optional
 
-from api.db.functions.select.train.user.operator import (
-    select_transport_user_train_brand_by_user_id_and_brand_id_fetchone,
-)
 from fastapi import APIRouter, HTTPException
 
 from api.api.lifespan import get_db_connection
-from api.db.types.user.train.operator import TransportUserTrainOperatorOutData
+from api.db.functions.select.train.user.operator import (
+    select_transport_user_train_brand_by_user_id_and_brand_id_fetchone,
+)
+from api.db.types.train.user.operator import TransportUserTrainBrandDetails
 
 router = APIRouter(prefix="/brands", tags=["users/train/operators"])
 
@@ -18,7 +18,7 @@ def get_user_brand(
     brand_id: int,
     search_start: Optional[datetime] = None,
     search_end: Optional[datetime] = None,
-) -> Optional[TransportUserTrainOperatorOutData]:
+) -> Optional[TransportUserTrainBrandDetails]:
     brand = select_transport_user_train_brand_by_user_id_and_brand_id_fetchone(
         get_db_connection(),
         user_id,
@@ -37,7 +37,7 @@ def get_user_brand(
 @router.get("/{brand_id}/years/{year}", summary="Get brand data for a user")
 def get_user_brand_by_year(
     user_id: int, brand_id: int, year: int
-) -> Optional[TransportUserTrainOperatorOutData]:
+) -> Optional[TransportUserTrainBrandDetails]:
     brand = select_transport_user_train_brand_by_user_id_and_brand_id_fetchone(
         get_db_connection(),
         user_id,

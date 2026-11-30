@@ -8,9 +8,9 @@ from api.db.functions.select.train.user.operator import (
     select_transport_user_train_operator_by_user_id_and_operator_id_fetchone,
     select_transport_user_train_operator_by_user_id_fetchall,
 )
-from api.db.types.user.train.operator import (
-    TransportUserTrainOperatorHighOutData,
-    TransportUserTrainOperatorOutData,
+from api.db.types.train.user.operator import (
+    TransportUserTrainOperatorDetails,
+    TransportUserTrainOperatorSummary,
 )
 
 router = APIRouter(prefix="/operators", tags=["users/train/operators"])
@@ -22,7 +22,7 @@ def get_user_operators(
     by_brands: bool = True,
     search_start: Optional[datetime] = None,
     search_end: Optional[datetime] = None,
-) -> list[TransportUserTrainOperatorHighOutData]:
+) -> list[TransportUserTrainOperatorSummary]:
     operators = select_transport_user_train_operator_by_user_id_fetchall(
         get_db_connection(), user_id, by_brands, search_start, search_end
     )
@@ -34,7 +34,7 @@ def get_user_operators(
 )
 def get_user_operators_by_year(
     user_id: int, year: int, by_brands: bool = True
-) -> list[TransportUserTrainOperatorHighOutData]:
+) -> list[TransportUserTrainOperatorSummary]:
     operators = select_transport_user_train_operator_by_user_id_fetchall(
         get_db_connection(),
         user_id,
@@ -51,7 +51,7 @@ def get_user_operator(
     operator_id: int,
     search_start: Optional[datetime] = None,
     search_end: Optional[datetime] = None,
-) -> Optional[TransportUserTrainOperatorOutData]:
+) -> Optional[TransportUserTrainOperatorDetails]:
     operator = select_transport_user_train_operator_by_user_id_and_operator_id_fetchone(
         get_db_connection(),
         user_id,
@@ -73,7 +73,7 @@ def get_user_operator(
 )
 def get_user_operator_by_year(
     user_id: int, operator_id: int, year: int
-) -> Optional[TransportUserTrainOperatorOutData]:
+) -> Optional[TransportUserTrainOperatorDetails]:
     operator = select_transport_user_train_operator_by_user_id_and_operator_id_fetchone(
         get_db_connection(),
         user_id,

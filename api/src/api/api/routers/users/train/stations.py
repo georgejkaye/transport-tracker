@@ -9,9 +9,9 @@ from api.db.functions.select.train.user.station import (
     select_transport_user_train_station_by_user_id_and_station_id_fetchone,
     select_transport_user_train_stations_by_user_id_fetchall,
 )
-from api.db.types.user.train.station import (
-    TransportUserTrainStationHighOutData,
-    TransportUserTrainStationOutData,
+from api.db.types.train.user.station import (
+    TransportUserTrainStationDetails,
+    TransportUserTrainStationSummary,
 )
 
 router = APIRouter(prefix="/stations", tags=["users/train/stations"])
@@ -20,7 +20,7 @@ router = APIRouter(prefix="/stations", tags=["users/train/stations"])
 @router.get("", summary="Get train station data for a user")
 async def get_train_stations(
     user_id: int, search_start: datetime, search_end: datetime
-) -> list[TransportUserTrainStationHighOutData]:
+) -> list[TransportUserTrainStationSummary]:
     stations = select_transport_user_train_stations_by_user_id_fetchall(
         get_db_connection(), user_id, search_start, search_end
     )
@@ -32,7 +32,7 @@ async def get_train_stations(
 )
 async def get_train_stations_by_year(
     user_id: int, year: int
-) -> list[TransportUserTrainStationHighOutData]:
+) -> list[TransportUserTrainStationSummary]:
     stations = select_transport_user_train_stations_by_user_id_fetchall(
         get_db_connection(),
         user_id,
@@ -51,7 +51,7 @@ async def get_train_station(
     station_id: int,
     search_start: Optional[datetime] = None,
     search_end: Optional[datetime] = None,
-) -> TransportUserTrainStationOutData:
+) -> TransportUserTrainStationDetails:
     station = (
         select_transport_user_train_station_by_user_id_and_station_id_fetchone(
             get_db_connection(), user_id, station_id, search_start, search_end
@@ -71,7 +71,7 @@ async def get_train_station(
 )
 async def get_train_station_by_year(
     user_id: int, station_id: int, year: int
-) -> TransportUserTrainStationOutData:
+) -> TransportUserTrainStationDetails:
     station = (
         select_transport_user_train_station_by_user_id_and_station_id_fetchone(
             get_db_connection(),
@@ -95,7 +95,7 @@ async def get_train_station_by_crs(
     station_crs: str,
     search_start: Optional[datetime] = None,
     search_end: Optional[datetime] = None,
-) -> TransportUserTrainStationOutData:
+) -> TransportUserTrainStationDetails:
     station = (
         select_transport_user_train_station_by_user_id_and_station_crs_fetchone(
             get_db_connection(), user_id, station_crs, search_start, search_end
@@ -112,7 +112,7 @@ async def get_train_station_by_crs(
 )
 async def get_train_station_by_crs_and_year(
     user_id: int, station_crs: str, year: int
-) -> TransportUserTrainStationOutData:
+) -> TransportUserTrainStationDetails:
     station = (
         select_transport_user_train_station_by_user_id_and_station_crs_fetchone(
             get_db_connection(),

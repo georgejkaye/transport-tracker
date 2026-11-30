@@ -41,7 +41,7 @@ BEGIN
         duration,
         delay,
         start_datetime
-    FROM transport_user_train_leg_minimal_view
+    FROM transport_user_train_leg_summary_view
     WHERE user_id = p_user_id;
 END;
 $$;
@@ -807,7 +807,7 @@ SELECT
     duration,
     delay,
     start_datetime
-FROM transport_user_train_leg_minimal_view
+FROM transport_user_train_leg_summary_view
 WHERE user_id = p_user_id;
 $$;
 
@@ -1457,17 +1457,17 @@ BEGIN
     CREATE TEMP TABLE transport_user_train_leg_class_stats AS
     SELECT
         train_leg_stock_class_stats_view.train_leg_id,
-        transport_user_train_leg_minimal_view.start_datetime,
-        DATE_PART('year', transport_user_train_leg_minimal_view.start_datetime)
+        transport_user_train_leg_summary_view.start_datetime,
+        DATE_PART('year', transport_user_train_leg_summary_view.start_datetime)
             AS year,
         train_leg_stock_class_stats_view.stock_class,
         train_leg_stock_class_stats_view.distance,
         train_leg_stock_class_stats_view.duration
     FROM train_leg_stock_class_stats_view
-    INNER JOIN transport_user_train_leg_minimal_view
+    INNER JOIN transport_user_train_leg_summary_view
     ON train_leg_stock_class_stats_view.train_leg_id
-        = transport_user_train_leg_minimal_view.train_leg_id
-    WHERE transport_user_train_leg_minimal_view.user_id = p_user_id;
+        = transport_user_train_leg_summary_view.train_leg_id
+    WHERE transport_user_train_leg_summary_view.user_id = p_user_id;
 END;
 $$;
 

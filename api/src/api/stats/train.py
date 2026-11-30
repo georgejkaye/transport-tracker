@@ -26,7 +26,7 @@ from api.db.functions.select.user.stats import (
     select_transport_user_train_leg_stats_by_user_id_fetchone,
     select_transport_user_train_operator_stats_by_user_id_fetchone,
 )
-from api.db.types.user.user import (
+from api.db.types.user import (
     TransportUserDetailsTrainLegOutData,
     TransportUserDetailsTrainStationOutData,
     TransportUserDetailsTrainYearOutData,

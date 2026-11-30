@@ -4,14 +4,14 @@ DROP TYPE IF EXISTS transport_user_train_class_leg_unit_out_data CASCADE;
 DROP DOMAIN IF EXISTS transport_user_train_class_leg_unit_out_data_notnull CASCADE;
 DROP TYPE IF EXISTS transport_user_train_class_leg_out_data CASCADE;
 DROP DOMAIN IF EXISTS transport_user_train_class_leg_out_data_notnull CASCADE;
-DROP TYPE IF EXISTS transport_user_train_class_out_data CASCADE;
-DROP DOMAIN IF EXISTS transport_user_train_class_out_data_notnull CASCADE;
+DROP TYPE IF EXISTS transport_user_train_class_details CASCADE;
+DROP DOMAIN IF EXISTS transport_user_train_class_details_notnull CASCADE;
 DROP TYPE IF EXISTS transport_user_train_class_summary CASCADE;
 DROP DOMAIN IF EXISTS transport_user_train_class_summary_notnull CASCADE;
 DROP TYPE IF EXISTS transport_user_train_unit_leg_out_data CASCADE;
 DROP DOMAIN IF EXISTS transport_user_train_unit_leg_out_data_notnull CASCADE;
-DROP TYPE IF EXISTS transport_user_train_unit_out_data CASCADE;
-DROP DOMAIN IF EXISTS transport_user_train_unit_out_data_notnull CASCADE;
+DROP TYPE IF EXISTS transport_user_train_unit_details CASCADE;
+DROP DOMAIN IF EXISTS transport_user_train_unit_details_notnull CASCADE;
 DROP TYPE IF EXISTS transport_user_train_unit_summary CASCADE;
 DROP DOMAIN IF EXISTS transport_user_train_unit_summary_notnull CASCADE;
 DROP TYPE IF EXISTS transport_user_train_class_stats CASCADE;
@@ -58,7 +58,7 @@ CREATE DOMAIN transport_user_train_class_leg_out_data_notnull
 AS transport_user_train_class_leg_out_data NOT NULL;
 
 
-CREATE TYPE transport_user_train_class_out_data AS (
+CREATE TYPE transport_user_train_class_details AS (
     class_no INTEGER_NOTNULL,
     class_name TEXT,
     class_count INTEGER_NOTNULL,
@@ -67,8 +67,8 @@ CREATE TYPE transport_user_train_class_out_data AS (
     class_legs transport_user_train_class_leg_out_data_notnull[]
 );
 
-CREATE DOMAIN transport_user_train_class_out_data_notnull
-AS transport_user_train_class_out_data NOT NULL;
+CREATE DOMAIN transport_user_train_class_details_notnull
+AS transport_user_train_class_details NOT NULL;
 
 CREATE TYPE transport_user_train_class_summary AS (
     class_no INTEGER_NOTNULL,
@@ -93,7 +93,7 @@ CREATE TYPE transport_user_train_unit_leg_out_data AS (
     duration INTERVAL
 );
 
-CREATE TYPE transport_user_train_unit_out_data AS (
+CREATE TYPE transport_user_train_unit_details AS (
     unit_number INTEGER_NOTNULL,
     unit_class INTEGER_NOTNULL,
     unit_subclass INTEGER,
@@ -104,8 +104,8 @@ CREATE TYPE transport_user_train_unit_out_data AS (
     unit_legs transport_user_train_unit_leg_out_data[]
 );
 
-CREATE DOMAIN transport_user_train_unit_out_data_notnull
-AS transport_user_train_unit_out_data NOT NULL;
+CREATE DOMAIN transport_user_train_unit_details_notnull
+AS transport_user_train_unit_details NOT NULL;
 
 CREATE TYPE transport_user_train_unit_summary AS (
     unit_number INTEGER_NOTNULL,

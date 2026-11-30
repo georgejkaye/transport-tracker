@@ -17,7 +17,7 @@ CREATE FUNCTION select_longest_distance_transport_user_train_legs_by_user_id (
     p_end_date TIMESTAMP WITH TIME ZONE,
     p_rows_to_return INTEGER
 )
-RETURNS SETOF transport_user_train_leg_details
+RETURNS SETOF train_leg_summary
 LANGUAGE sql
 AS
 $$
@@ -49,7 +49,7 @@ CREATE FUNCTION select_shortest_distance_transport_user_train_legs_by_user_id (
     p_end_date TIMESTAMP WITH TIME ZONE,
     p_rows_to_return INTEGER
 )
-RETURNS SETOF transport_user_train_leg_details
+RETURNS SETOF train_leg_summary
 LANGUAGE sql
 AS
 $$
@@ -81,7 +81,7 @@ CREATE FUNCTION select_longest_duration_transport_user_train_legs_by_user_id (
     p_end_date TIMESTAMP WITH TIME ZONE,
     p_rows_to_return INTEGER
 )
-RETURNS SETOF transport_user_train_leg_details
+RETURNS SETOF train_leg_summary
 LANGUAGE sql
 AS
 $$
@@ -113,7 +113,7 @@ CREATE FUNCTION select_shortest_duration_transport_user_train_legs_by_user_id (
     p_end_date TIMESTAMP WITH TIME ZONE,
     p_rows_to_return INTEGER
 )
-RETURNS SETOF transport_user_train_leg_details
+RETURNS SETOF train_leg_summary
 LANGUAGE sql
 AS
 $$
@@ -145,7 +145,7 @@ CREATE FUNCTION select_longest_delay_transport_user_train_legs_by_user_id (
     p_end_date TIMESTAMP WITH TIME ZONE,
     p_rows_to_return INTEGER
 )
-RETURNS SETOF transport_user_train_leg_details
+RETURNS SETOF train_leg_summary
 LANGUAGE sql
 AS
 $$
@@ -177,7 +177,7 @@ CREATE FUNCTION select_shortest_delay_transport_user_train_legs_by_user_id (
     p_end_date TIMESTAMP WITH TIME ZONE,
     p_rows_to_return INTEGER
 )
-RETURNS SETOF transport_user_train_leg_details
+RETURNS SETOF train_leg_summary
 LANGUAGE sql
 AS
 $$
@@ -227,7 +227,7 @@ transport_user_train_leg_longest_distance_view AS (
                 distance,
                 duration,
                 delay
-            )::transport_user_train_leg_details
+            )::train_leg_summary
         ) AS legs
     FROM (
         SELECT * FROM transport_user_train_leg_details_view
@@ -251,7 +251,7 @@ transport_user_train_leg_shortest_distance_view AS (
                 distance,
                 duration,
                 delay
-            )::transport_user_train_leg_details
+            )::train_leg_summary
         ) AS legs
     FROM (
         SELECT * FROM transport_user_train_leg_details_view
@@ -275,7 +275,7 @@ transport_user_train_leg_longest_duration_view AS (
                 distance,
                 duration,
                 delay
-            )::transport_user_train_leg_details
+            )::train_leg_summary
         ) AS legs
     FROM (
         SELECT * FROM transport_user_train_leg_details_view
@@ -299,7 +299,7 @@ transport_user_train_leg_shortest_duration_view AS (
                 distance,
                 duration,
                 delay
-            )::transport_user_train_leg_details
+            )::train_leg_summary
         ) AS legs
     FROM (
         SELECT * FROM transport_user_train_leg_details_view
@@ -323,7 +323,7 @@ transport_user_train_leg_longest_delay_view AS (
                 distance,
                 duration,
                 delay
-            )::transport_user_train_leg_details
+            )::train_leg_summary
         ) AS legs
     FROM (
         SELECT * FROM transport_user_train_leg_details_view
@@ -347,7 +347,7 @@ transport_user_train_leg_shortest_delay_view AS (
                 distance,
                 duration,
                 delay
-            )::transport_user_train_leg_details
+            )::train_leg_summary
         ) AS legs
     FROM (
         SELECT * FROM transport_user_train_leg_details_view
@@ -423,7 +423,7 @@ CREATE FUNCTION select_transport_user_train_legs_by_user_id_desc (
     p_start_date TIMESTAMP WITH TIME ZONE,
     p_end_date TIMESTAMP WITH TIME ZONE
 )
-RETURNS SETOF transport_user_train_leg_details
+RETURNS SETOF train_leg_summary
 LANGUAGE sql
 AS
 $$
@@ -471,7 +471,7 @@ CREATE FUNCTION select_transport_user_train_legs_by_user_id_asc (
     p_start_date TIMESTAMP WITH TIME ZONE,
     p_end_date TIMESTAMP WITH TIME ZONE
 )
-RETURNS SETOF transport_user_train_leg_details
+RETURNS SETOF train_leg_summary
 LANGUAGE sql
 AS
 $$
@@ -518,7 +518,7 @@ CREATE FUNCTION select_longest_transport_user_train_legs_by_user_id (
     p_end_date TIMESTAMP WITH TIME ZONE,
     p_rows_to_return INTEGER
 )
-RETURNS SETOF transport_user_train_leg_details
+RETURNS SETOF train_leg_summary
 LANGUAGE sql
 AS
 $$
@@ -546,7 +546,7 @@ CREATE FUNCTION select_shortest_transport_user_train_legs_by_user_id (
     p_end_date TIMESTAMP WITH TIME ZONE,
     p_rows_to_return INTEGER
 )
-RETURNS SETOF transport_user_train_leg_details
+RETURNS SETOF train_leg_summary
 LANGUAGE sql
 AS
 $$

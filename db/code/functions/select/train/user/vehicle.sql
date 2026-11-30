@@ -13,7 +13,7 @@ CREATE FUNCTION select_transport_user_train_class_by_user_id_and_class (
     p_start_date TIMESTAMP WITH TIME ZONE,
     p_end_date TIMESTAMP WITH TIME ZONE
 )
-RETURNS SETOF transport_user_train_class_out_data
+RETURNS SETOF transport_user_train_class_details
 LANGUAGE sql
 AS
 $$
@@ -213,7 +213,7 @@ CREATE FUNCTION select_transport_user_train_unit_by_user_id_and_number (
     p_start_date TIMESTAMP WITH TIME ZONE,
     p_end_date TIMESTAMP WITH TIME ZONE
 )
-RETURNS SETOF transport_user_train_unit_out_data
+RETURNS SETOF transport_user_train_unit_details
 LANGUAGE sql
 AS
 $$

@@ -39,7 +39,7 @@ FROM (
                 transport_user_train_leg_details_view.distance,
                 transport_user_train_leg_details_view.duration,
                 transport_user_train_leg_details_view.delay
-            )::train_leg_summary
+            )::transport_user_train_operator_leg_summary
         ) AS legs,
         brands
     FROM transport_user_train_leg_details_view
@@ -101,7 +101,7 @@ FROM (
                 transport_user_train_leg_details_view.distance,
                 transport_user_train_leg_details_view.duration,
                 transport_user_train_leg_details_view.delay
-            )::train_leg_summary
+            )::transport_user_train_operator_leg_summary
         ) AS legs
     FROM transport_user_train_leg_details_view
     WHERE transport_user_train_leg_details_view.brand IS NOT NULL

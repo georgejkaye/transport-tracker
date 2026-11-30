@@ -10,11 +10,11 @@ from api.db.functions.select.train.user.vehicle import (
     select_transport_user_train_unit_by_user_id_and_number_fetchone,
     select_transport_user_train_unit_by_user_id_fetchall,
 )
-from api.db.types.user.train.vehicle import (
-    TransportUserTrainClassHighOutData,
-    TransportUserTrainClassOutData,
-    TransportUserTrainUnitHighOutData,
-    TransportUserTrainUnitOutData,
+from api.db.types.train.user.vehicle import (
+    TransportUserTrainClassDetails,
+    TransportUserTrainClassSummary,
+    TransportUserTrainUnitDetails,
+    TransportUserTrainUnitSummary,
 )
 
 router = APIRouter(prefix="/vehicles", tags=["users/train/vehicles"])
@@ -25,7 +25,7 @@ async def get_train_classes(
     user_id: int,
     search_start: Optional[datetime] = None,
     search_end: Optional[datetime] = None,
-) -> list[TransportUserTrainClassHighOutData]:
+) -> list[TransportUserTrainClassSummary]:
     class_data = select_transport_user_train_class_by_user_id_fetchall(
         get_db_connection(), user_id, search_start, search_end
     )
@@ -38,7 +38,7 @@ async def get_train_classes(
 )
 async def get_train_classes_by_year(
     user_id: int, year: int
-) -> list[TransportUserTrainClassHighOutData]:
+) -> list[TransportUserTrainClassSummary]:
     class_data = select_transport_user_train_class_by_user_id_fetchall(
         get_db_connection(),
         user_id,
@@ -57,7 +57,7 @@ async def get_train_class(
     class_number: int,
     search_start: Optional[datetime] = None,
     search_end: Optional[datetime] = None,
-) -> TransportUserTrainClassOutData:
+) -> TransportUserTrainClassDetails:
     class_data = (
         select_transport_user_train_class_by_user_id_and_class_fetchone(
             get_db_connection(), user_id, class_number, search_start, search_end
@@ -77,7 +77,7 @@ async def get_train_class(
 )
 async def get_train_class_by_year(
     user_id: int, class_number: int, year: int
-) -> TransportUserTrainClassOutData:
+) -> TransportUserTrainClassDetails:
     class_data = (
         select_transport_user_train_class_by_user_id_and_class_fetchone(
             get_db_connection(),
@@ -100,7 +100,7 @@ async def get_train_units(
     user_id: int,
     search_start: Optional[datetime] = None,
     search_end: Optional[datetime] = None,
-) -> list[TransportUserTrainUnitHighOutData]:
+) -> list[TransportUserTrainUnitSummary]:
     unit_data = select_transport_user_train_unit_by_user_id_fetchall(
         get_db_connection(), user_id, search_start, search_end
     )
@@ -113,7 +113,7 @@ async def get_train_units(
 )
 async def get_train_units_by_year(
     user_id: int, year: int
-) -> list[TransportUserTrainUnitHighOutData]:
+) -> list[TransportUserTrainUnitSummary]:
     unit_data = select_transport_user_train_unit_by_user_id_fetchall(
         get_db_connection(),
         user_id,
@@ -132,7 +132,7 @@ async def get_train_unit(
     unit_number: int,
     search_start: Optional[datetime] = None,
     search_end: Optional[datetime] = None,
-) -> TransportUserTrainUnitOutData:
+) -> TransportUserTrainUnitDetails:
     unit_data = select_transport_user_train_unit_by_user_id_and_number_fetchone(
         get_db_connection(), user_id, unit_number, search_start, search_end
     )
@@ -150,7 +150,7 @@ async def get_train_unit(
 )
 async def get_train_unit_by_year(
     user_id: int, unit_number: int, year: int
-) -> TransportUserTrainUnitOutData:
+) -> TransportUserTrainUnitDetails:
     unit_data = select_transport_user_train_unit_by_user_id_and_number_fetchone(
         get_db_connection(),
         user_id,

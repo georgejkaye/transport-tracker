@@ -17,8 +17,7 @@ from api.db.functions.select.train.leg import (
     select_train_leg_points_by_leg_ids_fetchall,
     select_train_leg_points_by_user_id_fetchall,
 )
-from api.db.types.train.leg import TrainLegOutData
-from api.db.types.user.train.leg import TransportUserTrainLegOutData
+from api.db.types.train.leg import TrainLegDetails, TrainLegSummary
 from api.network.classes import TrainLegGeometry
 from api.network.map import (
     get_leg_map_page_by_leg_id,
@@ -37,7 +36,7 @@ async def get_user_legs_by_time_period(
     start_date: Optional[datetime] = None,
     end_date: Optional[datetime] = None,
     descending: bool = True,
-) -> Page[TransportUserTrainLegOutData]:
+) -> Page[TrainLegSummary]:
     page = get_user_train_legs_in_range(
         get_db_connection(),
         user_id,
@@ -61,7 +60,7 @@ async def get_user_legs_by_year(
     page_size: int = 10,
     page_no: int = 0,
     descending: bool = True,
-) -> Page[TransportUserTrainLegOutData]:
+) -> Page[TrainLegSummary]:
     page = get_user_train_legs_in_range(
         get_db_connection(),
         user_id,
@@ -105,7 +104,7 @@ async def get_train_geometries_for_user_year(
 
 
 @router.get("/{leg_id}", summary="Get train leg with id")
-async def get_leg(user_id: int, leg_id: int) -> TrainLegOutData:
+async def get_leg(user_id: int, leg_id: int) -> TrainLegDetails:
     leg = select_train_leg_by_id_fetchone(get_db_connection(), leg_id)
     if leg is None:
         raise HTTPException(404, f"Could not find leg id {leg_id}")
