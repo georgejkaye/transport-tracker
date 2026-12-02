@@ -1,6 +1,6 @@
-DROP VIEW IF EXISTS transport_user_train_leg_details_view CASCADE;
+DROP VIEW IF EXISTS transport_user_train_leg_summary_view CASCADE;
 
-CREATE VIEW transport_user_train_leg_details_view AS
+CREATE VIEW transport_user_train_leg_summary_view AS
 SELECT
     transport_user_train_leg.user_id,
     train_leg.train_leg_id,
