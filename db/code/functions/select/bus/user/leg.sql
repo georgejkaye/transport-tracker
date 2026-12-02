@@ -15,7 +15,7 @@ CREATE OR REPLACE FUNCTION select_bus_leg_count_user (
     p_start_date TIMESTAMP WITH TIME ZONE,
     p_end_date TIMESTAMP WITH TIME ZONE
 )
-RETURNS SETOF bus_leg_count_result
+RETURNS SETOF count_result
 LANGUAGE sql
 AS
 $$

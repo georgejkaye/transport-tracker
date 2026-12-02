@@ -17,7 +17,6 @@ DROP DOMAIN IF EXISTS train_leg_call_point_out_data_notnull CASCADE;
 DROP DOMAIN IF EXISTS train_leg_call_points_out_data_notnull CASCADE;
 DROP DOMAIN IF EXISTS train_leg_points_out_data_notnull CASCADE;
 
-DROP TYPE IF EXISTS train_leg_count_result CASCADE;
 DROP TYPE IF EXISTS train_leg_service_in_data CASCADE;
 DROP TYPE IF EXISTS train_leg_service_endpoint_in_data CASCADE;
 DROP TYPE IF EXISTS train_leg_service_call_in_data CASCADE;
@@ -37,10 +36,6 @@ DROP TYPE IF EXISTS train_leg_call_point_out_data CASCADE;
 DROP TYPE IF EXISTS train_leg_call_points_out_data CASCADE;
 DROP TYPE IF EXISTS train_leg_points_out_data CASCADE;
 DROP TYPE IF EXISTS insert_train_leg_result CASCADE;
-
-CREATE TYPE train_leg_count_result AS (
-    count BIGINT_NOTNULL
-);
 
 CREATE TYPE train_leg_service_in_data AS (
     unique_identifier TEXT_NOTNULL,

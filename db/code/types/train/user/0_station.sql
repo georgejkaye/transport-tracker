@@ -4,8 +4,6 @@ DROP TYPE IF EXISTS transport_user_train_station_details CASCADE;
 DROP DOMAIN IF EXISTS transport_user_train_station_details_notnull CASCADE;
 DROP TYPE IF EXISTS transport_user_train_station_summary CASCADE;
 DROP DOMAIN IF EXISTS transport_user_train_station_summary_notnull CASCADE;
-DROP TYPE IF EXISTS transport_user_train_station_count_result CASCADE;
-DROP DOMAIN IF EXISTS transport_user_train_station_count_result_notnull CASCADE;
 
 CREATE TYPE transport_user_train_station_leg_summary AS (
     leg_id INTEGER_NOTNULL,
@@ -53,11 +51,3 @@ CREATE TYPE transport_user_train_station_summary AS (
 
 CREATE DOMAIN transport_user_train_station_summary_notnull
 AS transport_user_train_station_summary NOT NULL;
-
-CREATE TYPE transport_user_train_station_count_result
-AS (
-    count INTEGER_NOTNULL
-);
-
-CREATE DOMAIN transport_user_train_station_count_result_notnull
-AS transport_user_train_station_count_result NOT NULL;
