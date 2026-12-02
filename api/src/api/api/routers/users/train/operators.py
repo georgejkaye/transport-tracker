@@ -1,6 +1,7 @@
 from datetime import datetime
 from typing import Optional
 
+from api.api.pagination import Page
 from fastapi import APIRouter, HTTPException
 
 from api.api.lifespan import get_db_connection
@@ -22,7 +23,7 @@ def get_user_operators(
     by_brands: bool = True,
     search_start: Optional[datetime] = None,
     search_end: Optional[datetime] = None,
-) -> list[TransportUserTrainOperatorSummary]:
+) -> Page[TransportUserTrainOperatorSummary]:
     operators = select_transport_user_train_operator_by_user_id_fetchall(
         get_db_connection(), user_id, by_brands, search_start, search_end
     )
@@ -73,7 +74,7 @@ def get_user_operator(
 )
 def get_user_operator_by_year(
     user_id: int, operator_id: int, year: int
-) -> Optional[TransportUserTrainOperatorDetails]:
+) -> Page[TransportUserTrainOperatorDetail]:
     operator = select_transport_user_train_operator_by_user_id_and_operator_id_fetchone(
         get_db_connection(),
         user_id,
