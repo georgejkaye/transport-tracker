@@ -12,8 +12,9 @@ CREATE TYPE transport_user_train_operator_leg_summary
 AS (
     train_leg_id INTEGER_NOTNULL,
     board_station train_station_summary_notnull,
+    board_datetime TIMESTAMP_NOTNULL,
     alight_station train_station_summary_notnull,
-    start_datetime TIMESTAMP_NOTNULL,
+    alight_datetime TIMESTAMP_NOTNULL,
     distance DECIMAL,
     duration INTERVAL_NOTNULL,
     delay INTEGER

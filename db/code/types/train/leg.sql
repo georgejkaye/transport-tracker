@@ -212,8 +212,9 @@ CREATE TYPE train_leg_summary
 AS (
     train_leg_id INTEGER_NOTNULL,
     board_station train_station_summary_notnull,
+    board_datetime TIMESTAMP_NOTNULL,
     alight_station train_station_summary_notnull,
-    start_datetime TIMESTAMP_NOTNULL,
+    alight_datetime TIMESTAMP_NOTNULL,
     operator train_operator_summary_notnull,
     brand train_brand_summary,
     distance DECIMAL,
