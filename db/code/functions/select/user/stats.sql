@@ -31,7 +31,7 @@ $$
 BEGIN
     CREATE TEMP TABLE transport_user_train_leg_stat AS
     SELECT
-        DATE_PART('year', start_datetime) AS year,
+        DATE_PART('year', board_datetime) AS year,
         train_leg_id,
         board_station_name
             || ' to '
@@ -40,7 +40,7 @@ BEGIN
         distance,
         duration,
         delay,
-        start_datetime
+        board_datetime
     FROM transport_user_train_leg_summary_view
     WHERE user_id = p_user_id;
 END;
@@ -65,17 +65,17 @@ BEGIN
         distance,
         train_leg_id,
         description,
-        start_datetime
+        board_datetime
     FROM (
         SELECT
             year,
             distance,
             train_leg_id,
             description,
-            start_datetime,
+            board_datetime,
             ROW_NUMBER() OVER (
                 PARTITION BY year, distance
-                ORDER BY start_datetime
+                ORDER BY board_datetime
             ) AS rownum
         FROM transport_user_train_leg_stat
     ) WHERE rownum = 1;
@@ -86,17 +86,17 @@ BEGIN
         duration,
         train_leg_id,
         description,
-        start_datetime
+        board_datetime
     FROM (
         SELECT
             year,
             duration,
             train_leg_id,
             description,
-            start_datetime,
+            board_datetime,
             ROW_NUMBER() OVER (
                 PARTITION BY year, duration
-                ORDER BY start_datetime
+                ORDER BY board_datetime
             ) AS rownum
         FROM transport_user_train_leg_stat
     ) WHERE rownum = 1;
@@ -107,17 +107,17 @@ BEGIN
         delay,
         train_leg_id,
         description,
-        start_datetime
+        board_datetime
     FROM (
         SELECT
             year,
             delay,
             train_leg_id,
             description,
-            start_datetime,
+            board_datetime,
             ROW_NUMBER() OVER (
                 PARTITION BY year, delay
-                ORDER BY start_datetime
+                ORDER BY board_datetime
             ) AS rownum
         FROM transport_user_train_leg_stat
     ) WHERE rownum = 1;
@@ -129,26 +129,26 @@ BEGIN
             transport_user_train_leg_distance_stat_longest.distance,
             transport_user_train_leg_distance_stat_longest.train_leg_id,
             transport_user_train_leg_distance_stat_longest.description,
-            transport_user_train_leg_distance_stat_longest.start_datetime
+            transport_user_train_leg_distance_stat_longest.board_datetime
         )::transport_user_details_decimal_timestamp_stat AS longest_distance,
         (
             transport_user_train_leg_distance_stat_shortest.distance,
             transport_user_train_leg_distance_stat_shortest.train_leg_id,
             transport_user_train_leg_distance_stat_shortest.description,
-            transport_user_train_leg_distance_stat_shortest.start_datetime
+            transport_user_train_leg_distance_stat_shortest.board_datetime
         )::transport_user_details_decimal_timestamp_stat AS shortest_distance,
         transport_user_train_leg_stats_view.total_duration::INTERVAL_NOTNULL,
         (
             transport_user_train_leg_duration_stat_longest.duration,
             transport_user_train_leg_duration_stat_longest.train_leg_id,
             transport_user_train_leg_duration_stat_longest.description,
-            transport_user_train_leg_duration_stat_longest.start_datetime
+            transport_user_train_leg_duration_stat_longest.board_datetime
         )::transport_user_details_interval_timestamp_stat AS longest_duration,
         (
             transport_user_train_leg_duration_stat_shortest.duration,
             transport_user_train_leg_duration_stat_shortest.train_leg_id,
             transport_user_train_leg_duration_stat_shortest.description,
-            transport_user_train_leg_duration_stat_shortest.start_datetime
+            transport_user_train_leg_duration_stat_shortest.board_datetime
         )::transport_user_details_interval_timestamp_stat AS shortest_duration,
         transport_user_train_leg_stats_view.total_delay::INTEGER,
         CASE
@@ -158,7 +158,7 @@ BEGIN
                 transport_user_train_leg_delay_stat_longest.delay,
                 transport_user_train_leg_delay_stat_longest.train_leg_id,
                 transport_user_train_leg_delay_stat_longest.description,
-                transport_user_train_leg_delay_stat_longest.start_datetime
+                transport_user_train_leg_delay_stat_longest.board_datetime
             )::transport_user_details_integer_timestamp_stat
         END AS longest_delay,
         CASE
@@ -168,7 +168,7 @@ BEGIN
                 transport_user_train_leg_delay_stat_shortest.delay,
                 transport_user_train_leg_delay_stat_shortest.train_leg_id,
                 transport_user_train_leg_delay_stat_shortest.description,
-                transport_user_train_leg_delay_stat_shortest.start_datetime
+                transport_user_train_leg_delay_stat_shortest.board_datetime
             )::transport_user_details_integer_timestamp_stat
         END AS shortest_delay
     FROM (
@@ -236,26 +236,26 @@ BEGIN
                 transport_user_train_leg_distance_stat_longest.distance,
                 transport_user_train_leg_distance_stat_longest.train_leg_id,
                 transport_user_train_leg_distance_stat_longest.description,
-                transport_user_train_leg_distance_stat_longest.start_datetime
+                transport_user_train_leg_distance_stat_longest.board_datetime
             )::transport_user_details_decimal_timestamp_stat AS longest_distance,
             (
                 transport_user_train_leg_distance_stat_shortest.distance,
                 transport_user_train_leg_distance_stat_shortest.train_leg_id,
                 transport_user_train_leg_distance_stat_shortest.description,
-                transport_user_train_leg_distance_stat_shortest.start_datetime
+                transport_user_train_leg_distance_stat_shortest.board_datetime
             )::transport_user_details_decimal_timestamp_stat AS shortest_distance,
             transport_user_train_leg_stats_view.total_duration::INTERVAL_NOTNULL,
             (
                 transport_user_train_leg_duration_stat_longest.duration,
                 transport_user_train_leg_duration_stat_longest.train_leg_id,
                 transport_user_train_leg_duration_stat_longest.description,
-                transport_user_train_leg_duration_stat_longest.start_datetime
+                transport_user_train_leg_duration_stat_longest.board_datetime
             )::transport_user_details_interval_timestamp_stat AS longest_duration,
             (
                 transport_user_train_leg_duration_stat_shortest.duration,
                 transport_user_train_leg_duration_stat_shortest.train_leg_id,
                 transport_user_train_leg_duration_stat_shortest.description,
-                transport_user_train_leg_duration_stat_shortest.start_datetime
+                transport_user_train_leg_duration_stat_shortest.board_datetime
             )::transport_user_details_interval_timestamp_stat AS shortest_duration,
             transport_user_train_leg_stats_view.total_delay::INTEGER,
             CASE
@@ -265,7 +265,7 @@ BEGIN
                     transport_user_train_leg_delay_stat_longest.delay,
                     transport_user_train_leg_delay_stat_longest.train_leg_id,
                     transport_user_train_leg_delay_stat_longest.description,
-                    transport_user_train_leg_delay_stat_longest.start_datetime
+                    transport_user_train_leg_delay_stat_longest.board_datetime
                 )::transport_user_details_integer_timestamp_stat
             END AS longest_delay,
             CASE
@@ -275,7 +275,7 @@ BEGIN
                     transport_user_train_leg_delay_stat_shortest.delay,
                     transport_user_train_leg_delay_stat_shortest.train_leg_id,
                     transport_user_train_leg_delay_stat_shortest.description,
-                    transport_user_train_leg_delay_stat_shortest.start_datetime
+                    transport_user_train_leg_delay_stat_shortest.board_datetime
                 )::transport_user_details_integer_timestamp_stat
             END AS shortest_delay
         FROM (
@@ -797,16 +797,19 @@ AS
 $$
 CREATE TEMP TABLE transport_user_train_leg_operator_stat AS
 SELECT
-    DATE_PART('year', start_datetime) AS year,
+    DATE_PART('year', board_datetime) AS year,
     train_leg_id,
     (
-        COALESCE(train_brand_id, train_operator_id),
-        train_brand_id IS NOT NULL
+        CASE
+            WHEN brand IS NOT NULL THEN (brand).train_brand_id
+            ELSE (operator).train_operator_id
+        END,
+        brand IS NOT NULL
     )::train_operator_or_brand_id AS train_operator_or_brand,
     distance,
     duration,
     delay,
-    start_datetime
+    board_datetime
 FROM transport_user_train_leg_summary_view
 WHERE user_id = p_user_id;
 $$;
@@ -837,7 +840,7 @@ BEGIN
             SUM(distance) AS distance,
             SUM(duration) AS duration,
             SUM(delay) AS delay,
-            MIN(start_datetime) AS first_usage
+            MIN(board_datetime) AS first_usage
         FROM transport_user_train_leg_operator_stat
         GROUP BY train_operator_or_brand
     ) transport_user_train_operator_year
@@ -880,7 +883,7 @@ BEGIN
             SUM(distance) AS distance,
             SUM(duration) AS duration,
             SUM(delay) AS delay,
-            MIN(start_datetime) AS first_usage
+            MIN(board_datetime) AS first_usage
         FROM transport_user_train_leg_operator_stat
         GROUP BY year, train_operator_or_brand
     ) transport_user_train_operator_year
@@ -1457,8 +1460,8 @@ BEGIN
     CREATE TEMP TABLE transport_user_train_leg_class_stats AS
     SELECT
         train_leg_stock_class_stats_view.train_leg_id,
-        transport_user_train_leg_summary_view.start_datetime,
-        DATE_PART('year', transport_user_train_leg_summary_view.start_datetime)
+        transport_user_train_leg_summary_view.board_datetime,
+        DATE_PART('year', transport_user_train_leg_summary_view.board_datetime)
             AS year,
         train_leg_stock_class_stats_view.stock_class,
         train_leg_stock_class_stats_view.distance,
@@ -1483,7 +1486,7 @@ BEGIN
         COUNT(*) AS count,
         SUM(distance) AS distance,
         SUM(duration) AS duration,
-        MIN(start_datetime) AS first_usage
+        MIN(board_datetime) AS first_usage
     FROM transport_user_train_leg_class_stats
     GROUP BY stock_class;
 END;
@@ -1502,7 +1505,7 @@ BEGIN
         COUNT(*) AS count,
         SUM(distance) AS distance,
         SUM(duration) AS duration,
-        MIN(start_datetime) AS first_usage
+        MIN(board_datetime) AS first_usage
     FROM transport_user_train_leg_class_stats
     GROUP BY year, stock_class;
 END;
