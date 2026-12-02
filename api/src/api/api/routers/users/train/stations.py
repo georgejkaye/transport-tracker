@@ -1,13 +1,16 @@
 from datetime import datetime
 from typing import Optional
 
-from fastapi import APIRouter, HTTPException
+from api.api.extract.train.stations import (
+    get_transport_user_station_summary_page,
+)
+from api.api.pagination import Page
+from fastapi import APIRouter, HTTPException, Request
 
 from api.api.lifespan import get_db_connection
 from api.db.functions.select.train.user.station import (
     select_transport_user_train_station_by_user_id_and_station_crs_fetchone,
     select_transport_user_train_station_by_user_id_and_station_id_fetchone,
-    select_transport_user_train_stations_by_user_id_fetchall,
 )
 from api.db.types.train.user.station import (
     TransportUserTrainStationDetails,
@@ -19,27 +22,47 @@ router = APIRouter(prefix="/stations", tags=["users/train/stations"])
 
 @router.get("", summary="Get train station data for a user")
 async def get_train_stations(
-    user_id: int, search_start: datetime, search_end: datetime
-) -> list[TransportUserTrainStationSummary]:
-    stations = select_transport_user_train_stations_by_user_id_fetchall(
-        get_db_connection(), user_id, search_start, search_end
+    request: Request,
+    user_id: int,
+    start_datetime: Optional[datetime],
+    end_datetime: Optional[datetime],
+    page: int = 1,
+    size: int = 10,
+    descending: bool = True,
+) -> Page[TransportUserTrainStationSummary]:
+    return get_transport_user_station_summary_page(
+        get_db_connection(),
+        user_id,
+        start_datetime,
+        end_datetime,
+        page,
+        size,
+        descending,
+        request,
     )
-    return stations
 
 
 @router.get(
     "/years/{year}", summary="Get train station data for a user in a given year"
 )
 async def get_train_stations_by_year(
-    user_id: int, year: int
-) -> list[TransportUserTrainStationSummary]:
-    stations = select_transport_user_train_stations_by_user_id_fetchall(
+    user_id: int,
+    year: int,
+    request: Request,
+    page: int = 1,
+    size: int = 10,
+    descending: bool = True,
+) -> Page[TransportUserTrainStationSummary]:
+    return get_transport_user_station_summary_page(
         get_db_connection(),
         user_id,
         datetime(year, 1, 1),
         datetime(year + 1, 1, 1),
+        page,
+        size,
+        descending,
+        request,
     )
-    return stations
 
 
 @router.get(
