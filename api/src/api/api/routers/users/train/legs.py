@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Optional
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import HTMLResponse
 
 from api.api.extract.train.legs import get_user_train_legs_in_range
@@ -30,38 +30,36 @@ router = APIRouter(prefix="/legs", tags=["users/train/legs"])
 
 @router.get("", summary="Get user train legs across a time period")
 async def get_user_legs_by_time_period(
+    request: Request,
     user_id: int,
     page_size: int = 10,
     page_no: int = 0,
-    start_date: Optional[datetime] = None,
-    end_date: Optional[datetime] = None,
+    start_datetime: Optional[datetime] = None,
+    end_datetime: Optional[datetime] = None,
     descending: bool = True,
 ) -> Page[TrainLegSummary]:
-    page = get_user_train_legs_in_range(
+    return get_user_train_legs_in_range(
         get_db_connection(),
         user_id,
         page_size,
         page_no,
-        start_date,
-        end_date,
+        start_datetime,
+        end_datetime,
         descending,
+        request,
     )
-    if page is None:
-        raise HTTPException(
-            404, f"Could not get page {page_no} for user {user_id}"
-        )
-    return page
 
 
 @router.get("/years/{year}", summary="Get user train legs across a year")
 async def get_user_legs_by_year(
+    request: Request,
     user_id: int,
     year: int,
     page_size: int = 10,
     page_no: int = 0,
     descending: bool = True,
 ) -> Page[TrainLegSummary]:
-    page = get_user_train_legs_in_range(
+    return get_user_train_legs_in_range(
         get_db_connection(),
         user_id,
         page_size,
@@ -69,12 +67,8 @@ async def get_user_legs_by_year(
         datetime(year, 1, 1),
         datetime(year + 1, 1, 1),
         descending,
+        request,
     )
-    if page is None:
-        raise HTTPException(
-            404, f"Could not get page {page_no} for user {user_id}"
-        )
-    return page
 
 
 @router.get("/geometries", summary="Get train leg geometries for user")
