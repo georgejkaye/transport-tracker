@@ -3,7 +3,9 @@ DROP FUNCTION IF EXISTS select_transport_user_train_station_by_user_id_and_stati
 DROP FUNCTION IF EXISTS select_transport_user_train_station_by_user_id_and_station_crs;
 
 CREATE FUNCTION select_transport_user_train_station_count (
-    p_user_id INTEGER_NOTNULL
+    p_user_id INTEGER_NOTNULL,
+    start_datetime TIMESTAMP WITH TIME ZONE,
+    end_datetime TIMESTAMP WITH TIME ZONE
 )
 RETURNS SETOF count_result
 LANGUAGE sql
@@ -16,6 +18,8 @@ FROM (
     INNER JOIN transport_user_train_leg
     ON train_station_leg_view.train_leg_id = transport_user_train_leg.train_leg_id
     WHERE user_id = p_user_id
+    AND (p_start_datetime IS NULL OR p_start_datetime <= board_datetime)
+    AND (p_end_datetime IS NULL OR p_end_datetime > alight_datetime)
     GROUP BY train_station_id
 );
 $$;
