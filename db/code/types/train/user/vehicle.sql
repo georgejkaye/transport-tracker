@@ -71,9 +71,9 @@ CREATE DOMAIN transport_user_train_class_details_notnull
 AS transport_user_train_class_details NOT NULL;
 
 CREATE TYPE transport_user_train_class_summary AS (
-    class_no INTEGER_NOTNULL,
-    class_name TEXT,
-    class_count INTEGER_NOTNULL,
+    class INTEGER_NOTNULL,
+    name TEXT,
+    count INTEGER_NOTNULL,
     distance DECIMAL,
     duration INTERVAL_NOTNULL
 );
