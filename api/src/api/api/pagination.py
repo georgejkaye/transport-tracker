@@ -2,8 +2,9 @@ from dataclasses import dataclass
 from math import ceil
 from typing import Callable, Optional
 
-from api.db.types.count import CountResult
 from fastapi import HTTPException, Request
+
+from api.db.types.count import CountResult
 
 
 @dataclass
@@ -44,11 +45,12 @@ def get_paginated_results[T](
     if page > pages:
         raise HTTPException(404)
     rows_to_return = size
-    first_row = size * (page - 1)
+    # rows are one-indexed
+    first_row = (size * (page - 1)) + 1
     results = get_results(rows_to_return, first_row)
     return Page(
         results,
-        PageMetadata(page, size, count),
+        PageMetadata(page, size, pages),
         PageLinks(
             _get_page_url(request, page, size),
             (_get_page_url(request, page + 1, size) if page <= pages else None),
