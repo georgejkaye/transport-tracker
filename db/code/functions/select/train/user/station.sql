@@ -1,4 +1,5 @@
-DROP FUNCTION IF EXISTS select_transport_user_train_stations_user_id_order_visits_desc;
+DROP FUNCTION IF EXISTS select_transport_user_train_station_count;
+DROP FUNCTION IF EXISTS select_transport_user_train_stations_user_id_order_visits;
 DROP FUNCTION IF EXISTS select_transport_user_train_station_by_user_id_and_station_id;
 DROP FUNCTION IF EXISTS select_transport_user_train_station_by_user_id_and_station_crs;
 
