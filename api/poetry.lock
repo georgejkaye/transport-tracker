@@ -1388,30 +1388,31 @@ typing-extensions = ">=4.5.0"
 
 [[package]]
 name = "osmnx"
-version = "2.1.1"
+version = "2.2.0"
 description = "Download, model, analyze, and visualize street networks and other geospatial features from OpenStreetMap"
 optional = false
-python-versions = ">=3.11"
+python-versions = ">=3.12"
 groups = ["main"]
 files = [
-    {file = "osmnx-2.1.1-py3-none-any.whl", hash = "sha256:6680c98312a8c327dea01da8ec59328bf1d7b0e0cab42db6ce500d0cb83b87e5"},
-    {file = "osmnx-2.1.1.tar.gz", hash = "sha256:0785166487d4d8da5a551dac3d1562fe114fb39f3bf66f261c8b4d60baee9295"},
+    {file = "osmnx-2.2.0-py3-none-any.whl", hash = "sha256:1df6d0cacedfd2189e33fda9358af631d54eaec545d613bf022ae769f8f179cd"},
+    {file = "osmnx-2.2.0.tar.gz", hash = "sha256:da7dd76814f3c8c8eee913e1f13f1505d74e946fcd5e015a0d3e2f7de5280576"},
 ]
 
 [package.dependencies]
 geopandas = ">=1.0.1"
 networkx = ">=2.5"
-numpy = ">=1.24"
-pandas = ">=1.5"
+numpy = ">=1.26"
+pandas = ">=2.1"
 requests = ">=2.30"
 shapely = ">=2.0"
 
 [package.extras]
-all = ["osmnx[entropy,neighbors,raster,visualization]"]
-entropy = ["scipy (>=1.10)"]
-neighbors = ["scikit-learn (>=1.2)", "scipy (>=1.10)"]
+all = ["osmnx[entropy,neighbors,pbf,raster,visualization]"]
+entropy = ["scipy (>=1.11)"]
+neighbors = ["scikit-learn (>=1.3)", "scipy (>=1.11)"]
+pbf = ["osmium (>=4.0)"]
 raster = ["rasterio (>=1.4)", "rio-vrt (>=0.3)"]
-visualization = ["matplotlib (>=3.6)"]
+visualization = ["matplotlib (>=3.7)"]
 
 [[package]]
 name = "outcome"
