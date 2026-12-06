@@ -1459,16 +1459,16 @@ $$
 BEGIN
     CREATE TEMP TABLE transport_user_train_leg_class_stats AS
     SELECT
-        train_leg_stock_class_stats_view.train_leg_id,
+        train_leg_stock_class_summary_view.train_leg_id,
         transport_user_train_leg_summary_view.board_datetime,
         DATE_PART('year', transport_user_train_leg_summary_view.board_datetime)
             AS year,
-        train_leg_stock_class_stats_view.stock_class,
-        train_leg_stock_class_stats_view.distance,
-        train_leg_stock_class_stats_view.duration
-    FROM train_leg_stock_class_stats_view
+        train_leg_stock_class_summary_view.stock_class,
+        train_leg_stock_class_summary_view.distance,
+        train_leg_stock_class_summary_view.duration
+    FROM train_leg_stock_class_summary_view
     INNER JOIN transport_user_train_leg_summary_view
-    ON train_leg_stock_class_stats_view.train_leg_id
+    ON train_leg_stock_class_summary_view.train_leg_id
         = transport_user_train_leg_summary_view.train_leg_id
     WHERE transport_user_train_leg_summary_view.user_id = p_user_id;
 END;
