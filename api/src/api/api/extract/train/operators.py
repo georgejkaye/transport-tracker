@@ -1,19 +1,21 @@
 from datetime import datetime
 from typing import Optional
 
-from api.api.pagination import Page, get_paginated_results
-from api.db.functions.select.train.user.station import (
-    select_transport_user_train_station_count_fetchone,
-    select_transport_user_train_stations_user_id_order_visits_fetchall,
-)
-from api.db.types.train.user.operator import TransportUserTrainOperatorSummary
 from fastapi import Request
 from psycopg import Connection
+
+from api.api.pagination import Page, get_paginated_results
+from api.db.functions.select.train.user.operator import (
+    select_transport_user_train_operator_by_user_id_order_count_fetchall,
+    select_transport_user_train_operator_count_fetchone,
+)
+from api.db.types.train.user.operator import TransportUserTrainOperatorSummary
 
 
 def get_transport_user_operator_summary_page(
     conn: Connection,
     user_id: int,
+    by_brands: bool,
     start_datetime: Optional[datetime],
     end_datetime: Optional[datetime],
     page: int,
@@ -22,16 +24,17 @@ def get_transport_user_operator_summary_page(
     request: Request,
 ) -> Page[TransportUserTrainOperatorSummary]:
     return get_paginated_results(
-        lambda: select_transport_user_train_station_count_fetchone(
-            conn, user_id
+        lambda: select_transport_user_train_operator_count_fetchone(
+            conn, user_id, by_brands, start_datetime, end_datetime
         ),
-        lambda rows_to_return, first_row: select_transport_user_train_stations_user_id_order_visits_fetchall(
+        lambda rows_to_return, first_row: select_transport_user_train_operator_by_user_id_order_count_fetchall(
             conn,
             user_id,
+            by_brands,
             start_datetime,
             end_datetime,
-            first_row,
             rows_to_return,
+            first_row,
             descending,
         ),
         size,

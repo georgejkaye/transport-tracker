@@ -59,7 +59,7 @@ CREATE TYPE transport_user_train_operator_summary AS (
     count INTEGER_NOTNULL,
     duration INTERVAL_NOTNULL,
     distance DECIMAL_NOTNULL,
-    delay INTEGER_NOTNULL
+    delay INTEGER
 );
 
 CREATE DOMAIN transport_user_train_operator_summary_notnull

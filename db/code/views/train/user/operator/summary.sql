@@ -2,86 +2,50 @@ DROP VIEW IF EXISTS transport_user_train_operator_summary_view CASCADE;
 
 CREATE OR REPLACE VIEW transport_user_train_operator_summary_view AS
 SELECT
-    user_id,
-    train_operator_id,
-    code,
-    name,
-    FALSE as is_brand,
-    count,
-    duration,
-    distance,
-    delay,
-    brands
+    transport_user_train_operator_stat.user_id,
+    train_operator_summary_view.train_operator_id,
+    train_operator_summary_view.code,
+    train_operator_summary_view.name,
+    train_operator_summary_view.operation_range,
+    train_operator_summary_view.is_brand,
+    train_operator_summary_view.has_brands,
+    transport_user_train_operator_stat.count,
+    transport_user_train_operator_stat.duration,
+    transport_user_train_operator_stat.distance,
+    transport_user_train_operator_stat.delay
 FROM (
     SELECT
-        transport_user_train_leg_summary_view.user_id,
-        (transport_user_train_leg_summary_view.operator).train_operator_id,
-        (transport_user_train_leg_summary_view.operator).code,
-        (transport_user_train_leg_summary_view.operator).name,
-        FALSE AS is_brand,
+        user_id,
+        train_operator_id,
+        is_brand,
         COUNT(*) AS count,
-        SUM(
-            COALESCE(transport_user_train_leg_summary_view.duration, INTERVAL '0 days')
-        ) AS duration,
-        SUM(
-            COALESCE(transport_user_train_leg_summary_view.distance, 0)
-        ) AS distance,
-        SUM(
-            COALESCE(transport_user_train_leg_summary_view.delay, 0)
-        ) AS delay,
-        brands
-    FROM transport_user_train_leg_summary_view
-    LEFT JOIN (
+        SUM(duration) AS duration,
+        SUM(distance) AS distance,
+        SUM(delay) AS delay
+    FROM (
         SELECT
-            train_operator_id,
-            ARRAY_AGG(
-                (
-                    train_brand_id,
-                    brand_code,
-                    brand_name
-                )::train_brand_summary
-            ) AS brands
-        FROM train_brand
-        GROUP BY train_operator_id
-    ) train_operator_brand
-    ON (transport_user_train_leg_summary_view.operator).train_operator_id
-     = train_operator_brand.train_operator_id
-    GROUP BY
-        transport_user_train_leg_summary_view.user_id,
-        transport_user_train_leg_summary_view.operator,
-        train_operator_brand.brands
-)
-UNION
-SELECT
-    user_id,
-    train_brand_id AS train_operator_id,
-    code,
-    name,
-    TRUE AS is_brand,
-    count,
-    duration,
-    distance,
-    delay,
-    ARRAY[]::train_brand_summary[] AS brands
-FROM (
-    SELECT
-        transport_user_train_leg_summary_view.user_id,
-        (transport_user_train_leg_summary_view.brand).train_brand_id,
-        (transport_user_train_leg_summary_view.brand).code,
-        (transport_user_train_leg_summary_view.brand).name,
-        COUNT(*) AS count,
-        SUM(
-            COALESCE(transport_user_train_leg_summary_view.duration, INTERVAL '0 days')
-        ) AS duration,
-        SUM(
-            COALESCE(transport_user_train_leg_summary_view.distance, 0)
-        ) AS distance,
-        SUM(
-            COALESCE(transport_user_train_leg_summary_view.delay, 0)
-        ) AS delay
-    FROM transport_user_train_leg_summary_view
-    WHERE transport_user_train_leg_summary_view.brand IS NOT NULL
-    GROUP BY
-        transport_user_train_leg_summary_view.user_id,
-        transport_user_train_leg_summary_view.brand
-);
+            (operator).train_operator_id,
+            FALSE AS is_brand,
+            user_id,
+            distance,
+            duration,
+            delay
+        FROM transport_user_train_leg_summary_view
+        UNION
+        SELECT
+            (brand).train_brand_id AS train_operator_id,
+            TRUE AS is_brand,
+            user_id,
+            distance,
+            duration,
+            delay
+        FROM transport_user_train_leg_summary_view
+        WHERE brand IS NOT NULL
+    )
+    GROUP BY user_id, train_operator_id, is_brand
+) transport_user_train_operator_stat
+INNER JOIN train_operator_summary_view
+ON transport_user_train_operator_stat.train_operator_id
+    = train_operator_summary_view.train_operator_id
+AND transport_user_train_operator_stat.is_brand
+    = train_operator_summary_view.is_brand;
