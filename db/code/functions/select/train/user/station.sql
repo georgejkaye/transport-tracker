@@ -5,8 +5,8 @@ DROP FUNCTION IF EXISTS select_transport_user_train_station_by_user_id_and_stati
 
 CREATE FUNCTION select_transport_user_train_station_count (
     p_user_id INTEGER_NOTNULL,
-    start_datetime TIMESTAMP WITH TIME ZONE,
-    end_datetime TIMESTAMP WITH TIME ZONE
+    p_start_datetime TIMESTAMP WITH TIME ZONE,
+    p_end_datetime TIMESTAMP WITH TIME ZONE
 )
 RETURNS SETOF count_result
 LANGUAGE sql
@@ -110,11 +110,11 @@ FROM (
             WHERE transport_user_train_leg.user_id = p_user_id
             AND (
                 p_start_datetime IS NULL
-                OR train_leg_summary_view.board_time >= p_start_datetime
+                OR train_leg_summary_view.board_datetime >= p_start_datetime
             )
             AND (
                 p_end_datetime IS NULL
-                OR train_leg_summary_view.alight_time < p_end_datetime
+                OR train_leg_summary_view.alight_datetime < p_end_datetime
             )
             GROUP BY
                 train_station_leg_view.train_station_id
@@ -202,11 +202,11 @@ INNER JOIN (
     WHERE transport_user_train_leg.user_id = p_user_id
     AND (
         p_start_datetime IS NULL
-        OR train_leg_summary_view.board_time >= p_start_datetime
+        OR train_leg_summary_view.board_datetime >= p_start_datetime
     )
     AND (
         p_end_datetime IS NULL
-        OR train_leg_summary_view.alight_time < p_end_datetime
+        OR train_leg_summary_view.alight_datetime < p_end_datetime
     )
     GROUP BY
         train_station_leg_view.train_station_id
@@ -287,11 +287,11 @@ INNER JOIN (
     WHERE transport_user_train_leg.user_id = p_user_id
     AND (
         p_start_datetime IS NULL
-        OR train_leg_summary_view.board_time >= p_start_datetime
+        OR train_leg_summary_view.board_datetime >= p_start_datetime
     )
     AND (
         p_end_datetime IS NULL
-        OR train_leg_summary_view.alight_time < p_end_datetime
+        OR train_leg_summary_view.alight_datetime < p_end_datetime
     )
     GROUP BY
         train_station_leg_view.train_station_id

@@ -238,7 +238,7 @@ FROM (
         ARRAY_AGG(
             (
                 train_leg_summary_view.train_leg_id,
-                train_leg_summary_view.board_time,
+                train_leg_summary_view.board_datetime,
                 train_leg_summary_view.board_station,
                 train_leg_summary_view.alight_station,
                 train_leg_summary_view.operator,
@@ -247,7 +247,7 @@ FROM (
                 train_leg_stock_unit_view.distance,
                 train_leg_stock_unit_view.duration
             )::transport_user_train_unit_leg_out_data
-            ORDER BY train_leg_summary_view.board_time
+            ORDER BY train_leg_summary_view.board_datetime
         ) AS legs
     FROM train_leg_stock_unit_view
     INNER JOIN train_leg_summary_view
@@ -259,11 +259,11 @@ FROM (
     WHERE transport_user_train_leg.user_id = p_user_id
     AND (
         p_start_date IS NULL
-        OR train_leg_summary_view.board_time >= p_start_date
+        OR train_leg_summary_view.board_datetime >= p_start_date
     )
     AND (
         p_end_date IS NULL
-        OR train_leg_summary_view.board_time < p_end_date
+        OR train_leg_summary_view.board_datetime < p_end_date
     )
     GROUP BY
         user_id,

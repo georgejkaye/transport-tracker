@@ -4,14 +4,14 @@ CREATE OR REPLACE VIEW train_leg_summary_view AS
 SELECT
     train_leg_boundary_time.train_leg_id,
     train_leg_start_call.train_call_id AS board_call_id,
-    train_leg_boundary_time.board_time AS board_time,
+    train_leg_boundary_time.board_datetime,
     (
         train_leg_start_station.train_station_id,
         train_leg_start_station.station_crs,
         train_leg_start_station.station_name
     )::train_station_summary AS board_station,
     train_leg_end_call.train_call_id AS alight_call_id,
-    train_leg_boundary_time.leg_end_time AS alight_time,
+    train_leg_boundary_time.alight_datetime,
     (
         train_leg_end_station.train_station_id,
         train_leg_end_station.station_crs,
@@ -42,7 +42,7 @@ FROM (
                 train_call.act_dep,
                 train_call.act_arr
             )
-        ) AS board_time,
+        ) AS board_datetime,
         MAX(
             COALESCE(
                 train_call.plan_arr,
@@ -50,7 +50,7 @@ FROM (
                 train_call.act_arr,
                 train_call.act_dep
             )
-        ) AS leg_end_time,
+        ) AS alight_datetime,
         COUNT(*) AS total_calls
     FROM train_leg_call
     INNER JOIN train_call
@@ -59,7 +59,7 @@ FROM (
     GROUP BY train_leg_call.train_leg_id
 ) train_leg_boundary_time
 INNER JOIN train_call train_leg_start_call
-ON train_leg_boundary_time.board_time
+ON train_leg_boundary_time.board_datetime
 = COALESCE(
     train_leg_start_call.plan_dep,
     train_leg_start_call.plan_arr,
@@ -70,7 +70,7 @@ INNER JOIN train_station train_leg_start_station
 ON train_leg_start_call.train_station_id
 = train_leg_start_station.train_station_id
 INNER JOIN train_call train_leg_end_call
-ON train_leg_boundary_time.leg_end_time
+ON train_leg_boundary_time.alight_datetime
 = COALESCE(
     train_leg_end_call.plan_arr,
     train_leg_end_call.plan_dep,
