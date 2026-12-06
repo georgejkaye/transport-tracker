@@ -473,12 +473,12 @@ FROM (
     AND (p_start_datetime IS NULL OR board_datetime >= p_start_datetime)
     AND (p_end_datetime IS NULL OR alight_datetime < p_end_datetime)
 )
-WHERE (p_first_row IS NULL OR rownum >= p_first_row + 1)
+WHERE (p_first_row IS NULL OR rownum >= p_first_row)
 AND (
     (p_rows_to_return IS NULL OR p_first_row IS NULL)
     OR rownum <= p_first_row + p_rows_to_return
 )
-ORDER BY ;
+ORDER BY
     CASE WHEN p_descending THEN board_datetime END DESC,
     CASE WHEN NOT p_descending THEN board_datetime END ASC;
 $$;
