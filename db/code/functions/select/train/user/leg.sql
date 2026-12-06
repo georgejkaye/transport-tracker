@@ -477,7 +477,10 @@ WHERE (p_first_row IS NULL OR rownum >= p_first_row + 1)
 AND (
     (p_rows_to_return IS NULL OR p_first_row IS NULL)
     OR rownum <= p_first_row + p_rows_to_return
-);
+)
+ORDER BY ;
+    CASE WHEN p_descending THEN board_datetime END DESC,
+    CASE WHEN NOT p_descending THEN board_datetime END ASC;
 $$;
 
 CREATE FUNCTION select_longest_transport_user_train_legs_by_user_id (

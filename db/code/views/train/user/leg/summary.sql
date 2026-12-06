@@ -11,9 +11,9 @@ SELECT
     )::train_station_summary AS board_station,
     train_leg_boundary_time.board_time AS board_datetime,
     (
-        train_leg_board_station.train_station_id,
-        train_leg_board_station.station_crs,
-        train_leg_board_station.station_name
+        train_leg_alight_station.train_station_id,
+        train_leg_alight_station.station_crs,
+        train_leg_alight_station.station_name
     )::train_station_summary AS alight_station,
     train_leg_boundary_time.alight_time AS alight_datetime,
     (
