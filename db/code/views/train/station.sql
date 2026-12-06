@@ -61,11 +61,15 @@ AS (
         train_leg_call.train_leg_id,
         train_leg_call.train_leg_call_id,
         arr_train_call.train_call_id AS arr_train_call_id,
-        arr_train_call.plan_arr,
-        arr_train_call.act_arr,
+        (
+            arr_train_call.plan_arr,
+            arr_train_call.act_arr
+        )::call_times AS arr,
         dep_train_call.train_call_id AS dep_train_call_id,
-        dep_train_call.plan_dep,
-        dep_train_call.act_dep,
+        (
+            dep_train_call.plan_dep,
+            dep_train_call.act_dep
+        )::call_times AS dep,
         COALESCE(
             arr_train_call.plan_arr,
             dep_train_call.plan_dep,
@@ -81,14 +85,12 @@ AS (
 SELECT
     train_station_leg_call_view.train_station_id,
     train_station_leg_call_view.train_leg_id,
-    train_leg_summary_view.board_time,
-    train_leg_summary_view.alight_time,
+    train_leg_summary_view.board_datetime,
+    train_leg_summary_view.alight_datetime,
     train_leg_summary_view.board_station,
     train_leg_summary_view.alight_station,
-    train_station_leg_call_view.plan_arr,
-    train_station_leg_call_view.act_arr,
-    train_station_leg_call_view.plan_dep,
-    train_station_leg_call_view.act_dep,
+    train_station_leg_call_view.arr,
+    train_station_leg_call_view.dep,
     train_leg_summary_view.operator,
     train_leg_summary_view.brand,
     train_station_leg_call_before.calls_before,

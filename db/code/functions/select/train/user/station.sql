@@ -85,9 +85,9 @@ FROM (
                     CASE
                     WHEN
                         COALESCE(
-                            train_station_leg_view.plan_dep,
-                            train_station_leg_view.act_dep
-                        ) = train_leg_summary_view.board_time
+                            (train_station_leg_view.dep).plan,
+                            (train_station_leg_view.dep).act
+                        ) = train_leg_summary_view.board_datetime
                     THEN 1
                     END
                 ) AS boards,
@@ -95,9 +95,9 @@ FROM (
                     CASE
                     WHEN
                         COALESCE(
-                            train_station_leg_view.plan_arr,
-                            train_station_leg_view.act_arr
-                        ) = train_leg_summary_view.alight_time
+                            (train_station_leg_view.arr).plan,
+                            (train_station_leg_view.arr).act
+                        ) = train_leg_summary_view.alight_datetime
                     THEN 1
                     END
                 ) AS alights
@@ -163,9 +163,9 @@ INNER JOIN (
             CASE
             WHEN
                 COALESCE(
-                    train_station_leg_view.plan_dep,
-                    train_station_leg_view.act_dep
-                ) = train_leg_summary_view.board_time
+                    (train_station_leg_view.dep).plan,
+                    (train_station_leg_view.dep).act
+                ) = train_leg_summary_view.board_datetime
             THEN 1
             END
         ) AS boards,
@@ -173,9 +173,9 @@ INNER JOIN (
             CASE
             WHEN
                 COALESCE(
-                    train_station_leg_view.plan_arr,
-                    train_station_leg_view.act_arr
-                ) = train_leg_summary_view.alight_time
+                    (train_station_leg_view.arr).plan,
+                    (train_station_leg_view.arr).act
+                ) = train_leg_summary_view.alight_datetime
             THEN 1
             END
         ) AS alights,
@@ -184,10 +184,8 @@ INNER JOIN (
                 train_station_leg_view.train_leg_id,
                 train_station_leg_view.board_station,
                 train_station_leg_view.alight_station,
-                train_station_leg_view.plan_arr,
-                train_station_leg_view.act_arr,
-                train_station_leg_view.plan_dep,
-                train_station_leg_view.act_dep,
+                train_station_leg_view.arr,
+                train_station_leg_view.dep,
                 train_station_leg_view.operator,
                 train_station_leg_view.brand,
                 train_station_leg_view.call_index,
@@ -250,9 +248,9 @@ INNER JOIN (
             CASE
             WHEN
                 COALESCE(
-                    train_station_leg_view.plan_dep,
-                    train_station_leg_view.act_dep
-                ) = train_leg_summary_view.board_time
+                    (train_station_leg_view.dep).plan,
+                    (train_station_leg_view.dep).act
+                ) = train_leg_summary_view.board_datetime
             THEN 1
             END
         ) AS boards,
@@ -260,9 +258,9 @@ INNER JOIN (
             CASE
             WHEN
                 COALESCE(
-                    train_station_leg_view.plan_arr,
-                    train_station_leg_view.act_arr
-                ) = train_leg_summary_view.alight_time
+                    (train_station_leg_view.arr).plan,
+                    (train_station_leg_view.arr).act
+                ) = train_leg_summary_view.alight_datetime
             THEN 1
             END
         ) AS alights,
@@ -271,10 +269,8 @@ INNER JOIN (
                 train_station_leg_view.train_leg_id,
                 train_station_leg_view.board_station,
                 train_station_leg_view.alight_station,
-                train_station_leg_view.plan_arr,
-                train_station_leg_view.act_arr,
-                train_station_leg_view.plan_dep,
-                train_station_leg_view.act_dep,
+                train_station_leg_view.arr,
+                train_station_leg_view.dep,
                 train_station_leg_view.operator,
                 train_station_leg_view.brand,
                 train_station_leg_view.call_index,

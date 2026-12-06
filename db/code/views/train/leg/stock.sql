@@ -65,25 +65,25 @@ SELECT
     train_leg_stock_segment_start.train_call_dep_stock_segment_id
         AS train_stock_segment_id,
     train_call_start.train_call_id AS start_call_id,
-    train_station_start.train_station_id AS start_station_id,
-    train_station_start.station_crs AS start_station_crs,
-    train_station_start.station_name AS start_station_name,
-    train_call_start.plan_dep AS start_call_plan_dep,
-    train_call_start.act_dep AS start_call_act_dep,
-    COALESCE(
-        train_leg_call_start.mileage,
-        train_call_start.mileage
-     ) AS start_call_mileage,
+    (
+        train_station_start.train_station_id,
+        train_station_start.station_crs,
+        train_station_start.station_name
+    )::train_station_summary AS start_station,
+    (
+        train_call_start.plan_dep,
+        train_call_start.act_dep
+    )::call_times AS start_dep,
     train_call_end.train_call_id AS end_call_id,
-    train_station_end.train_station_id AS end_station_id,
-    train_station_end.station_crs AS end_station_crs,
-    train_station_end.station_name AS end_station_name,
-    train_call_end.plan_arr AS end_call_plan_arr,
-    train_call_end.act_arr AS end_call_act_arr,
-    COALESCE(
-        train_leg_call_end.mileage,
-        train_call_end.mileage
-    ) AS end_call_mileage,
+    (
+        train_station_end.train_station_id,
+        train_station_end.station_crs,
+        train_station_end.station_name
+    )::train_station_summary AS end_station,
+    (
+        train_call_end.plan_arr,
+        train_call_end.act_arr
+    )::call_times AS end_arr,
     -- TODO make mileage better
     COALESCE(
         train_leg_call_end.mileage - train_leg_call_start.mileage,
