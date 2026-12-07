@@ -22,7 +22,7 @@
     "js-joda": "^1.11.0",
     "maplibre-gl": "6.20.0",
     "minimatch": "^11.0.10",
-    "next": "16.4.6",
+    "next": "16.5.0",
     "openapi-fetch": "^0.17.0",
     "openapi-react-query": "^0.5.1",
     "postcss-selector-parser": "^7.2.1",
