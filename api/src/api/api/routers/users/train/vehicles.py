@@ -1,14 +1,17 @@
 from datetime import datetime
 from typing import Optional
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Request
 
+from api.api.extract.train.classes import get_transport_user_class_summary_page
+from api.api.extract.train.units import get_transport_user_unit_summary_page
 from api.api.lifespan import get_db_connection
-from api.db.functions.select.train.user.vehicle import (
+from api.api.pagination import Page
+from api.db.functions.select.train.user.classes import (
     select_transport_user_train_class_by_user_id_and_class_fetchone,
-    select_transport_user_train_class_by_user_id_fetchall,
-    select_transport_user_train_unit_by_user_id_and_number_fetchone,
-    select_transport_user_train_unit_by_user_id_fetchall,
+)
+from api.db.functions.select.train.user.units import (
+    select_transport_user_train_unit_by_user_id_and_unit_no_fetchone,
 )
 from api.db.types.train.user.vehicle import (
     TransportUserTrainClassDetails,
@@ -22,14 +25,17 @@ router = APIRouter(prefix="/vehicles", tags=["users/train/vehicles"])
 
 @router.get("/classes", summary="Get stock class data for a user")
 async def get_train_classes(
+    request: Request,
     user_id: int,
-    search_start: Optional[datetime] = None,
-    search_end: Optional[datetime] = None,
-) -> list[TransportUserTrainClassSummary]:
-    class_data = select_transport_user_train_class_by_user_id_fetchall(
-        get_db_connection(), user_id, search_start, search_end
+    from_: Optional[datetime] = None,
+    to: Optional[datetime] = None,
+    page: int = 1,
+    size: int = 10,
+    descending: bool = True,
+) -> Page[TransportUserTrainClassSummary]:
+    return get_transport_user_class_summary_page(
+        get_db_connection(), user_id, from_, to, page, size, descending, request
     )
-    return class_data
 
 
 @router.get(
@@ -37,15 +43,23 @@ async def get_train_classes(
     summary="Get stock class data for a user in a given year",
 )
 async def get_train_classes_by_year(
-    user_id: int, year: int
-) -> list[TransportUserTrainClassSummary]:
-    class_data = select_transport_user_train_class_by_user_id_fetchall(
+    request: Request,
+    user_id: int,
+    year: int,
+    page: int = 1,
+    size: int = 10,
+    descending: bool = True,
+) -> Page[TransportUserTrainClassSummary]:
+    return get_transport_user_class_summary_page(
         get_db_connection(),
         user_id,
         datetime(year, 1, 1),
         datetime(year + 1, 1, 1),
+        page,
+        size,
+        descending,
+        request,
     )
-    return class_data
 
 
 @router.get(
@@ -97,14 +111,24 @@ async def get_train_class_by_year(
 
 @router.get("/units", summary="Get stock unit data for a user")
 async def get_train_units(
+    request: Request,
     user_id: int,
-    search_start: Optional[datetime] = None,
-    search_end: Optional[datetime] = None,
-) -> list[TransportUserTrainUnitSummary]:
-    unit_data = select_transport_user_train_unit_by_user_id_fetchall(
-        get_db_connection(), user_id, search_start, search_end
+    from_: Optional[datetime] = None,
+    to: Optional[datetime] = None,
+    page: int = 1,
+    size: int = 10,
+    descending: bool = True,
+) -> Page[TransportUserTrainUnitSummary]:
+    return get_transport_user_unit_summary_page(
+        get_db_connection(),
+        user_id,
+        from_,
+        to,
+        page,
+        size,
+        descending,
+        request,
     )
-    return unit_data
 
 
 @router.get(
@@ -112,15 +136,23 @@ async def get_train_units(
     summary="Get stock unit data for a user in a given year",
 )
 async def get_train_units_by_year(
-    user_id: int, year: int
-) -> list[TransportUserTrainUnitSummary]:
-    unit_data = select_transport_user_train_unit_by_user_id_fetchall(
+    request: Request,
+    user_id: int,
+    year: int,
+    page: int = 1,
+    size: int = 10,
+    descending: bool = True,
+) -> Page[TransportUserTrainUnitSummary]:
+    return get_transport_user_unit_summary_page(
         get_db_connection(),
         user_id,
         datetime(year, 1, 1),
         datetime(year + 1, 1, 1),
+        page,
+        size,
+        descending,
+        request,
     )
-    return unit_data
 
 
 @router.get(
@@ -130,11 +162,13 @@ async def get_train_units_by_year(
 async def get_train_unit(
     user_id: int,
     unit_number: int,
-    search_start: Optional[datetime] = None,
-    search_end: Optional[datetime] = None,
+    from_: Optional[datetime] = None,
+    to: Optional[datetime] = None,
 ) -> TransportUserTrainUnitDetails:
-    unit_data = select_transport_user_train_unit_by_user_id_and_number_fetchone(
-        get_db_connection(), user_id, unit_number, search_start, search_end
+    unit_data = (
+        select_transport_user_train_unit_by_user_id_and_unit_no_fetchone(
+            get_db_connection(), user_id, unit_number, from_, to
+        )
     )
     if unit_data is None:
         raise HTTPException(
@@ -151,12 +185,14 @@ async def get_train_unit(
 async def get_train_unit_by_year(
     user_id: int, unit_number: int, year: int
 ) -> TransportUserTrainUnitDetails:
-    unit_data = select_transport_user_train_unit_by_user_id_and_number_fetchone(
-        get_db_connection(),
-        user_id,
-        unit_number,
-        datetime(year, 1, 1),
-        datetime(year + 1, 1, 1),
+    unit_data = (
+        select_transport_user_train_unit_by_user_id_and_unit_no_fetchone(
+            get_db_connection(),
+            user_id,
+            unit_number,
+            datetime(year, 1, 1),
+            datetime(year + 1, 1, 1),
+        )
     )
     if unit_data is None:
         raise HTTPException(

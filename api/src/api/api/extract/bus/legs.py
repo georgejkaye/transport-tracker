@@ -24,7 +24,7 @@ def get_bus_leg_summaries_page(
     page_size: int,
     page_no: int,
     descending: bool,
-) -> Optional[Page[BusLegSummary]]:
+) -> Page[BusLegSummary]:
     return get_paginated_results(
         lambda: select_bus_leg_count_user_fetchone(
             conn, user_id, start_datetime, end_datetime

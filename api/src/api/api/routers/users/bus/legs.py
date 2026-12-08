@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Optional
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Request
 
 from api.api.extract.bus.legs import get_bus_leg_summaries_page
 from api.api.lifespan import get_db_connection
@@ -16,6 +16,7 @@ router = APIRouter(prefix="/legs", tags=["users/bus/legs"])
 
 @router.get("", summary="Get details of all bus legs for a user")
 async def get_legs(
+    request: Request,
     user_id: int,
     page_size: int = 10,
     page_no: int = 1,
@@ -23,7 +24,8 @@ async def get_legs(
     end_datetime: Optional[datetime] = None,
     descending: bool = True,
 ) -> Page[BusLegSummary]:
-    page = get_bus_leg_summaries_page(
+    return get_bus_leg_summaries_page(
+        request,
         get_db_connection(),
         user_id,
         start_datetime,
@@ -32,22 +34,21 @@ async def get_legs(
         page_no,
         descending,
     )
-    if page is None:
-        raise HTTPException(404, f"Could not get page {page_no}")
-    return page
 
 
 @router.get(
     "/years/{year}", summary="Get details of all bus legs for a user in a year"
 )
 async def get_legs_by_year(
+    request: Request,
     user_id: int,
     year: int,
     page_size: int = 10,
     page_no: int = 0,
     descending: bool = True,
 ) -> Page[BusLegSummary]:
-    page = get_bus_leg_summaries_page(
+    return get_bus_leg_summaries_page(
+        request,
         get_db_connection(),
         user_id,
         datetime(year, 1, 1, 0, 0, 0),
@@ -56,9 +57,6 @@ async def get_legs_by_year(
         page_no,
         descending,
     )
-    if page is None:
-        raise HTTPException(404, f"Could not get page {page_no}")
-    return page
 
 
 @router.get("/{leg_id}", summary="Get details of a bus leg for a user")
