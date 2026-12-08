@@ -44,7 +44,7 @@ async def get_legs_by_year(
     user_id: int,
     year: int,
     page_size: int = 10,
-    page_no: int = 0,
+    page_no: int = 1,
     descending: bool = True,
 ) -> Page[BusLegSummary]:
     return get_bus_leg_summaries_page(

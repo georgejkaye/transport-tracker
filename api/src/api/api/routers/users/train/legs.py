@@ -33,7 +33,7 @@ async def get_user_legs_by_time_period(
     request: Request,
     user_id: int,
     page_size: int = 10,
-    page_no: int = 0,
+    page_no: int = 1,
     from_: Optional[datetime] = None,
     to: Optional[datetime] = None,
     descending: bool = True,

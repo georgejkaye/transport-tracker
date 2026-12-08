@@ -53,10 +53,10 @@ def get_paginated_results[T](
         PageMetadata(page, size, pages),
         PageLinks(
             _get_page_url(request, page, size),
-            (_get_page_url(request, page + 1, size) if page <= pages else None),
+            (_get_page_url(request, page + 1, size) if page < pages else None),
             (_get_page_url(request, page - 1, size) if page > 1 else None),
             _get_page_url(request, 1, size),
-            _get_page_url(request, count, size),
+            _get_page_url(request, pages, size),
         ),
     )
 

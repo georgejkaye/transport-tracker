@@ -476,7 +476,7 @@ FROM (
 WHERE (p_first_row IS NULL OR rownum >= p_first_row)
 AND (
     (p_rows_to_return IS NULL OR p_first_row IS NULL)
-    OR rownum <= p_first_row + p_rows_to_return
+    OR rownum < p_first_row + p_rows_to_return
 )
 ORDER BY
     CASE WHEN p_descending THEN board_datetime END DESC,
