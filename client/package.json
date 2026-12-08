@@ -13,7 +13,7 @@
     "@emotion/styled": "^11.13.0",
     "@mui/icons-material": "^9.6.0",
     "@mui/material": "^9.6.0",
-    "@mui/x-charts": "^9.18.1",
+    "@mui/x-charts": "^9.19.0",
     "@tailwindcss/postcss": "^4.3.5",
     "@tanstack/react-query": "^5.108.4",
     "@turf/bbox": "^7.5.1",
