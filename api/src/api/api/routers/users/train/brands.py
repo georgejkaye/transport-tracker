@@ -16,15 +16,15 @@ router = APIRouter(prefix="/brands", tags=["users/train/operators"])
 def get_user_brand(
     user_id: int,
     brand_id: int,
-    search_start: Optional[datetime] = None,
-    search_end: Optional[datetime] = None,
+    from_: Optional[datetime] = None,
+    to: Optional[datetime] = None,
 ) -> Optional[TransportUserTrainBrandDetails]:
     brand = select_transport_user_train_brand_by_user_id_and_brand_id_fetchone(
         get_db_connection(),
         user_id,
         brand_id,
-        search_start,
-        search_end,
+        from_,
+        to,
     )
     if brand is None:
         raise HTTPException(

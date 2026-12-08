@@ -12,8 +12,8 @@ router = APIRouter(prefix="/stats", tags=["users/train/stats"])
 @router.get("", summary="Get train stats across a time period")
 async def get_train_stats_in_range(
     user_id: int,
-    start_date: datetime,
-    end_date: datetime,
+    from_: datetime,
+    to: datetime,
     rows_to_return: int = 5,
     operators_by_brands: bool = True,
 ) -> TrainStats:
@@ -21,8 +21,8 @@ async def get_train_stats_in_range(
         stats = get_train_stats(
             get_db_connection(),
             user_id,
-            start_date,
-            end_date,
+            from_,
+            to,
             rows_to_return,
             operators_by_brands,
         )

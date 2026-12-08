@@ -34,8 +34,8 @@ async def get_user_legs_by_time_period(
     user_id: int,
     page_size: int = 10,
     page_no: int = 0,
-    start_datetime: Optional[datetime] = None,
-    end_datetime: Optional[datetime] = None,
+    from_: Optional[datetime] = None,
+    to: Optional[datetime] = None,
     descending: bool = True,
 ) -> Page[TrainLegSummary]:
     return get_user_train_legs_in_range(
@@ -43,8 +43,8 @@ async def get_user_legs_by_time_period(
         user_id,
         page_size,
         page_no,
-        start_datetime,
-        end_datetime,
+        from_,
+        to,
         descending,
         request,
     )
@@ -73,10 +73,10 @@ async def get_user_legs_by_year(
 
 @router.get("/geometries", summary="Get train leg geometries for user")
 async def get_train_geometries_for_user(
-    user_id: int, start_date: datetime, end_date: datetime
+    user_id: int, from_: datetime, to: datetime
 ) -> list[TrainLegGeometry]:
     legs = select_train_leg_points_by_user_id_fetchall(
-        get_db_connection(), user_id, start_date, end_date
+        get_db_connection(), user_id, from_, to
     )
     return get_train_leg_geometries_for_leg_points(get_network(), legs)
 

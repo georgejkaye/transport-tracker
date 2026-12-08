@@ -24,8 +24,8 @@ def get_user_operators(
     request: Request,
     user_id: int,
     by_brands: bool = True,
-    search_start: Optional[datetime] = None,
-    search_end: Optional[datetime] = None,
+    from_: Optional[datetime] = None,
+    to: Optional[datetime] = None,
     page: int = 1,
     size: int = 10,
     descending: bool = True,
@@ -34,8 +34,8 @@ def get_user_operators(
         get_db_connection(),
         user_id,
         by_brands,
-        search_start,
-        search_end,
+        from_,
+        to,
         page,
         size,
         descending,
@@ -72,15 +72,15 @@ def get_user_operators_by_year(
 def get_user_operator(
     user_id: int,
     operator_id: int,
-    search_start: Optional[datetime] = None,
-    search_end: Optional[datetime] = None,
+    from_: Optional[datetime] = None,
+    to: Optional[datetime] = None,
 ) -> Optional[TransportUserTrainOperatorDetails]:
     operator = select_transport_user_train_operator_by_user_id_and_operator_id_fetchone(
         get_db_connection(),
         user_id,
         operator_id,
-        search_start,
-        search_end,
+        from_,
+        to,
     )
     if operator is None:
         raise HTTPException(

@@ -69,12 +69,12 @@ async def get_train_classes_by_year(
 async def get_train_class(
     user_id: int,
     class_number: int,
-    search_start: Optional[datetime] = None,
-    search_end: Optional[datetime] = None,
+    from_: Optional[datetime] = None,
+    to: Optional[datetime] = None,
 ) -> TransportUserTrainClassDetails:
     class_data = (
         select_transport_user_train_class_by_user_id_and_class_fetchone(
-            get_db_connection(), user_id, class_number, search_start, search_end
+            get_db_connection(), user_id, class_number, from_, to
         )
     )
     if class_data is None:

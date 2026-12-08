@@ -1,13 +1,13 @@
 from datetime import datetime
 from typing import Optional
 
+from fastapi import APIRouter, HTTPException, Request
+
 from api.api.extract.train.stations import (
     get_transport_user_station_summary_page,
 )
-from api.api.pagination import Page
-from fastapi import APIRouter, HTTPException, Request
-
 from api.api.lifespan import get_db_connection
+from api.api.pagination import Page
 from api.db.functions.select.train.user.station import (
     select_transport_user_train_station_by_user_id_and_station_crs_fetchone,
     select_transport_user_train_station_by_user_id_and_station_id_fetchone,
@@ -24,8 +24,8 @@ router = APIRouter(prefix="/stations", tags=["users/train/stations"])
 async def get_train_stations(
     request: Request,
     user_id: int,
-    start_datetime: Optional[datetime],
-    end_datetime: Optional[datetime],
+    from_: Optional[datetime],
+    to: Optional[datetime],
     page: int = 1,
     size: int = 10,
     descending: bool = True,
@@ -33,8 +33,8 @@ async def get_train_stations(
     return get_transport_user_station_summary_page(
         get_db_connection(),
         user_id,
-        start_datetime,
-        end_datetime,
+        from_,
+        to,
         page,
         size,
         descending,
@@ -72,12 +72,12 @@ async def get_train_stations_by_year(
 async def get_train_station(
     user_id: int,
     station_id: int,
-    search_start: Optional[datetime] = None,
-    search_end: Optional[datetime] = None,
+    from_: Optional[datetime] = None,
+    to: Optional[datetime] = None,
 ) -> TransportUserTrainStationDetails:
     station = (
         select_transport_user_train_station_by_user_id_and_station_id_fetchone(
-            get_db_connection(), user_id, station_id, search_start, search_end
+            get_db_connection(), user_id, station_id, from_, to
         )
     )
     if station is None:
@@ -116,12 +116,12 @@ async def get_train_station_by_year(
 async def get_train_station_by_crs(
     user_id: int,
     station_crs: str,
-    search_start: Optional[datetime] = None,
-    search_end: Optional[datetime] = None,
+    from_: Optional[datetime] = None,
+    to: Optional[datetime] = None,
 ) -> TransportUserTrainStationDetails:
     station = (
         select_transport_user_train_station_by_user_id_and_station_crs_fetchone(
-            get_db_connection(), user_id, station_crs, search_start, search_end
+            get_db_connection(), user_id, station_crs, from_, to
         )
     )
     if station is None:
