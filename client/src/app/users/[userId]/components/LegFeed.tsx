@@ -10,7 +10,7 @@ import { getLongDateAndTime } from "@/app/utils/datetime"
 import { getDelayString } from "@/app/utils/delay"
 import { getMilesAndChainsStringFromNumber } from "@/app/utils/distance"
 import { getDurationStringFromString } from "@/app/utils/duration"
-import { TransportUserTrainLegOutData } from "@/app/utils/train"
+import { TrainLegSummary } from "@/app/utils/train"
 import { FaTrain } from "react-icons/fa6"
 import {
   getBoundingBoxForFeatureCollection,
@@ -21,7 +21,7 @@ import { Fragment } from "react"
 
 interface LegFeedItemMapProps {
   userId: number
-  leg: TransportUserTrainLegOutData
+  leg: TrainLegSummary
 }
 
 const lineLayer = {
@@ -43,7 +43,7 @@ const LegFeedItemMap = ({ userId, leg }: LegFeedItemMapProps) => {
       params: {
         path: {
           user_id: userId,
-          leg_id: leg.leg_id,
+          leg_id: leg.train_leg_id,
         },
       },
     },
@@ -91,21 +91,21 @@ const LegFeedItemMap = ({ userId, leg }: LegFeedItemMapProps) => {
 
 interface LegFeedItemProps {
   userId: number
-  leg: TransportUserTrainLegOutData
+  leg: TrainLegSummary
 }
 
 const LegFeedItem = ({ userId, leg }: LegFeedItemProps) => {
   return (
     <div className="shadow-lg p-4 flex flex-col gap-2">
       <div className="text-sm text-gray-600">
-        {getLongDateAndTime(leg.start_datetime)}
+        {getLongDateAndTime(leg.board_datetime)}
       </div>
       <div className="font-bold text-xl flex flex-row gap-2 items-center">
         <FaTrain />
         {leg.board_station.station_name} to {leg.alight_station.station_name}
       </div>
       <div className="flex flex-row gap-4">
-        <div>{leg.operator.operator_code}</div>
+        <div>{leg.operator.code}</div>
         <div>
           {leg.distance &&
             getMilesAndChainsStringFromNumber(parseFloat(leg.distance))}
@@ -138,17 +138,22 @@ const LegFeed = ({ userId }: LegFeedProps) => {
       },
       {
         pageParamName: "page_no",
-        getNextPageParam: (lastPage) => `${lastPage.current_page + 1}`,
-        initialPageParam: 0,
+        getNextPageParam: (lastPage) =>
+          lastPage.links.next ? `${lastPage.meta.page + 1}` : undefined,
+        initialPageParam: 1,
       },
     )
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-2">
         {data?.pages.map((page) => (
-          <Fragment key={page.current_page}>
+          <Fragment key={page.meta.page}>
             {page.items.map((leg) => (
-              <LegFeedItem userId={userId} leg={leg} key={leg.leg_id} />
+              <LegFeedItem
+                userId={userId}
+                leg={leg}
+                key={leg.train_leg_id}
+              />
             ))}
           </Fragment>
         ))}

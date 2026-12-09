@@ -2,6 +2,8 @@ import { components } from "../api/api"
 
 export type TrainLegOutData = components["schemas"]["TrainLegOutData"]
 
+export type TrainLegSummary = components["schemas"]["TrainLegSummary"]
+
 export type TransportUserTrainLegOutData =
   components["schemas"]["TransportUserTrainLegOutData"]
 

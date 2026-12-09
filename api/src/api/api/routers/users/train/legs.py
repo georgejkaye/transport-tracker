@@ -56,7 +56,7 @@ async def get_user_legs_by_year(
     user_id: int,
     year: int,
     page_size: int = 10,
-    page_no: int = 0,
+    page_no: int = 1,
     descending: bool = True,
 ) -> Page[TrainLegSummary]:
     return get_user_train_legs_in_range(
