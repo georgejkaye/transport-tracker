@@ -58,9 +58,9 @@ FROM (
             ORDER BY
                 CASE WHEN p_descending THEN count END DESC,
                 CASE WHEN NOT p_descending THEN count END ASC,
-                duration,
-                distance,
-                stock_class
+                train_leg_class_stock.duration,
+                train_leg_class_stock.distance,
+                train_leg_class_stock.stock_class
         ) AS rownum,
         train_leg_class_stock.stock_class,
         train_stock.name,

@@ -1,20 +1,33 @@
-from datetime import datetime
+from dataclasses import dataclass
+from datetime import datetime, timedelta
+from decimal import Decimal
 from typing import Optional
 
 from fastapi import APIRouter, HTTPException, Request
 
 from api.api.extract.train.operators import (
+    get_transport_user_operator_details,
     get_transport_user_operator_summary_page,
 )
 from api.api.lifespan import get_db_connection
-from api.api.pagination import Page
-from api.db.functions.select.train.user.operator import (
-    select_transport_user_train_operator_by_user_id_and_operator_id_fetchone,
-)
+from api.api.pagination import Page, create_page, get_first_row
 from api.db.types.train.user.operator import (
-    TransportUserTrainOperatorDetails,
+    TransportUserTrainOperatorLegSummary,
     TransportUserTrainOperatorSummary,
 )
+
+
+@dataclass
+class TransportUserTrainOperatorDetails:
+    train_operator_id: int
+    code: str
+    name: str
+    count: int
+    duration: timedelta
+    distance: Decimal
+    delay: int
+    legs: Page[TransportUserTrainOperatorLegSummary]
+
 
 router = APIRouter(prefix="/operators", tags=["users/train/operators"])
 
@@ -70,24 +83,41 @@ def get_user_operators_by_year(
 
 @router.get("/{operator_id}", summary="Get operator data for a user")
 def get_user_operator(
+    request: Request,
     user_id: int,
     operator_id: int,
     from_: Optional[datetime] = None,
     to: Optional[datetime] = None,
-) -> Optional[TransportUserTrainOperatorDetails]:
-    operator = select_transport_user_train_operator_by_user_id_and_operator_id_fetchone(
+    page: int = 1,
+    size: int = 10,
+    descending: bool = False,
+) -> TransportUserTrainOperatorDetails:
+    first_row = get_first_row(size, page)
+    operator = get_transport_user_operator_details(
         get_db_connection(),
         user_id,
         operator_id,
         from_,
         to,
+        size,
+        first_row,
+        descending,
     )
     if operator is None:
         raise HTTPException(
             404,
             f"Could not get operator id {operator_id} for user id {user_id}",
         )
-    return operator
+    return TransportUserTrainOperatorDetails(
+        operator.train_operator_id,
+        operator.code,
+        operator.name,
+        operator.count,
+        operator.duration,
+        operator.distance,
+        operator.delay,
+        create_page(operator.legs or [], operator.count, size, page, request),
+    )
 
 
 @router.get(
@@ -95,18 +125,37 @@ def get_user_operator(
     summary="Get operator data for a user in a given year",
 )
 def get_user_operator_by_year(
-    user_id: int, operator_id: int, year: int
-) -> Optional[TransportUserTrainOperatorDetails]:
-    operator = select_transport_user_train_operator_by_user_id_and_operator_id_fetchone(
+    request: Request,
+    user_id: int,
+    operator_id: int,
+    year: int,
+    page: int = 1,
+    size: int = 10,
+    descending: bool = False,
+) -> TransportUserTrainOperatorDetails:
+    first_row = get_first_row(size, page)
+    operator = get_transport_user_operator_details(
         get_db_connection(),
         user_id,
         operator_id,
         datetime(year, 1, 1),
         datetime(year + 1, 1, 1),
+        size,
+        first_row,
+        descending,
     )
     if operator is None:
         raise HTTPException(
             404,
             f"Could not get operator id {operator_id} for user id {user_id}",
         )
-    return operator
+    return TransportUserTrainOperatorDetails(
+        operator.train_operator_id,
+        operator.code,
+        operator.name,
+        operator.count,
+        operator.duration,
+        operator.distance,
+        operator.delay,
+        create_page(operator.legs or [], operator.count, size, page, request),
+    )
