@@ -99,7 +99,7 @@ async def get_train_class(
     to: Optional[datetime] = None,
     page: int = 1,
     size: int = 10,
-    descending: bool = False,
+    descending: bool = True,
 ) -> TransportUserTrainClassDetails:
     first_row = get_first_row(size, page)
     class_data = get_transport_user_class_details(
@@ -144,7 +144,7 @@ async def get_train_class_by_year(
     year: int,
     page: int = 1,
     size: int = 10,
-    descending: bool = False,
+    descending: bool = True,
 ) -> TransportUserTrainClassDetails:
     first_row = get_first_row(size, page)
     class_data = get_transport_user_class_details(
@@ -236,7 +236,7 @@ async def get_train_unit(
     to: Optional[datetime] = None,
     page: int = 1,
     size: int = 10,
-    descending: bool = False,
+    descending: bool = True,
 ) -> TransportUserTrainUnitDetails:
     first_row = get_first_row(size, page)
     unit_data = get_transport_user_unit_details(
@@ -283,7 +283,7 @@ async def get_train_unit_by_year(
     year: int,
     page: int = 1,
     size: int = 10,
-    descending: bool = False,
+    descending: bool = True,
 ) -> TransportUserTrainUnitDetails:
     first_row = get_first_row(size, page)
     unit_data = get_transport_user_unit_details(

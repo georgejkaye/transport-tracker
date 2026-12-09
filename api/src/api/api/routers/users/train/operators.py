@@ -90,7 +90,7 @@ def get_user_operator(
     to: Optional[datetime] = None,
     page: int = 1,
     size: int = 10,
-    descending: bool = False,
+    descending: bool = True,
 ) -> TransportUserTrainOperatorDetails:
     first_row = get_first_row(size, page)
     operator = get_transport_user_operator_details(
@@ -131,7 +131,7 @@ def get_user_operator_by_year(
     year: int,
     page: int = 1,
     size: int = 10,
-    descending: bool = False,
+    descending: bool = True,
 ) -> TransportUserTrainOperatorDetails:
     first_row = get_first_row(size, page)
     operator = get_transport_user_operator_details(

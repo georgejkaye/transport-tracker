@@ -91,7 +91,7 @@ async def get_train_station(
     to: Optional[datetime] = None,
     page: int = 1,
     size: int = 10,
-    descending: bool = False,
+    descending: bool = True,
 ) -> TransportUserTrainStationDetails:
     first_row = get_first_row(size, page)
     station = get_transport_user_station_details_by_id(
@@ -139,7 +139,7 @@ async def get_train_station_by_year(
     year: int,
     page: int = 1,
     size: int = 10,
-    descending: bool = False,
+    descending: bool = True,
 ) -> TransportUserTrainStationDetails:
     first_row = get_first_row(size, page)
     station = get_transport_user_station_details_by_id(
@@ -185,7 +185,7 @@ async def get_train_station_by_crs(
     to: Optional[datetime] = None,
     page: int = 1,
     size: int = 10,
-    descending: bool = False,
+    descending: bool = True,
 ) -> TransportUserTrainStationDetails:
     first_row = get_first_row(size, page)
     station = get_transport_user_station_details_by_crs(
@@ -230,7 +230,7 @@ async def get_train_station_by_crs_and_year(
     year: int,
     page: int = 1,
     size: int = 10,
-    descending: bool = False,
+    descending: bool = True,
 ) -> TransportUserTrainStationDetails:
     first_row = get_first_row(size, page)
     station = get_transport_user_station_details_by_crs(
