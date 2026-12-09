@@ -57,7 +57,10 @@ FROM (
         ROW_NUMBER() OVER (
             ORDER BY
                 CASE WHEN p_descending THEN count END DESC,
-                CASE WHEN NOT p_descending THEN count END ASC
+                CASE WHEN NOT p_descending THEN count END ASC,
+                duration,
+                distance,
+                stock_class
         ) AS rownum,
         train_leg_class_stock.stock_class,
         train_stock.name,
@@ -97,7 +100,6 @@ FROM (
     ) train_leg_class_stock
     INNER JOIN train_stock
     ON train_leg_class_stock.stock_class = train_stock.stock_class
-    ORDER BY train_leg_class_stock.stock_class
 )
 WHERE (p_first_row IS NULL OR rownum >= p_first_row)
 AND (
@@ -106,7 +108,10 @@ AND (
 )
 ORDER BY
     CASE WHEN p_descending THEN count END DESC,
-    CASE WHEN NOT p_descending THEN count END ASC;
+    CASE WHEN NOT p_descending THEN count END ASC,
+    duration,
+    distance,
+    stock_class;
 $$;
 
 CREATE FUNCTION select_transport_user_train_class_by_user_id_and_class (
