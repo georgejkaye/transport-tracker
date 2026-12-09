@@ -66,10 +66,9 @@ FROM (
             ORDER BY
                 CASE WHEN p_descending THEN unit_count END DESC,
                 CASE WHEN NOT p_descending THEN unit_count END ASC,
-                stock_number,
-                stock_class,
-                stock_subclass,
-                stock_cars
+                distance,
+                duration,
+                stock_number
         ) AS rownum,
         train_leg_unit_stock.stock_number,
         train_leg_unit_stock.stock_class,
@@ -125,10 +124,9 @@ AND (
 ORDER BY
     CASE WHEN p_descending THEN count END DESC,
     CASE WHEN NOT p_descending THEN count END ASC,
-    stock_number,
-    stock_class,
-    stock_subclass,
-    stock_cars;
+    distance,
+    duration,
+    stock_number
 $$;
 
 CREATE FUNCTION select_transport_user_train_unit_by_user_id_and_unit_no (
