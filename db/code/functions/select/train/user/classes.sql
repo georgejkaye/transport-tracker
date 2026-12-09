@@ -118,7 +118,10 @@ CREATE FUNCTION select_transport_user_train_class_by_user_id_and_class (
     p_user_id INTEGER_NOTNULL,
     p_stock_class INTEGER_NOTNULL,
     p_start_datetime TIMESTAMP WITH TIME ZONE,
-    p_end_datetime TIMESTAMP WITH TIME ZONE
+    p_end_datetime TIMESTAMP WITH TIME ZONE,
+    p_rows_to_return INTEGER,
+    p_first_row INTEGER,
+    p_descending BOOLEAN_NOTNULL
 )
 RETURNS SETOF transport_user_train_class_details
 LANGUAGE sql
@@ -216,14 +219,15 @@ WITH user_legs AS (
         FROM class_segments
     ) distinct_segments
     GROUP BY train_leg_id, stock_class
-)
-SELECT
-    leg_units.stock_class,
-    train_stock.name,
-    COUNT(*) AS count,
-    SUM(leg_stats.distance) AS distance,
-    SUM(leg_stats.duration) AS duration,
-    ARRAY_AGG(
+), leg_details AS (
+    SELECT
+        user_legs.user_id,
+        leg_units.stock_class,
+        train_stock.name,
+        user_legs.board_datetime,
+        user_legs.train_leg_id,
+        leg_stats.distance,
+        leg_stats.duration,
         (
             user_legs.train_leg_id,
             user_legs.board_datetime,
@@ -234,19 +238,47 @@ SELECT
             leg_units.units,
             leg_stats.distance,
             leg_stats.duration
-        )::transport_user_train_class_leg_out_data
-        ORDER BY user_legs.board_datetime
+        )::transport_user_train_class_leg_out_data_notnull AS leg
+    FROM user_legs
+    INNER JOIN leg_units
+    ON user_legs.train_leg_id = leg_units.train_leg_id
+    INNER JOIN leg_stats
+    ON leg_units.train_leg_id = leg_stats.train_leg_id
+    AND leg_units.stock_class = leg_stats.stock_class
+    INNER JOIN train_stock
+    ON leg_units.stock_class = train_stock.stock_class
+), ranked_legs AS (
+    SELECT
+        *,
+        ROW_NUMBER() OVER (
+            ORDER BY
+                CASE WHEN p_descending THEN board_datetime END DESC,
+                CASE WHEN NOT p_descending THEN board_datetime END ASC,
+                CASE WHEN p_descending THEN train_leg_id END DESC,
+                CASE WHEN NOT p_descending THEN train_leg_id END ASC
+        ) AS rownum
+    FROM leg_details
+)
+SELECT
+    stock_class,
+    name,
+    COUNT(*) AS count,
+    SUM(distance) AS distance,
+    SUM(duration) AS duration,
+    ARRAY_AGG(
+        leg
+        ORDER BY rownum
+    ) FILTER (
+        WHERE (p_first_row IS NULL OR rownum >= p_first_row)
+        AND (
+            p_rows_to_return IS NULL
+            OR p_first_row IS NULL
+            OR rownum < p_first_row + p_rows_to_return
+        )
     ) AS legs
-FROM user_legs
-INNER JOIN leg_units
-ON user_legs.train_leg_id = leg_units.train_leg_id
-INNER JOIN leg_stats
-ON leg_units.train_leg_id = leg_stats.train_leg_id
-AND leg_units.stock_class = leg_stats.stock_class
-INNER JOIN train_stock
-ON leg_units.stock_class = train_stock.stock_class
+FROM ranked_legs
 GROUP BY
-    user_legs.user_id,
-    leg_units.stock_class,
-    train_stock.name;
+    user_id,
+    stock_class,
+    name;
 $$;
