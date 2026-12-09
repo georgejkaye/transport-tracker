@@ -16,7 +16,7 @@ from api.db.functions.select.train.user.leg import (
     select_shortest_duration_transport_user_train_legs_by_user_id_fetchall,
 )
 from api.db.functions.select.train.user.operator import (
-    select_top_transport_user_train_operators_by_user_id_fetchall,
+    select_transport_user_train_operator_by_user_id_order_count_fetchall,
 )
 from api.db.functions.select.train.user.units import (
     select_transport_user_train_unit_by_user_id_order_count_fetchall,
@@ -161,13 +161,15 @@ def get_train_stats(
     if operator_stats is None:
         return None
     top_operators = (
-        select_top_transport_user_train_operators_by_user_id_fetchall(
+        select_transport_user_train_operator_by_user_id_order_count_fetchall(
             conn,
             user_id,
             operators_by_brands,
             search_start,
             search_end,
             rows_to_return,
+            1,
+            True,
         )
     )
     class_stats = select_transport_user_train_class_stats_by_user_id_fetchone(
