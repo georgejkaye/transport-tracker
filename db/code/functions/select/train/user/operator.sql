@@ -90,67 +90,52 @@ CREATE FUNCTION select_transport_user_train_operator_by_user_id_and_operator_id 
     p_user_id INTEGER_NOTNULL,
     p_operator_id INTEGER_NOTNULL,
     p_start_date TIMESTAMP WITH TIME ZONE,
-    p_end_date TIMESTAMP WITH TIME ZONE
+    p_end_date TIMESTAMP WITH TIME ZONE,
+    p_rows_to_return INTEGER,
+    p_first_row INTEGER,
+    p_descending BOOLEAN_NOTNULL
 )
 RETURNS SETOF transport_user_train_operator_details
 LANGUAGE sql
 AS
 $$
-SELECT
-    train_operator_id,
-    code,
-    name,
-    count,
-    duration,
-    distance,
-    delay,
-    legs
-FROM (
+WITH ranked_operator_legs AS (
     SELECT
         transport_user_train_leg_summary_view.user_id,
-        (transport_user_train_leg_summary_view.operator).train_operator_id,
-        (transport_user_train_leg_summary_view.operator).code,
-        (transport_user_train_leg_summary_view.operator).name,
-        COUNT(*) AS count,
-        SUM(
-            COALESCE(transport_user_train_leg_summary_view.duration, INTERVAL '0 days')
-        ) AS duration,
-        SUM(
-            COALESCE(transport_user_train_leg_summary_view.distance, 0)
-        ) AS distance,
-        SUM(
-            COALESCE(transport_user_train_leg_summary_view.delay, 0)
-        ) AS delay,
-        ARRAY_AGG(
-            (
-                transport_user_train_leg_summary_view.train_leg_id,
-                transport_user_train_leg_summary_view.board_station,
-                transport_user_train_leg_summary_view.board_datetime,
-                transport_user_train_leg_summary_view.alight_station,
-                transport_user_train_leg_summary_view.alight_datetime,
-                transport_user_train_leg_summary_view.distance,
-                transport_user_train_leg_summary_view.duration,
-                transport_user_train_leg_summary_view.delay
-            )::transport_user_train_operator_leg_summary
-        ) AS legs,
-        operator_brands
+        (transport_user_train_leg_summary_view.operator).train_operator_id
+            AS train_operator_id,
+        (transport_user_train_leg_summary_view.operator).code AS code,
+        (transport_user_train_leg_summary_view.operator).name AS name,
+        transport_user_train_leg_summary_view.train_leg_id,
+        transport_user_train_leg_summary_view.board_station,
+        transport_user_train_leg_summary_view.board_datetime,
+        transport_user_train_leg_summary_view.alight_station,
+        transport_user_train_leg_summary_view.alight_datetime,
+        transport_user_train_leg_summary_view.distance,
+        transport_user_train_leg_summary_view.duration,
+        transport_user_train_leg_summary_view.delay,
+        ROW_NUMBER() OVER (
+            ORDER BY
+                CASE
+                    WHEN p_descending
+                    THEN transport_user_train_leg_summary_view.board_datetime
+                END DESC,
+                CASE
+                    WHEN NOT p_descending
+                    THEN transport_user_train_leg_summary_view.board_datetime
+                END ASC,
+                CASE
+                    WHEN p_descending
+                    THEN transport_user_train_leg_summary_view.train_leg_id
+                END DESC,
+                CASE
+                    WHEN NOT p_descending
+                    THEN transport_user_train_leg_summary_view.train_leg_id
+                END ASC
+        ) AS rownum
     FROM transport_user_train_leg_summary_view
-    LEFT JOIN (
-        SELECT
-            train_operator_id,
-            ARRAY_AGG(
-                (
-                    train_brand_id,
-                    brand_code,
-                    brand_name
-                )::train_operator_summary
-            ) AS operator_brands
-        FROM train_brand
-        GROUP BY train_operator_id
-    ) train_operator_brand
-    ON (transport_user_train_leg_summary_view.operator).train_operator_id
-        = train_operator_brand.train_operator_id
-    WHERE (
+    WHERE transport_user_train_leg_summary_view.user_id = p_user_id
+    AND (
         p_start_date IS NULL
         OR transport_user_train_leg_summary_view.board_datetime >= p_start_date
     )
@@ -158,14 +143,40 @@ FROM (
         p_end_date IS NULL
         OR transport_user_train_leg_summary_view.board_datetime < p_end_date
     )
-    GROUP BY
-        transport_user_train_leg_summary_view.user_id,
-        transport_user_train_leg_summary_view.operator,
-        train_operator_brand.operator_brands
+    AND (
+        transport_user_train_leg_summary_view.operator
+    ).train_operator_id = p_operator_id
 )
-WHERE user_id = p_user_id
-AND train_operator_id = p_operator_id
-ORDER BY name ASC;
+SELECT
+    train_operator_id,
+    code,
+    name,
+    COUNT(*) AS count,
+    SUM(COALESCE(duration, INTERVAL '0 days')) AS duration,
+    SUM(COALESCE(distance, 0)) AS distance,
+    SUM(COALESCE(delay, 0)) AS delay,
+    ARRAY_AGG(
+        (
+            train_leg_id,
+            board_station,
+            board_datetime,
+            alight_station,
+            alight_datetime,
+            distance,
+            duration,
+            delay
+        )::transport_user_train_operator_leg_summary
+        ORDER BY rownum
+    ) FILTER (
+        WHERE (p_first_row IS NULL OR rownum >= p_first_row)
+        AND (
+            p_rows_to_return IS NULL
+            OR p_first_row IS NULL
+            OR rownum < p_first_row + p_rows_to_return
+        )
+    ) AS legs
+FROM ranked_operator_legs
+GROUP BY train_operator_id, code, name;
 $$;
 
 CREATE FUNCTION select_transport_user_train_brand_by_user_id_and_brand_id (
