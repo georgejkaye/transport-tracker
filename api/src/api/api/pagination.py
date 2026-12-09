@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 from math import ceil
 from typing import Callable, Optional
+from urllib.parse import urlencode
 
 from fastapi import HTTPException, Request
 
@@ -38,18 +39,54 @@ def get_paginated_results[T](
     request: Request,
 ) -> Page[T]:
     # pages are one-indexed
+    count = _get_count(get_count_result)
+    pages = _get_pages(count, size, page)
+    rows_to_return = size
+    first_row = get_first_row(size, page)
+    results = get_results(rows_to_return, first_row)
+    return _build_page(results, size, page, pages, request)
+
+
+def get_first_row(size: int, page: int) -> int:
     if page <= 0:
         raise HTTPException(404)
-    count = _get_count(get_count_result)
+    if size <= 0:
+        raise HTTPException(422, "Page size must be greater than zero")
+    # Rows are one-indexed.
+    return size * (page - 1) + 1
+
+
+def create_page[T](
+    items: list[T],
+    count: int,
+    size: int,
+    page: int,
+    request: Request,
+) -> Page[T]:
+    pages = _get_pages(count, size, page)
+    return _build_page(items, size, page, pages, request)
+
+
+def _get_pages(count: int, size: int, page: int) -> int:
+    if page <= 0:
+        raise HTTPException(404)
+    if size <= 0:
+        raise HTTPException(422, "Page size must be greater than zero")
     pages = ceil(count / size)
     if page > pages:
         raise HTTPException(404)
-    rows_to_return = size
-    # rows are one-indexed
-    first_row = (size * (page - 1)) + 1
-    results = get_results(rows_to_return, first_row)
+    return pages
+
+
+def _build_page[T](
+    items: list[T],
+    size: int,
+    page: int,
+    pages: int,
+    request: Request,
+) -> Page[T]:
     return Page(
-        results,
+        items,
         PageMetadata(page, size, pages),
         PageLinks(
             _get_page_url(request, page, size),
@@ -62,7 +99,13 @@ def get_paginated_results[T](
 
 
 def _get_page_url(request: Request, page: int, size: int) -> str:
-    return f"{request.url.path}?page={page}&size={size}"
+    query = [
+        (key, value)
+        for key, value in request.query_params.multi_items()
+        if key not in {"page", "size"}
+    ]
+    query.extend((("page", str(page)), ("size", str(size))))
+    return f"{request.url.path}?{urlencode(query)}"
 
 
 def _get_count[T](get_result: Callable[[], Optional[CountResult]]) -> int:
