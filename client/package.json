@@ -21,7 +21,7 @@
     "brace-expansion": "^5.1.4",
     "js-joda": "^1.11.0",
     "maplibre-gl": "6.21.0",
-    "minimatch": "^11.0.10",
+    "minimatch": "^11.0.12",
     "next": "16.5.0",
     "openapi-fetch": "^0.17.0",
     "openapi-react-query": "^0.5.1",
