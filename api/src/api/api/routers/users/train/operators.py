@@ -73,7 +73,7 @@ def get_user_operators_by_year(
         user_id,
         by_brands,
         datetime(year, 1, 1),
-        datetime(year, 12, 31),
+        datetime(year + 1, 1, 1),
         page,
         size,
         descending,

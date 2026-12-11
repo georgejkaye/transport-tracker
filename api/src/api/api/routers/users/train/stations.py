@@ -38,8 +38,8 @@ router = APIRouter(prefix="/stations", tags=["users/train/stations"])
 async def get_train_stations(
     request: Request,
     user_id: int,
-    from_: Optional[datetime],
-    to: Optional[datetime],
+    from_: Optional[datetime] = None,
+    to: Optional[datetime] = None,
     page: int = 1,
     size: int = 10,
     descending: bool = True,

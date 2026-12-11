@@ -18,8 +18,8 @@ router = APIRouter(prefix="/legs", tags=["users/bus/legs"])
 async def get_legs(
     request: Request,
     user_id: int,
-    page_size: int = 10,
-    page_no: int = 1,
+    page: int = 1,
+    size: int = 10,
     from_: Optional[datetime] = None,
     to: Optional[datetime] = None,
     descending: bool = True,
@@ -30,8 +30,8 @@ async def get_legs(
         user_id,
         from_,
         to,
-        page_size,
-        page_no,
+        size,
+        page,
         descending,
     )
 
@@ -43,8 +43,8 @@ async def get_legs_by_year(
     request: Request,
     user_id: int,
     year: int,
-    page_size: int = 10,
-    page_no: int = 1,
+    page: int = 1,
+    size: int = 10,
     descending: bool = True,
 ) -> Page[BusLegSummary]:
     return get_bus_leg_summaries_page(
@@ -53,8 +53,8 @@ async def get_legs_by_year(
         user_id,
         datetime(year, 1, 1, 0, 0, 0),
         datetime(year + 1, 1, 1, 0, 0, 0),
-        page_size,
-        page_no,
+        size,
+        page,
         descending,
     )
 

@@ -46,5 +46,5 @@ async def get_user_leg_map_by_year(user_id: int, year: int) -> str:
         user_id,
         get_train_operator_brand_colour,
         start_date=datetime(year, 1, 1),
-        end_date=datetime(year, 12, 31),
+        end_date=datetime(year + 1, 1, 1),
     )
