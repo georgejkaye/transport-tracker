@@ -21,8 +21,8 @@ def get_bus_leg_summaries_page(
     user_id: int,
     start_datetime: Optional[datetime],
     end_datetime: Optional[datetime],
-    page_size: int,
-    page_no: int,
+    size: int,
+    page: int,
     descending: bool,
 ) -> Page[BusLegSummary]:
     return get_paginated_results(
@@ -32,8 +32,8 @@ def get_bus_leg_summaries_page(
         _get_bus_legs_callable(
             conn, user_id, start_datetime, end_datetime, descending
         ),
-        page_size,
-        page_no,
+        size,
+        page,
         request,
     )
 

@@ -72,7 +72,7 @@ def _get_pages(count: int, size: int, page: int) -> int:
         raise HTTPException(404)
     if size <= 0:
         raise HTTPException(422, "Page size must be greater than zero")
-    pages = ceil(count / size)
+    pages = max(1, ceil(count / size))
     if page > pages:
         raise HTTPException(404)
     return pages

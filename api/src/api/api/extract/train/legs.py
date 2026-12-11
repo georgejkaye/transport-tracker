@@ -15,8 +15,8 @@ from api.db.types.train.leg import TrainLegSummary
 def get_user_train_legs_in_range(
     conn: Connection,
     user_id: int,
-    page_size: int,
-    page_no: int,
+    size: int,
+    page: int,
     start_datetime: Optional[datetime],
     end_datetime: Optional[datetime],
     descending: bool,
@@ -35,7 +35,7 @@ def get_user_train_legs_in_range(
             end_datetime,
             descending,
         ),
-        page_size,
-        page_no,
+        size,
+        page,
         request,
     )
