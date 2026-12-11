@@ -137,7 +137,7 @@ const LegFeed = ({ userId }: LegFeedProps) => {
         },
       },
       {
-        pageParamName: "page_no",
+        pageParamName: "page",
         getNextPageParam: (lastPage) =>
           lastPage.links.next ? `${lastPage.meta.page + 1}` : undefined,
         initialPageParam: 1,
