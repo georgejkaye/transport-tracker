@@ -21,6 +21,7 @@ class PageLinks:
 class PageMetadata:
     page: int
     size: int
+    count: int
     total_pages: int
 
 
@@ -44,7 +45,7 @@ def get_paginated_results[T](
     rows_to_return = size
     first_row = get_first_row(size, page)
     results = get_results(rows_to_return, first_row)
-    return _build_page(results, size, page, pages, request)
+    return _build_page(results, size, page, count, pages, request)
 
 
 def get_first_row(size: int, page: int) -> int:
@@ -64,7 +65,7 @@ def create_page[T](
     request: Request,
 ) -> Page[T]:
     pages = _get_pages(count, size, page)
-    return _build_page(items, size, page, pages, request)
+    return _build_page(items, size, page, count, pages, request)
 
 
 def _get_pages(count: int, size: int, page: int) -> int:
@@ -82,12 +83,13 @@ def _build_page[T](
     items: list[T],
     size: int,
     page: int,
+    count: int,
     pages: int,
     request: Request,
 ) -> Page[T]:
     return Page(
         items,
-        PageMetadata(page, size, pages),
+        PageMetadata(page, size, count, pages),
         PageLinks(
             _get_page_url(request, page, size),
             (_get_page_url(request, page + 1, size) if page < pages else None),
