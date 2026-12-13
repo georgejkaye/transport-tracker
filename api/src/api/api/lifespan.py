@@ -138,7 +138,7 @@ def initialise_train_operator_brand_lookup(
     brands: dict[int, TrainOperatorDetailsOutData] = {}
     for operator in operator_details:
         if operator.is_brand:
-            brands[operator.operator_id] = operator
+            brands[operator.train_operator_id] = operator
         else:
-            operators[operator.operator_id] = operator
+            operators[operator.train_operator_id] = operator
     return OperatorBrandLookup(operators, brands)

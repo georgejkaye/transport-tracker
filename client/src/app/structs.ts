@@ -379,8 +379,8 @@ export const getLegColour = () => {
 export const getLegOperator = (leg: TrainLegOutData) => {
   const service = leg.services[0]
   return service?.brand
-    ? service?.brand.operator_name
-    : service?.operator.operator_name
+    ? service?.brand.name
+    : service?.operator.name
 }
 
 export interface LegStat {

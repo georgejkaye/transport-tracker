@@ -317,3 +317,9 @@ CREATE TABLE train_stock_segment_report (
     FOREIGN KEY (stock_report_id)
         REFERENCES train_stock_report(stock_report_id)
 );
+
+CREATE INDEX train_stock_segment_report_segment_idx
+    ON train_stock_segment_report(train_stock_segment_id);
+
+CREATE INDEX train_stock_segment_report_report_idx
+    ON train_stock_segment_report(train_stock_report_id);

@@ -4,6 +4,9 @@ from typing import Optional
 
 from psycopg import Connection
 
+from api.db.functions.select.train.user.classes import (
+    select_transport_user_train_class_by_user_id_order_count_fetchall,
+)
 from api.db.functions.select.train.user.leg import (
     select_longest_delay_transport_user_train_legs_by_user_id_fetchall,
     select_longest_distance_transport_user_train_legs_by_user_id_fetchall,
@@ -13,20 +16,19 @@ from api.db.functions.select.train.user.leg import (
     select_shortest_duration_transport_user_train_legs_by_user_id_fetchall,
 )
 from api.db.functions.select.train.user.operator import (
-    select_top_transport_user_train_operators_by_user_id_fetchall,
+    select_transport_user_train_operator_by_user_id_order_count_fetchall,
 )
-from api.db.functions.select.train.user.vehicle import (
-    select_top_transport_user_train_classes_by_user_id_fetchall,
-    select_top_transport_user_train_units_by_user_id_fetchall,
-    select_transport_user_train_class_stats_by_user_id_fetchone,
+from api.db.functions.select.train.user.units import (
+    select_transport_user_train_unit_by_user_id_order_count_fetchall,
     select_transport_user_train_unit_stats_by_user_id_fetchone,
 )
 from api.db.functions.select.user.stats import (
     select_transport_user_details_fetchone,
+    select_transport_user_train_class_stats_by_user_id_fetchone,
     select_transport_user_train_leg_stats_by_user_id_fetchone,
     select_transport_user_train_operator_stats_by_user_id_fetchone,
 )
-from api.db.types.user.user import (
+from api.db.types.user import (
     TransportUserDetailsTrainLegOutData,
     TransportUserDetailsTrainStationOutData,
     TransportUserDetailsTrainYearOutData,
@@ -159,30 +161,36 @@ def get_train_stats(
     if operator_stats is None:
         return None
     top_operators = (
-        select_top_transport_user_train_operators_by_user_id_fetchall(
+        select_transport_user_train_operator_by_user_id_order_count_fetchall(
             conn,
             user_id,
             operators_by_brands,
             search_start,
             search_end,
             rows_to_return,
+            1,
+            True,
         )
     )
     class_stats = select_transport_user_train_class_stats_by_user_id_fetchone(
-        conn, user_id, search_start, search_end
+        conn, user_id
     )
     if class_stats is None:
         return None
-    top_classes = select_top_transport_user_train_classes_by_user_id_fetchall(
-        conn, user_id, search_start, search_end, rows_to_return
+    top_classes = (
+        select_transport_user_train_class_by_user_id_order_count_fetchall(
+            conn, user_id, search_start, search_end, rows_to_return, 1, True
+        )
     )
     unit_stats = select_transport_user_train_unit_stats_by_user_id_fetchone(
         conn, user_id, search_start, search_end
     )
     if unit_stats is None:
         return None
-    top_units = select_top_transport_user_train_units_by_user_id_fetchall(
-        conn, user_id, search_start, search_end, rows_to_return
+    top_units = (
+        select_transport_user_train_unit_by_user_id_order_count_fetchall(
+            conn, user_id, search_start, search_end, rows_to_return, 1, True
+        )
     )
     return TrainStats(
         leg_stats.overall_leg_stats.count,

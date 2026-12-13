@@ -1,45 +1,82 @@
+from dataclasses import dataclass
 from datetime import datetime
 from typing import Optional
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Request
 
+from api.api.extract.train.stations import (
+    get_transport_user_station_details_by_crs,
+    get_transport_user_station_details_by_id,
+    get_transport_user_station_summary_page,
+)
 from api.api.lifespan import get_db_connection
-from api.db.functions.select.train.user.station import (
-    select_transport_user_train_station_by_user_id_and_station_crs_fetchone,
-    select_transport_user_train_station_by_user_id_and_station_id_fetchone,
-    select_transport_user_train_stations_by_user_id_fetchall,
+from api.api.pagination import Page, create_page, get_first_row
+from api.db.types.train.operator import TrainBrandSummary, TrainOperatorSummary
+from api.db.types.train.user.station import (
+    TransportUserTrainStationLegSummary,
+    TransportUserTrainStationSummary,
 )
-from api.db.types.user.train.station import (
-    TransportUserTrainStationHighOutData,
-    TransportUserTrainStationOutData,
-)
+
+
+@dataclass
+class TransportUserTrainStationDetails:
+    station_id: int
+    station_crs: str
+    station_name: str
+    station_operator: TrainOperatorSummary
+    station_brand: Optional[TrainBrandSummary]
+    boards: int
+    alights: int
+    calls: int
+    station_legs: Page[TransportUserTrainStationLegSummary]
+
 
 router = APIRouter(prefix="/stations", tags=["users/train/stations"])
 
 
 @router.get("", summary="Get train station data for a user")
 async def get_train_stations(
-    user_id: int, search_start: datetime, search_end: datetime
-) -> list[TransportUserTrainStationHighOutData]:
-    stations = select_transport_user_train_stations_by_user_id_fetchall(
-        get_db_connection(), user_id, search_start, search_end
+    request: Request,
+    user_id: int,
+    from_: Optional[datetime] = None,
+    to: Optional[datetime] = None,
+    page: int = 1,
+    size: int = 10,
+    descending: bool = True,
+) -> Page[TransportUserTrainStationSummary]:
+    return get_transport_user_station_summary_page(
+        get_db_connection(),
+        user_id,
+        from_,
+        to,
+        page,
+        size,
+        descending,
+        request,
     )
-    return stations
 
 
 @router.get(
     "/years/{year}", summary="Get train station data for a user in a given year"
 )
 async def get_train_stations_by_year(
-    user_id: int, year: int
-) -> list[TransportUserTrainStationHighOutData]:
-    stations = select_transport_user_train_stations_by_user_id_fetchall(
+    user_id: int,
+    year: int,
+    request: Request,
+    page: int = 1,
+    size: int = 10,
+    descending: bool = True,
+) -> Page[TransportUserTrainStationSummary]:
+    return get_transport_user_station_summary_page(
         get_db_connection(),
         user_id,
         datetime(year, 1, 1),
         datetime(year + 1, 1, 1),
+        page,
+        size,
+        descending,
+        request,
     )
-    return stations
 
 
 @router.get(
@@ -47,22 +84,48 @@ async def get_train_stations_by_year(
     summary="Get train station data for a user and a particular station",
 )
 async def get_train_station(
+    request: Request,
     user_id: int,
     station_id: int,
-    search_start: Optional[datetime] = None,
-    search_end: Optional[datetime] = None,
-) -> TransportUserTrainStationOutData:
-    station = (
-        select_transport_user_train_station_by_user_id_and_station_id_fetchone(
-            get_db_connection(), user_id, station_id, search_start, search_end
-        )
+    from_: Optional[datetime] = None,
+    to: Optional[datetime] = None,
+    page: int = 1,
+    size: int = 10,
+    descending: bool = True,
+) -> TransportUserTrainStationDetails:
+    first_row = get_first_row(size, page)
+    station = get_transport_user_station_details_by_id(
+        get_db_connection(),
+        user_id,
+        station_id,
+        from_,
+        to,
+        size,
+        first_row,
+        descending,
     )
     if station is None:
         raise HTTPException(
             status_code=404,
             detail=f"Train station id {station_id} not found",
         )
-    return station
+    return TransportUserTrainStationDetails(
+        station.station_id,
+        station.station_crs,
+        station.station_name,
+        station.station_operator,
+        station.station_brand,
+        station.boards,
+        station.alights,
+        station.calls,
+        create_page(
+            station.station_legs or [],
+            station.boards + station.alights + station.calls,
+            size,
+            page,
+            request,
+        ),
+    )
 
 
 @router.get(
@@ -70,40 +133,90 @@ async def get_train_station(
     summary="Get train station data for a user and a particular station",
 )
 async def get_train_station_by_year(
-    user_id: int, station_id: int, year: int
-) -> TransportUserTrainStationOutData:
-    station = (
-        select_transport_user_train_station_by_user_id_and_station_id_fetchone(
-            get_db_connection(),
-            user_id,
-            station_id,
-            datetime(year, 1, 1),
-            datetime(year + 1, 1, 1),
-        )
+    request: Request,
+    user_id: int,
+    station_id: int,
+    year: int,
+    page: int = 1,
+    size: int = 10,
+    descending: bool = True,
+) -> TransportUserTrainStationDetails:
+    first_row = get_first_row(size, page)
+    station = get_transport_user_station_details_by_id(
+        get_db_connection(),
+        user_id,
+        station_id,
+        datetime(year, 1, 1),
+        datetime(year + 1, 1, 1),
+        size,
+        first_row,
+        descending,
     )
     if station is None:
         raise HTTPException(
             status_code=404,
             detail=f"Train station id {station_id} not found",
         )
-    return station
+    return TransportUserTrainStationDetails(
+        station.station_id,
+        station.station_crs,
+        station.station_name,
+        station.station_operator,
+        station.station_brand,
+        station.boards,
+        station.alights,
+        station.calls,
+        create_page(
+            station.station_legs or [],
+            station.boards + station.alights + station.calls,
+            size,
+            page,
+            request,
+        ),
+    )
 
 
 @router.get("/crs/{station_crs}", summary="Get train station")
 async def get_train_station_by_crs(
+    request: Request,
     user_id: int,
     station_crs: str,
-    search_start: Optional[datetime] = None,
-    search_end: Optional[datetime] = None,
-) -> TransportUserTrainStationOutData:
-    station = (
-        select_transport_user_train_station_by_user_id_and_station_crs_fetchone(
-            get_db_connection(), user_id, station_crs, search_start, search_end
-        )
+    from_: Optional[datetime] = None,
+    to: Optional[datetime] = None,
+    page: int = 1,
+    size: int = 10,
+    descending: bool = True,
+) -> TransportUserTrainStationDetails:
+    first_row = get_first_row(size, page)
+    station = get_transport_user_station_details_by_crs(
+        get_db_connection(),
+        user_id,
+        station_crs,
+        from_,
+        to,
+        size,
+        first_row,
+        descending,
     )
     if station is None:
         raise HTTPException(status_code=404, detail="Station not found")
-    return station
+    return TransportUserTrainStationDetails(
+        station.station_id,
+        station.station_crs,
+        station.station_name,
+        station.station_operator,
+        station.station_brand,
+        station.boards,
+        station.alights,
+        station.calls,
+        create_page(
+            station.station_legs or [],
+            station.boards + station.alights + station.calls,
+            size,
+            page,
+            request,
+        ),
+    )
 
 
 @router.get(
@@ -111,17 +224,41 @@ async def get_train_station_by_crs(
     summary="Get train station data for a user in a given year",
 )
 async def get_train_station_by_crs_and_year(
-    user_id: int, station_crs: str, year: int
-) -> TransportUserTrainStationOutData:
-    station = (
-        select_transport_user_train_station_by_user_id_and_station_crs_fetchone(
-            get_db_connection(),
-            user_id,
-            station_crs,
-            datetime(year, 1, 1),
-            datetime(year + 1, 1, 1),
-        )
+    request: Request,
+    user_id: int,
+    station_crs: str,
+    year: int,
+    page: int = 1,
+    size: int = 10,
+    descending: bool = True,
+) -> TransportUserTrainStationDetails:
+    first_row = get_first_row(size, page)
+    station = get_transport_user_station_details_by_crs(
+        get_db_connection(),
+        user_id,
+        station_crs,
+        datetime(year, 1, 1),
+        datetime(year + 1, 1, 1),
+        size,
+        first_row,
+        descending,
     )
     if station is None:
         raise HTTPException(status_code=404, detail="Station not found")
-    return station
+    return TransportUserTrainStationDetails(
+        station.station_id,
+        station.station_crs,
+        station.station_name,
+        station.station_operator,
+        station.station_brand,
+        station.boards,
+        station.alights,
+        station.calls,
+        create_page(
+            station.station_legs or [],
+            station.boards + station.alights + station.calls,
+            size,
+            page,
+            request,
+        ),
+    )

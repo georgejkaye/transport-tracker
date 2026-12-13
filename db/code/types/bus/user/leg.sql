@@ -7,7 +7,6 @@ DROP TYPE IF EXISTS bus_leg_details CASCADE;
 DROP TYPE IF EXISTS bus_leg_summary_board_stop CASCADE;
 DROP TYPE IF EXISTS bus_leg_summary_alight_stop CASCADE;
 DROP TYPE IF EXISTS insert_bus_leg_result CASCADE;
-DROP TYPE IF EXISTS bus_leg_count_result;
 
 DROP DOMAIN IF EXISTS bus_leg_service_details_notnull CASCADE;
 DROP DOMAIN IF EXISTS bus_call_details_notnull CASCADE;
@@ -119,9 +118,4 @@ AS bus_leg_summary NOT NULL;
 
 CREATE TYPE insert_bus_leg_result AS (
     bus_leg_id INTEGER_NOTNULL
-);
-
-CREATE TYPE bus_leg_count_result
-AS (
-    count INTEGER_NOTNULL
 );

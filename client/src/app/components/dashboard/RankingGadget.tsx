@@ -21,7 +21,7 @@ const HeadlineLeg = ({
     >
       <div className="w-full flex flex-col gap-2">
         <div className="font-bold">{title}</div>
-        <div className="text-lg">{getLongDate(leg.start_datetime)}</div>
+        <div className="text-lg">{getLongDate(leg.board_datetime)}</div>
         <div className="flex flex-col md:flex-row text-2xl font-bold gap-2 md:gap-0">
           <div className="flex-1 line-clamp-2">
             {`${leg.board_station.station_name} to ${leg.alight_station.station_name}`}
@@ -41,7 +41,7 @@ interface OtherLegProps {
 const OtherLeg = ({ leg, getStatValue }: OtherLegProps) => {
   return (
     <div className="flex flex-col md:flex-row px-4 gap-1 md:gap-0">
-      <div className="w-20">{getShortDate(leg.start_datetime)}</div>
+      <div className="w-20">{getShortDate(leg.board_datetime)}</div>
       <div className="flex-1 line-clamp-2 lg:line-clamp-none lg:truncate">
         {leg.board_station.station_name} to {leg.alight_station.station_name}
       </div>

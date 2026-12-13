@@ -105,19 +105,19 @@ const StationLegMobile = ({
         <div>
           <div className="flex flex-row gap-2 items-center pb-2">
             <div className="w-28 text-left flex-1">
-              {!leg.plan_arr
+              {!leg.arr.plan
                 ? null
-                : dateToShortString(new Date(Date.parse(leg.plan_arr)))}
+                : dateToShortString(new Date(Date.parse(leg.arr.plan)))}
             </div>
-            {!leg.act_arr ? (
+            {!leg.arr.act ? (
               ""
             ) : (
-              <div>{`${dateToTimeString(new Date(Date.parse(leg.act_arr)))}`}</div>
+              <div>{`${dateToTimeString(new Date(Date.parse(leg.arr.act)))}`}</div>
             )}
-            {!leg.act_dep ? (
+            {!leg.dep.act ? (
               ""
             ) : (
-              <div>{`${dateToTimeString(new Date(Date.parse(leg.act_dep)))}`}</div>
+              <div>{`${dateToTimeString(new Date(Date.parse(leg.dep.act)))}`}</div>
             )}
           </div>
           <div className="flex flex-col md:flex-row w-full">
@@ -164,9 +164,9 @@ const StationLegWide = ({
       {" "}
       <LegIconLink userId={userId} legId={leg.leg_id} />
       <div className="w-28">
-        {!leg.act_arr
+        {!leg.arr.act
           ? ""
-          : dateToShortString(new Date(Date.parse(leg.act_arr)))}
+          : dateToShortString(new Date(Date.parse(leg.arr.act)))}
       </div>
       <Link
         className={`${originStyle} ${linkStyle}`}
@@ -175,8 +175,8 @@ const StationLegWide = ({
         {leg.board_station.station_name}
       </Link>
       <PlanActTime
-        plan={!leg.plan_arr ? null : new Date(Date.parse(leg.plan_arr))}
-        act={!leg.act_arr ? null : new Date(Date.parse(leg.act_arr))}
+        plan={!leg.arr.plan ? null : new Date(Date.parse(leg.arr.plan))}
+        act={!leg.arr.act ? null : new Date(Date.parse(leg.arr.act))}
       />
       <Link
         className={`${destinationStyle} ${linkStyle}`}
@@ -185,8 +185,8 @@ const StationLegWide = ({
         {leg.board_station.station_name}
       </Link>
       <PlanActTime
-        plan={!leg.plan_dep ? null : new Date(Date.parse(leg.plan_dep))}
-        act={!leg.act_dep ? null : new Date(Date.parse(leg.act_dep))}
+        plan={!leg.dep.plan ? null : new Date(Date.parse(leg.dep.plan))}
+        act={!leg.dep.act ? null : new Date(Date.parse(leg.dep.act))}
       />
     </div>
     <div
@@ -208,9 +208,7 @@ const StationLeg = (props: {
     leg.board_station.station_crs === station.station_crs
   let alightsAtThisStation =
     leg.alight_station.station_crs === station.station_crs
-  let operatorText = leg.brand
-    ? leg.brand.operator_name
-    : leg.operator.operator_name
+  let operatorText = leg.brand ? leg.brand.name : leg.operator.name
   let passStyle =
     boardsAtThisStation || alightsAtThisStation ? "" : "bg-gray-300"
   let originStyle = boardsAtThisStation ? "font-bold" : ""
@@ -289,14 +287,14 @@ const Page = (props: { params: Promise<{ userId: string; crs: string }> }) => {
         </h1>
         <div>
           {station.station_brand
-            ? station.station_brand.operator_name
-            : station.station_operator.operator_name}
+            ? station.station_brand.name
+            : station.station_operator.name}
         </div>
       </div>
       <StationLegs
         userId={parseInt(userId)}
         station={station}
-        legs={station.station_legs}
+        legs={station.station_legs.items}
       />
     </div>
   )

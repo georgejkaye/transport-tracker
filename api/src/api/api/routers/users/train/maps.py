@@ -21,16 +21,16 @@ router = APIRouter(prefix="/legs/maps", tags=["users/train/legs/maps"])
 )
 async def get_user_leg_map_by_time_period(
     user_id: int,
-    start_date: Optional[datetime] = None,
-    end_date: Optional[datetime] = None,
+    from_: Optional[datetime] = None,
+    to: Optional[datetime] = None,
 ) -> str:
     return get_leg_map_page_by_user_id(
         get_network(),
         get_db_connection(),
         user_id,
         get_train_operator_brand_colour,
-        start_date=start_date,
-        end_date=end_date,
+        start_date=from_,
+        end_date=to,
     )
 
 
@@ -46,5 +46,5 @@ async def get_user_leg_map_by_year(user_id: int, year: int) -> str:
         user_id,
         get_train_operator_brand_colour,
         start_date=datetime(year, 1, 1),
-        end_date=datetime(year, 12, 31),
+        end_date=datetime(year + 1, 1, 1),
     )

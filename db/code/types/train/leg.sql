@@ -9,15 +9,14 @@ DROP DOMAIN IF EXISTS train_leg_stock_segment_in_data_notnull CASCADE;
 DROP DOMAIN IF EXISTS train_leg_in_data_notnull CASCADE;
 DROP DOMAIN IF EXISTS train_leg_associated_service_out_data_notnull CASCADE;
 DROP DOMAIN IF EXISTS train_leg_call_out_data_notnull CASCADE;
-DROP DOMAIN IF EXISTS train_leg_service_out_data_notnull CASCADE;
 DROP DOMAIN IF EXISTS train_leg_stock_report_out_data_notnull CASCADE;
 DROP DOMAIN IF EXISTS train_leg_stock_segment_out_data_notnull CASCADE;
-DROP DOMAIN IF EXISTS train_leg_out_data_notnull CASCADE;
+DROP DOMAIN IF EXISTS train_leg_details_notnull CASCADE;
+DROP DOMAIN IF EXISTS train_leg_summary_notnull CASCADE;
 DROP DOMAIN IF EXISTS train_leg_call_point_out_data_notnull CASCADE;
 DROP DOMAIN IF EXISTS train_leg_call_points_out_data_notnull CASCADE;
 DROP DOMAIN IF EXISTS train_leg_points_out_data_notnull CASCADE;
 
-DROP TYPE IF EXISTS train_leg_count_result CASCADE;
 DROP TYPE IF EXISTS train_leg_service_in_data CASCADE;
 DROP TYPE IF EXISTS train_leg_service_endpoint_in_data CASCADE;
 DROP TYPE IF EXISTS train_leg_service_call_in_data CASCADE;
@@ -29,18 +28,14 @@ DROP TYPE IF EXISTS train_leg_stock_segment_in_data CASCADE;
 DROP TYPE IF EXISTS train_leg_in_data CASCADE;
 DROP TYPE IF EXISTS train_leg_associated_service_out_data CASCADE;
 DROP TYPE IF EXISTS train_leg_call_out_data CASCADE;
-DROP TYPE IF EXISTS train_leg_service_out_data CASCADE;
 DROP TYPE IF EXISTS train_leg_stock_report_out_data CASCADE;
 DROP TYPE IF EXISTS train_leg_stock_segment_out_data CASCADE;
-DROP TYPE IF EXISTS train_leg_out_data CASCADE;
+DROP TYPE IF EXISTS train_leg_details CASCADE;
+DROP TYPE IF EXISTS train_leg_summary CASCADE;
 DROP TYPE IF EXISTS train_leg_call_point_out_data CASCADE;
 DROP TYPE IF EXISTS train_leg_call_points_out_data CASCADE;
 DROP TYPE IF EXISTS train_leg_points_out_data CASCADE;
 DROP TYPE IF EXISTS insert_train_leg_result CASCADE;
-
-CREATE TYPE train_leg_count_result AS (
-    count BIGINT_NOTNULL
-);
 
 CREATE TYPE train_leg_service_in_data AS (
     unique_identifier TEXT_NOTNULL,
@@ -171,7 +166,7 @@ CREATE DOMAIN train_leg_associated_service_out_data_notnull
 AS train_leg_associated_service_out_data NOT NULL;
 
 CREATE TYPE train_leg_call_out_data AS (
-    station train_station_high_out_data_notnull,
+    station train_station_summary_notnull,
     platform TEXT,
     plan_arr TIMESTAMP WITH TIME ZONE,
     act_arr TIMESTAMP WITH TIME ZONE,
@@ -184,21 +179,6 @@ CREATE TYPE train_leg_call_out_data AS (
 CREATE DOMAIN train_leg_call_out_data_notnull
 AS train_leg_call_out_data NOT NULL;
 
-CREATE TYPE train_leg_service_out_data AS (
-    service_id INTEGER_NOTNULL,
-    unique_identifier TEXT_NOTNULL,
-    run_date TIMESTAMP_NOTNULL,
-    headcode TEXT_NOTNULL,
-    start_datetime TIMESTAMP_NOTNULL,
-    origins train_station_high_out_data_notnull[],
-    destinations train_station_high_out_data_notnull[],
-    operator train_operator_high_out_data_notnull,
-    brand train_operator_high_out_data
-);
-
-CREATE DOMAIN train_leg_service_out_data_notnull
-AS train_leg_service_out_data NOT NULL;
-
 CREATE TYPE train_leg_stock_report_out_data AS (
     stock_class INTEGER,
     stock_subclass INTEGER,
@@ -210,23 +190,40 @@ CREATE DOMAIN train_leg_stock_report_out_data_notnull
 AS train_leg_stock_report_out_data NOT NULL;
 
 CREATE TYPE train_leg_stock_segment_out_data AS (
-    stock_start train_station_high_out_data_notnull,
-    stock_end train_station_high_out_data_notnull,
+    stock_start train_station_summary_notnull,
+    stock_end train_station_summary_notnull,
     stock_reports train_leg_stock_report_out_data_notnull[]
 );
 
 CREATE DOMAIN train_leg_stock_segment_out_data_notnull
 AS train_leg_stock_segment_out_data NOT NULL;
 
-CREATE TYPE train_leg_out_data AS (
+CREATE TYPE train_leg_details AS (
     leg_id INTEGER_NOTNULL,
-    services train_leg_service_out_data_notnull[],
+    services train_service_summary_notnull[],
     calls train_leg_call_out_data_notnull[],
     stock train_leg_stock_segment_out_data_notnull[]
 );
 
-CREATE DOMAIN train_leg_out_data_notnull
-AS train_leg_out_data NOT NULL;
+CREATE DOMAIN train_leg_details_notnull
+AS train_leg_details NOT NULL;
+
+CREATE TYPE train_leg_summary
+AS (
+    train_leg_id INTEGER_NOTNULL,
+    board_station train_station_summary_notnull,
+    board_datetime TIMESTAMP_NOTNULL,
+    alight_station train_station_summary_notnull,
+    alight_datetime TIMESTAMP_NOTNULL,
+    operator train_operator_summary_notnull,
+    brand train_brand_summary,
+    distance DECIMAL,
+    duration INTERVAL_NOTNULL,
+    delay INTEGER
+);
+
+CREATE DOMAIN train_leg_summary_notnull
+AS train_leg_summary NOT NULL;
 
 CREATE TYPE train_leg_call_point_out_data AS (
     platform TEXT,
