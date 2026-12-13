@@ -20,7 +20,7 @@ from api.db.functions.select.bus.user.vehicle import (
 from api.db.types.bus.operator import BusOperatorSummary
 from api.db.types.bus.user.vehicle import (
     BusVehicleLegDetails,
-    BusVehicleUserDetails as DatabaseBusVehicleUserDetails,
+    BusVehicleUserSummary as DatabaseBusVehicleUserSummary,
 )
 from api.db.types.count import CountResult
 
@@ -44,7 +44,7 @@ def get_bus_vehicle_summary_page(
     page: int,
     size: int,
     request: Request,
-) -> Page[DatabaseBusVehicleUserDetails]:
+) -> Page[DatabaseBusVehicleUserSummary]:
     return get_paginated_results(
         lambda: select_bus_vehicle_user_details_count_by_user_id_fetchone(
             conn, user_id, start_datetime, end_datetime
@@ -67,6 +67,8 @@ def get_bus_vehicle_details_page(
     conn: Connection,
     user_id: int,
     vehicle_id: int,
+    start_datetime: Optional[datetime],
+    end_datetime: Optional[datetime],
     page: int,
     size: int,
     request: Request,
@@ -74,7 +76,13 @@ def get_bus_vehicle_details_page(
     first_row = get_first_row(size, page)
     vehicle = (
         select_bus_vehicle_user_details_by_user_id_and_vehicle_id_page_fetchone(
-            conn, user_id, vehicle_id, first_row, size
+            conn,
+            user_id,
+            vehicle_id,
+            start_datetime,
+            end_datetime,
+            first_row,
+            size,
         )
     )
     if vehicle is None:
@@ -82,7 +90,7 @@ def get_bus_vehicle_details_page(
 
     count: Optional[CountResult] = (
         select_bus_vehicle_user_details_count_by_user_id_and_vehicle_id_fetchone(
-            conn, user_id, vehicle_id
+            conn, user_id, vehicle_id, start_datetime, end_datetime
         )
     )
     if count is None:
