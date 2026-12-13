@@ -18,24 +18,24 @@ AS
 $$
 SELECT COUNT(DISTINCT vehicle.bus_vehicle_id)
 FROM transport_user_bus_vehicle_view vehicle
-CROSS JOIN LATERAL UNNEST(vehicle.legs) AS vehicle_leg(leg)
+CROSS JOIN LATERAL UNNEST(vehicle.legs) AS vehicle_leg
 WHERE vehicle.user_id = p_user_id
 AND (
     p_start_datetime IS NULL
     OR COALESCE(
-        ((vehicle_leg.leg).board_call).act_dep,
-        ((vehicle_leg.leg).board_call).act_arr,
-        ((vehicle_leg.leg).board_call).plan_dep,
-        ((vehicle_leg.leg).board_call).plan_arr
+        ((vehicle_leg).board_call).act_dep,
+        ((vehicle_leg).board_call).act_arr,
+        ((vehicle_leg).board_call).plan_dep,
+        ((vehicle_leg).board_call).plan_arr
     ) >= p_start_datetime
 )
 AND (
     p_end_datetime IS NULL
     OR COALESCE(
-        ((vehicle_leg.leg).alight_call).act_arr,
-        ((vehicle_leg.leg).alight_call).act_dep,
-        ((vehicle_leg.leg).alight_call).plan_arr,
-        ((vehicle_leg.leg).alight_call).plan_dep
+        ((vehicle_leg).alight_call).act_arr,
+        ((vehicle_leg).alight_call).act_dep,
+        ((vehicle_leg).alight_call).plan_arr,
+        ((vehicle_leg).alight_call).plan_dep
     ) < p_end_datetime
 );
 $$;
@@ -98,34 +98,34 @@ WITH filtered_vehicles AS (
         vehicle.numberplate,
         vehicle.operator,
         ARRAY(
-            SELECT vehicle_leg.leg
-            FROM UNNEST(vehicle.legs) AS vehicle_leg(leg)
+            SELECT vehicle_leg
+            FROM UNNEST(vehicle.legs) AS vehicle_leg
             WHERE (
                 p_start_datetime IS NULL
                 OR COALESCE(
-                    ((vehicle_leg.leg).board_call).act_dep,
-                    ((vehicle_leg.leg).board_call).act_arr,
-                    ((vehicle_leg.leg).board_call).plan_dep,
-                    ((vehicle_leg.leg).board_call).plan_arr
+                    ((vehicle_leg).board_call).act_dep,
+                    ((vehicle_leg).board_call).act_arr,
+                    ((vehicle_leg).board_call).plan_dep,
+                    ((vehicle_leg).board_call).plan_arr
                 ) >= p_start_datetime
             )
             AND (
                 p_end_datetime IS NULL
                 OR COALESCE(
-                    ((vehicle_leg.leg).alight_call).act_arr,
-                    ((vehicle_leg.leg).alight_call).act_dep,
-                    ((vehicle_leg.leg).alight_call).plan_arr,
-                    ((vehicle_leg.leg).alight_call).plan_dep
+                    ((vehicle_leg).alight_call).act_arr,
+                    ((vehicle_leg).alight_call).act_dep,
+                    ((vehicle_leg).alight_call).plan_arr,
+                    ((vehicle_leg).alight_call).plan_dep
                 ) < p_end_datetime
             )
             ORDER BY
                 COALESCE(
-                    ((vehicle_leg.leg).board_call).act_dep,
-                    ((vehicle_leg.leg).board_call).act_arr,
-                    ((vehicle_leg.leg).board_call).plan_dep,
-                    ((vehicle_leg.leg).board_call).plan_arr
+                    ((vehicle_leg).board_call).act_dep,
+                    ((vehicle_leg).board_call).act_arr,
+                    ((vehicle_leg).board_call).plan_dep,
+                    ((vehicle_leg).board_call).plan_arr
                 ),
-                (vehicle_leg.leg).leg_id
+                (vehicle_leg).leg_id
         ) AS legs
     FROM transport_user_bus_vehicle_view vehicle
     WHERE vehicle.user_id = p_user_id
@@ -140,8 +140,8 @@ FROM (
         operator,
         legs,
         (
-            SELECT SUM((vehicle_leg.leg).duration)
-            FROM UNNEST(filtered_vehicles.legs) AS vehicle_leg(leg)
+            SELECT SUM((vehicle_leg).duration)
+            FROM UNNEST(filtered_vehicles.legs) AS vehicle_leg
         ) AS duration
     FROM filtered_vehicles
     WHERE CARDINALITY(legs) > 0
