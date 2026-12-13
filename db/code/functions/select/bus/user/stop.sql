@@ -273,9 +273,14 @@ INNER JOIN (
 ) stop_counts
 ON bus_stop.bus_stop_id = stop_counts.bus_stop_id
 ORDER BY
+    stop_counts.boards + stop_counts.alights DESC,
+    stop_counts.boards DESC,
+    stop_counts.alights DESC,
+    stop_counts.total - stop_counts.boards - stop_counts.alights DESC,
     bus_stop.stop_name,
     bus_stop.locality_name,
-    bus_stop.indicator;
+    bus_stop.indicator,
+    bus_stop.bus_stop_id;
 $$;
 
 CREATE OR REPLACE FUNCTION select_transport_user_bus_stop_summaries_by_user_id_page (
@@ -336,6 +341,10 @@ INNER JOIN (
 ) stop_counts
 ON bus_stop.bus_stop_id = stop_counts.bus_stop_id
 ORDER BY
+    stop_counts.boards + stop_counts.alights DESC,
+    stop_counts.boards DESC,
+    stop_counts.alights DESC,
+    stop_counts.total - stop_counts.boards - stop_counts.alights DESC,
     bus_stop.stop_name,
     bus_stop.locality_name,
     bus_stop.indicator,
