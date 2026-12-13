@@ -13,8 +13,8 @@ export const OperatorStatsPane = ({ topOperators }: OperatorStatsPaneProps) => {
           items={topOperators}
           title="Top operator (count)"
           colour="#880505"
-          getItemName={(operator) => operator.operator_name}
-          getStatValue={(operator) => `${operator.leg_count} legs`}
+          getItemName={(operator) => operator.name}
+          getStatValue={(operator) => `${operator.count} legs`}
         />
       </div>
     </div>

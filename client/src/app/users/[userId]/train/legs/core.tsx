@@ -31,10 +31,10 @@ const LegRow = (props: {
     <div className="flex flex-row gap-4 justify-center">
       <div className="flex flex-col lg:flex-row gap-4">
         <div className="flex flex-row gap-2 lg:w-80 items-center">
-          <LegIconLink userId={userId} legId={leg.leg_id} />
+          <LegIconLink userId={userId} legId={leg.train_leg_id} />
           <div className="text-xs lg:hidden">•</div>
           <div className="lg:px-2">
-            {dateToShortString(new Date(Date.parse(leg.start_datetime)))}
+            {dateToShortString(new Date(Date.parse(leg.board_datetime)))}
           </div>
           <div className="text-xs lg:hidden">•</div>
           <div className="lg:w-28">
@@ -182,6 +182,6 @@ export const LegList = (props: {
   props.legs.map((leg, i) => (
     <div className="flex flex-col gap-2" key={i}>
       <hr className="h-px border-0 bg-gray-600" />
-      <LegRow userId={props.userId} key={leg.leg_id} leg={leg} />
+      <LegRow userId={props.userId} key={leg.train_leg_id} leg={leg} />
     </div>
   ))
