@@ -38,11 +38,31 @@ SELECT
         COALESCE(bus_leg_alight.plan_dep, bus_leg_alight.plan_arr),
         COALESCE(bus_leg_alight.act_dep, bus_leg_alight.act_arr)
     )::bus_leg_summary_alight_stop AS alight_stop,
-    COALESCE(bus_leg_alight.act_arr, bus_leg_alight.act_dep,
-        bus_leg_alight.plan_arr, bus_leg_alight.plan_dep)
-    - COALESCE(bus_leg_board.act_dep, bus_leg_board.act_arr,
-        bus_leg_board.plan_dep, bus_leg_board.plan_arr)
-        AS duration
+    CASE
+        WHEN COALESCE(
+            bus_leg_alight.act_arr,
+            bus_leg_alight.act_dep,
+            bus_leg_alight.plan_arr,
+            bus_leg_alight.plan_dep
+        ) >= COALESCE(
+            bus_leg_board.act_dep,
+            bus_leg_board.act_arr,
+            bus_leg_board.plan_dep,
+            bus_leg_board.plan_arr
+        )
+        THEN COALESCE(
+            bus_leg_alight.act_arr,
+            bus_leg_alight.act_dep,
+            bus_leg_alight.plan_arr,
+            bus_leg_alight.plan_dep
+        ) - COALESCE(
+            bus_leg_board.act_dep,
+            bus_leg_board.act_arr,
+            bus_leg_board.plan_dep,
+            bus_leg_board.plan_arr
+        )
+        ELSE NULL
+    END AS duration
 FROM bus_leg
 INNER JOIN (
     SELECT
