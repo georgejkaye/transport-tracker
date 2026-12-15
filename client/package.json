@@ -42,7 +42,7 @@
     "eslint": "^10.17.0",
     "eslint-config-next": "^16.5.1",
     "openapi-typescript": "^7.13.0",
-    "postcss": "^8.5.34",
+    "postcss": "^8.5.35",
     "tailwindcss": "^4.3.5",
     "typescript": "npm:@typescript/typescript6@^6.0.0",
     "typescript-7": "npm:typescript@^7.0.0"
