@@ -60,10 +60,10 @@ SELECT
     identifier,
     name,
     numberplate,
-    operator,
+    operators,
     legs,
     duration
-FROM transport_user_bus_vehicle_view
+FROM transport_user_bus_vehicle_details_view
 WHERE user_id = p_user_id
 ORDER BY CARDINALITY(legs) DESC;
 $$;
@@ -80,10 +80,10 @@ SELECT
     identifier,
     name,
     numberplate,
-    operator,
+    operators,
     legs,
     duration
-FROM transport_user_bus_vehicle_view
+FROM transport_user_bus_vehicle_details_view
 WHERE user_id = p_user_id
 AND bus_vehicle_id = p_vehicle_id;
 $$;
@@ -109,24 +109,27 @@ WITH filtered_vehicles AS (
     AND (p_start_datetime IS NULL OR board_datetime >= p_start_datetime)
     AND (p_end_datetime IS NULL OR alight_datetime < p_end_datetime)
     GROUP BY vehicle_id
+),
+vehicle_operators AS (
+    SELECT
+        bus_vehicle_id AS vehicle_id,
+        operators
+    FROM transport_user_bus_vehicle_details_view
+    WHERE user_id = p_user_id
 )
 SELECT
     bus_vehicle.bus_vehicle_id,
     bus_vehicle.vehicle_identifier,
     bus_vehicle.vehicle_name,
     bus_vehicle.numberplate,
-    (
-        bus_operator.bus_operator_id,
-        bus_operator.operator_name,
-        bus_operator.national_operator_code
-    )::bus_operator_summary,
+    vehicle_operators.operators,
     filtered_vehicles.count,
     filtered_vehicles.duration
 FROM filtered_vehicles
 INNER JOIN bus_vehicle
 ON filtered_vehicles.vehicle_id = bus_vehicle.bus_vehicle_id
-INNER JOIN bus_operator
-ON bus_vehicle.bus_operator_id = bus_operator.bus_operator_id
+INNER JOIN vehicle_operators
+ON filtered_vehicles.vehicle_id = vehicle_operators.vehicle_id
 ORDER BY filtered_vehicles.count DESC, bus_vehicle.bus_vehicle_id
 OFFSET (p_first_row - 1)
 LIMIT p_rows_to_return;
@@ -167,7 +170,7 @@ SELECT
     vehicle.identifier,
     vehicle.name,
     vehicle.numberplate,
-    vehicle.operator,
+    vehicle.operators,
     ARRAY(
         SELECT vehicle_leg
         FROM UNNEST(vehicle.legs) AS vehicle_leg
@@ -189,7 +192,7 @@ SELECT
         AND (p_start_datetime IS NULL OR leg_summary.board_datetime >= p_start_datetime)
         AND (p_end_datetime IS NULL OR leg_summary.alight_datetime < p_end_datetime)
     )
-FROM transport_user_bus_vehicle_view vehicle
+FROM transport_user_bus_vehicle_details_view vehicle
 WHERE vehicle.user_id = p_user_id
 AND vehicle.bus_vehicle_id = p_vehicle_id
 AND EXISTS (

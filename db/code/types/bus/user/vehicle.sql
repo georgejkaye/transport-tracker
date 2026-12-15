@@ -21,7 +21,7 @@ CREATE TYPE bus_vehicle_user_details AS (
     identifier TEXT,
     name TEXT,
     numberplate TEXT,
-    operator bus_operator_summary,
+    operators bus_vehicle_operator_summary[],
     legs bus_vehicle_leg_details[],
     duration INTERVAL
 );
@@ -33,7 +33,7 @@ CREATE TYPE bus_vehicle_user_summary AS (
     identifier TEXT,
     name TEXT,
     numberplate TEXT,
-    operator bus_operator_summary,
+    operators bus_vehicle_operator_summary[],
     count INTEGER_NOTNULL,
     duration INTERVAL_NOTNULL
 );

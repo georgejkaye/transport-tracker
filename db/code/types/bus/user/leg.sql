@@ -93,7 +93,7 @@ CREATE TYPE bus_leg_details AS (
     leg_id INTEGER_NOTNULL,
     operator bus_operator_summary,
     journeys bus_leg_journey_summary[],
-    vehicle bus_vehicle_details,
+    vehicle bus_leg_vehicle_details,
     calls bus_call_details[],
     duration INTERVAL
 );
@@ -105,7 +105,7 @@ CREATE TYPE bus_leg_summary AS (
     leg_id INTEGER_NOTNULL,
     operator bus_operator_summary_notnull,
     services bus_service_summary_notnull[],
-    vehicle bus_vehicle_summary,
+    vehicle bus_leg_vehicle_summary,
     board_datetime TIMESTAMP_NOTNULL,
     alight_datetime TIMESTAMP_NOTNULL,
     board_stop bus_leg_summary_board_stop,
