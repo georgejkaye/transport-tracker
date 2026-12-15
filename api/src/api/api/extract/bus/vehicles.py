@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from typing import Optional
 
 from fastapi import HTTPException, Request
@@ -13,16 +13,37 @@ from api.api.pagination import (
 )
 from api.db.functions.select.bus.user.vehicle import (
     select_bus_vehicle_user_details_by_user_id_and_vehicle_id_page_fetchone,
-    select_bus_vehicle_user_details_count_by_user_id_and_vehicle_id_fetchone,
     select_bus_vehicle_user_details_by_user_id_page_fetchall,
+    select_bus_vehicle_user_details_count_by_user_id_and_vehicle_id_fetchone,
     select_bus_vehicle_user_details_count_by_user_id_fetchone,
 )
-from api.db.types.bus.operator import BusOperatorSummary
 from api.db.types.bus.user.vehicle import (
     BusVehicleLegDetails,
-    BusVehicleUserSummary as DatabaseBusVehicleUserSummary,
+)
+from api.db.types.bus.vehicle import (
+    BusVehicleOperatorSummary as DatabaseBusVehicleOperatorSummary,
 )
 from api.db.types.count import CountResult
+
+
+@dataclass
+class TransportUserBusVehicleOperatorSummary:
+    bus_operator_id: int
+    name: str
+    national_operator_code: str
+    start_date: Optional[date]
+    end_date: Optional[date]
+
+
+@dataclass
+class TransportUserBusVehicleSummary:
+    vehicle_id: int
+    identifier: Optional[str]
+    name: Optional[str]
+    numberplate: Optional[str]
+    operators: list[TransportUserBusVehicleOperatorSummary]
+    count: int
+    duration: timedelta
 
 
 @dataclass
@@ -31,9 +52,27 @@ class TransportUserBusVehicleDetails:
     identifier: Optional[str]
     name: Optional[str]
     numberplate: Optional[str]
-    operator: Optional[BusOperatorSummary]
+    operators: list[TransportUserBusVehicleOperatorSummary]
     legs: Page[BusVehicleLegDetails]
     duration: Optional[timedelta]
+
+
+def _vehicle_operator_summary(
+    operator: DatabaseBusVehicleOperatorSummary,
+) -> TransportUserBusVehicleOperatorSummary:
+    return TransportUserBusVehicleOperatorSummary(
+        operator.bus_operator_id,
+        operator.name,
+        operator.national_operator_code,
+        operator.dates.lower,
+        operator.dates.upper,
+    )
+
+
+def _vehicle_operator_summaries(
+    operators: list[DatabaseBusVehicleOperatorSummary],
+) -> list[TransportUserBusVehicleOperatorSummary]:
+    return [_vehicle_operator_summary(operator) for operator in operators]
 
 
 def get_bus_vehicle_summary_page(
@@ -44,8 +83,8 @@ def get_bus_vehicle_summary_page(
     page: int,
     size: int,
     request: Request,
-) -> Page[DatabaseBusVehicleUserSummary]:
-    return get_paginated_results(
+) -> Page[TransportUserBusVehicleSummary]:
+    page_result = get_paginated_results(
         lambda: select_bus_vehicle_user_details_count_by_user_id_fetchone(
             conn, user_id, start_datetime, end_datetime
         ),
@@ -60,6 +99,22 @@ def get_bus_vehicle_summary_page(
         size,
         page,
         request,
+    )
+    return Page(
+        [
+            TransportUserBusVehicleSummary(
+                vehicle.vehicle_id,
+                vehicle.identifier,
+                vehicle.name,
+                vehicle.numberplate,
+                _vehicle_operator_summaries(vehicle.operators),
+                vehicle.count,
+                vehicle.duration,
+            )
+            for vehicle in page_result.items
+        ],
+        page_result.meta,
+        page_result.links,
     )
 
 
@@ -101,7 +156,7 @@ def get_bus_vehicle_details_page(
         vehicle.identifier,
         vehicle.name,
         vehicle.numberplate,
-        vehicle.operator,
+        _vehicle_operator_summaries(vehicle.operators),
         create_page(vehicle.legs, count.count, size, page, request),
         vehicle.duration,
     )
