@@ -5,12 +5,12 @@ from fastapi import APIRouter, HTTPException, Request
 
 from api.api.extract.bus.vehicles import (
     TransportUserBusVehicleDetails,
+    TransportUserBusVehicleSummary,
     get_bus_vehicle_details_page,
     get_bus_vehicle_summary_page,
 )
 from api.api.lifespan import get_db_connection
 from api.api.pagination import Page
-from api.db.types.bus.user.vehicle import BusVehicleUserSummary
 
 router = APIRouter(prefix="/vehicles", tags=["users/bus/vehicles"])
 
@@ -23,7 +23,7 @@ async def get_vehicles_for_user(
     to: Optional[datetime] = None,
     page: int = 1,
     size: int = 10,
-) -> Page[BusVehicleUserSummary]:
+) -> Page[TransportUserBusVehicleSummary]:
     return get_bus_vehicle_summary_page(
         get_db_connection(), user_id, from_, to, page, size, request
     )
@@ -36,7 +36,7 @@ async def get_vehicles_for_user_by_year(
     year: int,
     page: int = 1,
     size: int = 10,
-) -> Page[BusVehicleUserSummary]:
+) -> Page[TransportUserBusVehicleSummary]:
     return get_bus_vehicle_summary_page(
         get_db_connection(),
         user_id,

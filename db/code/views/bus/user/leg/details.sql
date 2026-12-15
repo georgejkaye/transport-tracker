@@ -11,17 +11,29 @@ SELECT
         ELSE (
             bus_vehicle.bus_vehicle_id,
             (
-                bus_vehicle_operator.bus_operator_id,
-                bus_vehicle_operator.operator_name,
-                bus_vehicle_operator.national_operator_code
-            )::bus_operator_summary,
+                SELECT (
+                    bus_operator.bus_operator_id,
+                    bus_operator.operator_name,
+                    bus_operator.national_operator_code
+                )::bus_operator_summary
+                FROM bus_vehicle_operator
+                INNER JOIN bus_operator
+                ON bus_vehicle_operator.bus_operator_id = bus_operator.bus_operator_id
+                WHERE bus_vehicle_operator.bus_vehicle_id = bus_vehicle.bus_vehicle_id
+                AND bus_vehicle_operator.dates @> COALESCE(
+                    (leg_call_endpoints.start_call).act_dep,
+                    (leg_call_endpoints.start_call).act_arr,
+                    (leg_call_endpoints.start_call).plan_dep,
+                    (leg_call_endpoints.start_call).plan_arr
+                )::date
+            ),
             bus_vehicle.vehicle_identifier,
             bus_vehicle.bustimes_id,
             bus_vehicle.numberplate,
             bus_model.bus_model_name,
             bus_vehicle.livery_style,
             bus_vehicle.vehicle_name
-        )::bus_vehicle_details
+        )::bus_leg_vehicle_details
     END AS vehicle,
     leg_call_summary.leg_calls AS calls,
     (
@@ -78,8 +90,6 @@ INNER JOIN bus_journey
 ON leg_journey.bus_journey_id = bus_journey.bus_journey_id
 LEFT JOIN bus_vehicle
 ON bus_journey.bus_vehicle_id = bus_vehicle.bus_vehicle_id
-LEFT JOIN bus_operator bus_vehicle_operator
-ON bus_vehicle.bus_operator_id = bus_vehicle_operator.bus_operator_id
 LEFT JOIN bus_model
 ON bus_vehicle.bus_model_id = bus_model.bus_model_id
 INNER JOIN (

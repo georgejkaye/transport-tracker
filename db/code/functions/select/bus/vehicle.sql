@@ -7,7 +7,7 @@ AS
 $$
 SELECT
     bus_vehicle_details_view.bus_vehicle_id,
-    bus_vehicle_details_view.operator,
+    bus_vehicle_details_view.operators,
     bus_vehicle_details_view.identifier,
     bus_vehicle_details_view.bustimes_id,
     bus_vehicle_details_view.numberplate,
@@ -17,7 +17,11 @@ SELECT
 FROM bus_vehicle_details_view
 WHERE
     (p_operator_id IS NULL
-    OR (bus_vehicle_details_view.operator).bus_operator_id = p_operator_id)
+    OR EXISTS (
+        SELECT 1
+        FROM UNNEST(bus_vehicle_details_view.operators) AS vehicle_operator
+        WHERE (vehicle_operator).bus_operator_id = p_operator_id
+    ))
 AND
     (p_identifier IS NULL
     OR bus_vehicle_details_view.identifier = p_identifier);
@@ -31,7 +35,7 @@ AS
 $$
 SELECT
     bus_vehicle_details_view.bus_vehicle_id,
-    bus_vehicle_details_view.operator,
+    bus_vehicle_details_view.operators,
     bus_vehicle_details_view.identifier,
     bus_vehicle_details_view.bustimes_id,
     bus_vehicle_details_view.numberplate,
