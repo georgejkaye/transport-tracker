@@ -21,7 +21,7 @@ INSERT INTO bus_vehicle_operator (
 SELECT
     bus_vehicle.bus_vehicle_id,
     bus_vehicle.bus_operator_id,
-    '(2020-01-01,]'
+    '[2020-01-01,)'
 FROM bus_vehicle
 WHERE NOT EXISTS (
     SELECT 1
@@ -31,9 +31,9 @@ WHERE NOT EXISTS (
 );
 
 UPDATE bus_vehicle_operator
-SET dates = '(2020-01-01,2026-11-01)'
+SET dates = '[2020-01-01,2026-11-01)'
 WHERE bus_operator_id IN (2095, 2142)
-AND dates <> '(2020-01-01,2026-11-01)'::daterange;
+AND dates <> '[2020-01-01,2026-11-01)'::daterange;
 
 INSERT INTO bus_vehicle_operator (
     bus_vehicle_id,
@@ -43,7 +43,7 @@ INSERT INTO bus_vehicle_operator (
 SELECT
     bus_vehicle.bus_vehicle_id,
     2862,
-    '(2026-11-01,]'
+    '[2026-11-01,)'
 FROM bus_vehicle
 WHERE bus_operator_id IN (2095, 2142)
 AND NOT EXISTS (
