@@ -1,6 +1,8 @@
 import getpass
 import os
 from abc import abstractmethod
+from concurrent.futures import Future, ThreadPoolExecutor
+from datetime import datetime
 from typing import Any, Callable
 
 from bs4 import BeautifulSoup
@@ -27,10 +29,11 @@ class Driver:
 
 
 class SeleniumDriver(Driver):
-    def __init__(self) -> None:
+    def __init__(self, headless: bool = True) -> None:
         options = Options()
         options.page_load_strategy = "eager"
-        options.add_argument("--headless")
+        if headless:
+            options.add_argument("--headless")
         self.driver = Firefox(options)
 
     def get_page_html(
@@ -43,13 +46,30 @@ class SeleniumDriver(Driver):
         return soup
 
 
-class DriverManager:
-    def __init__(self) -> None:
-        self.driver = SeleniumDriver()
-        pass
+class DriverManager(Driver):
+    def __init__(self, headless: bool) -> None:
+        self._executor = ThreadPoolExecutor(max_workers=1)
+        self._driver_future: Future[SeleniumDriver] = self._executor.submit(
+            self._start_driver, headless
+        )
 
-    def __enter__(self) -> SeleniumDriver:
-        return self.driver
+    @staticmethod
+    def _start_driver(headless: bool) -> SeleniumDriver:
+        driver = SeleniumDriver(headless)
+        return driver
+
+    def __enter__(self) -> "DriverManager":
+        return self
+
+    def get_page_html(
+        self, url: str, action: Callable[[WebDriver], None] = do_nothing
+    ) -> BeautifulSoup:
+        return self._executor.submit(self._get_page_html, url, action).result()
+
+    def _get_page_html(
+        self, url: str, action: Callable[[WebDriver], None]
+    ) -> BeautifulSoup:
+        return self._driver_future.result().get_page_html(url, action)
 
     def __exit__(
         self,
@@ -57,4 +77,14 @@ class DriverManager:
         exception_value: Any,
         exception_traceback: Any,
     ) -> None:
-        self.driver.driver.quit()
+        try:
+            startup_error = self._driver_future.exception()
+            if startup_error is not None:
+                if exception_type is None:
+                    raise startup_error
+            else:
+                self._executor.submit(
+                    lambda: self._driver_future.result().driver.quit()
+                ).result()
+        finally:
+            self._executor.shutdown(wait=True)

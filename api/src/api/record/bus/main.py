@@ -16,7 +16,7 @@ from api.data.bus.pages.stop.reader import (
     short_string_of_bus_stop_departure,
 )
 from api.data.bus.pages.trip.reader import get_bus_trip
-from api.data.selenium.driver import Driver, DriverManager, SeleniumDriver
+from api.data.selenium.driver import Driver, DriverManager
 from api.db.functions.insert.bus.leg import insert_bus_leg_fetchone
 from api.db.functions.select.bus.operator import (
     select_bus_operator_details_by_national_operator_code_fetchone,
@@ -340,7 +340,7 @@ def get_bus_vehicle_from_bustimes_data(
 
 
 def _get_departure_from_bus_stop(
-    driver: SeleniumDriver,
+    driver: Driver,
     board_stop: BusStopDetails,
     board_datetime: datetime,
     datetime_offset: timedelta,
@@ -355,7 +355,7 @@ def _get_departure_from_bus_stop(
 
 
 def _get_bus_journey_from_input(
-    driver: SeleniumDriver,
+    driver: Driver,
     departure: BusStopDeparture,
     board_stop: BusStopDetails,
 ) -> Optional[tuple[BusJourneyInData, AlightOption]]:
@@ -389,7 +389,9 @@ def _get_bus_journey_from_input(
     return (journey, alight_option)
 
 
-def get_bus_leg_from_input(conn: Connection) -> Optional[BusLegInData]:
+def get_bus_leg_from_input(
+    conn: Connection, driver: Driver
+) -> Optional[BusLegInData]:
     board_stop = get_bus_stop_from_input(conn, prompt="Board stop")
     if board_stop is None:
         print_information("Could not get board stop")
@@ -400,75 +402,73 @@ def get_bus_leg_from_input(conn: Connection) -> Optional[BusLegInData]:
         return None
     board_datetime, datetime_offset = datetime_result
     leg_journeys: list[BusLegJourneyInData] = []
-    with DriverManager() as driver:
-        driver.get_page_html(get_bustimes_url(), accept_bustimes_cookies)
-        alighted = False
-        current_departure_stop = board_stop
-        current_departure_datetime = board_datetime
-        current_datetime_offset = datetime_offset
-        while not alighted:
-            departure = _get_departure_from_bus_stop(
-                driver,
-                current_departure_stop,
-                current_departure_datetime,
-                current_datetime_offset,
-            )
-            if departure is None:
-                print_error("Could not get departure")
-                return None
-            journey_and_alight = _get_bus_journey_from_input(
-                driver, departure, current_departure_stop
-            )
-            if journey_and_alight is None:
-                print_error("Could not get journey")
-                return None
-            journey, alight_option = journey_and_alight
-            match alight_option:
-                case AlightAtCall(call):
-                    alighted = True
-                    alight_call = call
-                case RemainOnBoard():
-                    alight_call = journey.journey_calls[-1]
-            if alight_call.plan_arr is None:
-                if alight_call.plan_dep is None:
-                    raise RuntimeError(
-                        "Could not get plan time for alight call"
+    driver.get_page_html(get_bustimes_url(), accept_bustimes_cookies)
+    alighted = False
+    current_departure_stop = board_stop
+    current_departure_datetime = board_datetime
+    current_datetime_offset = datetime_offset
+    while not alighted:
+        departure = _get_departure_from_bus_stop(
+            driver,
+            current_departure_stop,
+            current_departure_datetime,
+            current_datetime_offset,
+        )
+        if departure is None:
+            print_error("Could not get departure")
+            return None
+        journey_and_alight = _get_bus_journey_from_input(
+            driver, departure, current_departure_stop
+        )
+        if journey_and_alight is None:
+            print_error("Could not get journey")
+            return None
+        journey, alight_option = journey_and_alight
+        match alight_option:
+            case AlightAtCall(call):
+                alighted = True
+                alight_call = call
+            case RemainOnBoard():
+                alight_call = journey.journey_calls[-1]
+        if alight_call.plan_arr is None:
+            if alight_call.plan_dep is None:
+                raise RuntimeError("Could not get plan time for alight call")
+            call_time = alight_call.plan_dep
+        else:
+            call_time = alight_call.plan_arr
+        leg_journey = BusLegJourneyInData(
+            journey,
+            current_departure_stop.atco_code,
+            departure.dep_time,
+            alight_call.atco,
+            call_time,
+        )
+        leg_journeys.append(leg_journey)
+        match alight_option:
+            case RemainOnBoard():
+                current_departure_datetime = call_time
+                next_stop = select_bus_stop_details_by_atco_fetchone(
+                    conn, alight_call.atco
+                )
+                if next_stop is None:
+                    print_error(
+                        f"Could not get departure stop {alight_call.atco}"
                     )
-                call_time = alight_call.plan_dep
-            else:
-                call_time = alight_call.plan_arr
-            leg_journey = BusLegJourneyInData(
-                journey,
-                current_departure_stop.atco_code,
-                departure.dep_time,
-                alight_call.atco,
-                call_time,
-            )
-            leg_journeys.append(leg_journey)
-            match alight_option:
-                case RemainOnBoard():
-                    current_departure_datetime = call_time
-                    next_stop = select_bus_stop_details_by_atco_fetchone(
-                        conn, alight_call.atco
-                    )
-                    if next_stop is None:
-                        print_error(
-                            f"Could not get departure stop {alight_call.atco}"
-                        )
-                        return None
-                    current_departure_stop = next_stop
-                case _:
-                    pass
+                    return None
+                current_departure_stop = next_stop
+            case _:
+                pass
 
-        leg = BusLegInData(leg_journeys)
-        return leg
+    leg = BusLegInData(leg_journeys)
+    return leg
 
 
 def record_bus_leg(conn: Connection) -> None:
-    users = get_users_from_input(conn)
-    if len(users) == 0:
-        return
-    leg = get_bus_leg_from_input(conn)
+    with DriverManager(True) as driver:
+        users = get_users_from_input(conn)
+        if len(users) == 0:
+            return
+        leg = get_bus_leg_from_input(conn, driver)
     if leg is None:
         print_information("Could not get bus leg")
         return
