@@ -53,7 +53,7 @@ FROM (
             ORDER BY
                 CASE WHEN p_descending THEN board_datetime END DESC,
                 CASE WHEN NOT p_descending THEN board_datetime END ASC
-        ) - 1 AS rownum,
+        ) AS rownum,
         transport_user_bus_leg_summary_view.bus_leg_id,
         transport_user_bus_leg_summary_view.operator,
         transport_user_bus_leg_summary_view.services,
@@ -104,7 +104,7 @@ FROM (
             ORDER BY
                 CASE WHEN p_descending THEN board_datetime END DESC,
                 CASE WHEN NOT p_descending THEN board_datetime END ASC
-        ) - 1 AS rownum,
+        ) AS rownum,
         transport_user_bus_leg_summary_view.bus_leg_id,
         transport_user_bus_leg_summary_view.operator,
         transport_user_bus_leg_summary_view.services,
@@ -156,7 +156,7 @@ FROM (
             ORDER BY
                 CASE WHEN p_descending THEN board_datetime END DESC,
                 CASE WHEN NOT p_descending THEN board_datetime END ASC
-        ) - 1 AS rownum,
+        ) AS rownum,
         transport_user_bus_leg_summary_view.bus_leg_id,
         transport_user_bus_leg_summary_view.operator,
         transport_user_bus_leg_summary_view.services,
@@ -207,7 +207,7 @@ FROM (
             ORDER BY
                 CASE WHEN p_descending THEN board_datetime END DESC,
                 CASE WHEN NOT p_descending THEN board_datetime END ASC
-        ) - 1 AS rownum,
+        ) AS rownum,
         transport_user_bus_leg_summary_view.bus_leg_id,
         transport_user_bus_leg_summary_view.operator,
         transport_user_bus_leg_summary_view.services,
