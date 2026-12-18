@@ -400,7 +400,7 @@ def get_bus_leg_from_input(conn: Connection) -> Optional[BusLegInData]:
         return None
     board_datetime, datetime_offset = datetime_result
     leg_journeys: list[BusLegJourneyInData] = []
-    with DriverManager() as driver:
+    with DriverManager(True) as driver:
         driver.get_page_html(get_bustimes_url(), accept_bustimes_cookies)
         alighted = False
         current_departure_stop = board_stop

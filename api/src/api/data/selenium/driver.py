@@ -27,10 +27,11 @@ class Driver:
 
 
 class SeleniumDriver(Driver):
-    def __init__(self) -> None:
+    def __init__(self, headless: bool = True) -> None:
         options = Options()
         options.page_load_strategy = "eager"
-        options.add_argument("--headless")
+        if headless:
+            options.add_argument("--headless")
         self.driver = Firefox(options)
 
     def get_page_html(
@@ -44,8 +45,8 @@ class SeleniumDriver(Driver):
 
 
 class DriverManager:
-    def __init__(self) -> None:
-        self.driver = SeleniumDriver()
+    def __init__(self, headless: bool) -> None:
+        self.driver = SeleniumDriver(headless)
         pass
 
     def __enter__(self) -> SeleniumDriver:
