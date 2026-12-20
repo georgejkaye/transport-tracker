@@ -462,12 +462,11 @@ def get_bus_leg_from_input(
     return leg
 
 
-def record_bus_leg(conn: Connection) -> None:
-    with DriverManager(True) as driver:
-        users = get_users_from_input(conn)
-        if len(users) == 0:
-            return
-        leg = get_bus_leg_from_input(conn, driver)
+def record_bus_leg(conn: Connection, driver: Driver) -> None:
+    users = get_users_from_input(conn)
+    if len(users) == 0:
+        return
+    leg = get_bus_leg_from_input(conn, driver)
     if leg is None:
         print_information("Could not get bus leg")
         return
@@ -483,4 +482,6 @@ def record_bus_leg(conn: Connection) -> None:
 if __name__ == "__main__":
     with connect_with_env() as conn:
         register_types(conn)
-        record_bus_leg(conn)
+        bustimes_preload = (get_bustimes_url(), accept_bustimes_cookies)
+        with DriverManager(False, [bustimes_preload]) as driver:
+            record_bus_leg(conn, driver)

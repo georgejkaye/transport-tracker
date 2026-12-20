@@ -11,6 +11,11 @@ from fastapi.openapi.utils import get_openapi
 from networkx import MultiDiGraph
 from psycopg import Connection
 
+from api.data.bus.pages.bustimes import (
+    accept_bustimes_cookies,
+    get_bustimes_url,
+)
+from api.data.selenium.driver import DriverManager
 from api.data.train.clients.api import RttApiClient
 from api.db.functions.select.train.operator import (
     select_train_operator_details_fetchall,
@@ -39,6 +44,7 @@ conn: Optional[Connection] = None
 network: Optional[MultiDiGraph[int]] = None
 operator_brand_lookup: Optional[OperatorBrandLookup] = None
 rtt_api_client: Optional[RttApiClient] = None
+driver: Optional[DriverManager] = None
 
 
 @asynccontextmanager
@@ -60,6 +66,10 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     global operator_brand_lookup
     operator_brand_lookup = initialise_train_operator_brand_lookup(conn)
     print("Initialised train operator brand lookup")
+    global driver
+    bustimes_preload = (get_bustimes_url(), accept_bustimes_cookies)
+    driver = DriverManager(headless=False, preloads=[bustimes_preload])
+    print("Initialised selenium driver")
     global rtt_api_client
     rtt_api_client = RttApiClient()
     print("Initialised RTT API client")
@@ -78,6 +88,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     yield
     print("Shutting down db connectionn")
     conn.close()
+    driver.close()
 
 
 def get_db_connection() -> Connection:
