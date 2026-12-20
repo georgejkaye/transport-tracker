@@ -1,0 +1,98 @@
+from collections.abc import AsyncGenerator
+from datetime import datetime
+from typing import Optional
+
+from fastapi import Depends, Request
+from fastapi_users import BaseUserManager, IntegerIDMixin
+from fastapi_users.db import BaseUserDatabase
+from psycopg import Connection
+
+from api.api.lifespan import get_db_connection
+from api.db.functions.users.update import update_user_last_verify_request
+from api.users.db import FastApiUser, get_user_db
+from api.utils.emails import send_email, write_email, write_email_template
+from api.utils.environment import (
+    get_mandatory_env_variable,
+    get_mandatory_secret,
+)
+
+secret = get_mandatory_secret("USER_SECRET_FILE")
+
+if get_mandatory_env_variable("API_ENV") == "prod":
+    client_protocol = get_mandatory_env_variable("CLIENT_PROTOCOL")
+    client_host = get_mandatory_env_variable("CLIENT_HOST")
+else:
+    client_protocol = get_mandatory_env_variable("CLIENT_PROTOCOL", "http")
+    client_host = get_mandatory_env_variable("CLIENT_HOST", "localhost")
+
+
+class UserManager(IntegerIDMixin, BaseUserManager[FastApiUser, int]):
+    reset_password_token_secret = secret
+    verification_token_secret = secret
+
+    def __init__(
+        self,
+        user_db: BaseUserDatabase[FastApiUser, int],
+        conn: Connection,
+    ):
+        super().__init__(user_db)
+        self.conn = conn
+
+    async def on_after_register(
+        self, user: FastApiUser, request: Optional[Request] = None
+    ) -> None:
+        _ = request
+        print(f"User {user.id} has registered.")
+
+    async def on_after_forgot_password(
+        self, user: FastApiUser, token: str, request: Optional[Request] = None
+    ) -> None:
+        _ = request
+        print(f"User {user.id} has forgot their password. Reset token: {token}")
+        self.send_forgot_password_email(user, token)
+
+    async def on_after_request_verify(
+        self, user: FastApiUser, token: str, request: Optional[Request] = None
+    ) -> None:
+        _ = request
+        print(
+            f"Verification requested for user {user.id}. Verification token: {token}"
+        )
+        request_time = datetime.now()
+        if user.last_verify_request is not None:
+            timedelta_since_last_request = (
+                request_time - user.last_verify_request
+            )
+            should_send_email = timedelta_since_last_request.seconds / 60 >= 15
+        else:
+            should_send_email = True
+        if should_send_email:
+            self.send_verify_email(user, token)
+            update_user_last_verify_request(self.conn, user.id, request_time)
+        else:
+            print("15 minutes not passed since last verify request")
+
+    def send_verify_email(self, user: FastApiUser, token: str) -> None:
+        body = write_email_template(
+            "verify.txt",
+            {"verify_url": f"{client_protocol}://{client_host}/verify/{token}"},
+        )
+        message = write_email("[bbf] Verify your account", user.email, body)
+        send_email(message)
+
+    def send_forgot_password_email(self, user: FastApiUser, token: str) -> None:
+        body = write_email_template(
+            "forgot-password.txt",
+            {"reset_url": f"{client_protocol}://{client_host}/reset/{token}"},
+        )
+        message = write_email("[bbf] Password reset request", user.email, body)
+        send_email(message)
+
+
+async def get_user_manager(
+    user_db: BaseUserDatabase[FastApiUser, int] = Depends(
+        get_user_db
+    ),  # noqa: B008
+    conn: Connection = Depends(get_db_connection),  # noqa: B008
+) -> AsyncGenerator[UserManager, None]:
+    yield UserManager(user_db, conn)
