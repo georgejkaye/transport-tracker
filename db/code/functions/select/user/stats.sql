@@ -1575,15 +1575,12 @@ LANGUAGE plpgsql
 AS
 $$
 DECLARE
-    v_user_name TEXT;
     v_display_name TEXT;
     v_train_stats transport_user_details_train_year_out_data;
 BEGIN
     SELECT
-        user_name,
         display_name
     INTO
-        v_user_name,
         v_display_name
     FROM transport_user
     WHERE user_id = p_user_id;
@@ -1593,7 +1590,6 @@ BEGIN
 
     RETURN (
         p_user_id,
-        v_user_name,
         v_display_name,
         v_train_stats
     )::transport_user_details_out_data;
