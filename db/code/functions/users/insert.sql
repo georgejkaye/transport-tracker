@@ -4,7 +4,7 @@ CREATE OR REPLACE FUNCTION insert_user (
     p_email TEXT,
     p_display_name TEXT,
     p_hashed_password TEXT
-) RETURNS INTEGER_NOTNULL
+) RETURNS transport_user_details
 LANGUAGE sql
 AS
 $$
@@ -23,5 +23,13 @@ VALUES (
     'f',
     'f'
 )
-RETURNING user_id;
+RETURNING
+    user_id,
+    email,
+    display_name,
+    hashed_password,
+    is_active,
+    is_superuser,
+    is_verified,
+    last_verify_request
 $$;
