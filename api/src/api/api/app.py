@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 
 from api.api.lifespan import lifespan
+from api.api.routers import auth
 from api.api.routers.train import train
 from api.api.routers.users import user
 from api.api.routers.utils import utils
@@ -28,6 +29,7 @@ async def get_healthcheck() -> str:
     return "Hello!"
 
 
+app.include_router(auth.router)
 app.include_router(train.router)
 app.include_router(user.router)
 app.include_router(utils.router)
