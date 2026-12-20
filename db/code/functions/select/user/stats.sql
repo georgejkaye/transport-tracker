@@ -33,9 +33,9 @@ BEGIN
     SELECT
         DATE_PART('year', board_datetime) AS year,
         train_leg_id,
-        board_station_name
+        (board_station).station_name
             || ' to '
-            || alight_station_name
+            || (alight_station).station_name
             AS description,
         distance,
         duration,
