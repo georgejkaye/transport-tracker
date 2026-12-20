@@ -1,8 +1,10 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 from fastapi.routing import APIRoute
 
-from api.api.users import fastapi_users
+from api.api.users import current_user, fastapi_users
+from api.db.types.user import TransportUserSummary
 from api.users.auth import auth_backend
+from api.users.db import FastApiUser
 from api.users.schemas import UserCreate, UserRead
 
 router = APIRouter(prefix="/auth")
@@ -38,6 +40,14 @@ for route in (
         and (new_name := fastapi_summary_mappings.get(route.path)) is not None
     ):
         route.summary = new_name
+
+
+@router.get("/me", summary="Get details for the current user", tags=["auth"])
+async def get_me(
+    user: FastApiUser = Depends(current_user),
+) -> TransportUserSummary:
+    return TransportUserSummary(user.id, user.display_name)
+
 
 router.include_router(
     fastapi_auth_router,
