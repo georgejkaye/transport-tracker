@@ -1,8 +1,6 @@
 "use client"
-import { use } from "react"
+import { use, useContext } from "react"
 
-import Link from "next/link"
-import client from "@/app/api/client"
 import { isNumber } from "@/app/utils/number"
 import { notFound } from "next/navigation"
 import { Loader } from "@/app/loader"
@@ -10,12 +8,15 @@ import UserHeader from "./components/UserHeader"
 import LegFeed from "./components/LegFeed"
 import StatsPane from "./components/StatsPane"
 import StatsGraphs from "./train/years/[year]/StatsGraphs"
+import { ClientContext } from "@/app/contexts/client"
 
 interface ContentProps {
   userId: number
 }
 
 const Content = ({ userId }: ContentProps) => {
+  const { client } = useContext(ClientContext)
+
   const {
     data: user,
     error,
