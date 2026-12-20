@@ -13,10 +13,15 @@ from api.utils.environment import (
 )
 
 from_email = get_mandatory_env_variable("FROM_EMAIL")
+from_display_name = get_mandatory_env_variable(
+    "FROM_DISPLAY_NAME", "Transport Tracker"
+)
 smtp_server = get_env_variable("SMTP_SERVER")
 smtp_port = int(get_mandatory_env_variable("SMTP_PORT"))
 smtp_user = get_mandatory_env_variable("SMTP_USER")
 smtp_password = get_mandatory_secret("SMTP_PASSWORD_FILE")
+
+subject_prefix = "[transport]"
 
 
 def render_template(template: Template, args: dict[str, Any]) -> str:
@@ -35,8 +40,8 @@ def write_email_template(template_name: str, args: dict[str, Any]) -> str:
 
 def write_email(subject: str, to_email: str, body: str) -> MIMEMultipart:
     message = MIMEMultipart("mixed")
-    message["Subject"] = subject
-    message["From"] = formataddr(("Brum Brew Fest Tracker", from_email))
+    message["Subject"] = f"{subject_prefix} {subject}"
+    message["From"] = formataddr((from_display_name, from_email))
     message["To"] = to_email
     message["Message-ID"] = make_msgid()
     message.attach(MIMEText(body))
