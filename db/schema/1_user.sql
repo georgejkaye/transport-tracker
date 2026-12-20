@@ -1,8 +1,12 @@
 CREATE TABLE transport_user (
     user_id SERIAL PRIMARY KEY,
-    user_name TEXT NOT NULL,
+    email TEXT NOT NULL,
     display_name TEXT NOT NULL,
-    hashed_password TEXT NOT NULL
+    hashed_password TEXT NOT NULL,
+    is_active BOOLEAN NOT NULL,
+    is_superuser BOOLEAN NOT NULL,
+    is_verified BOOLEAN NOT NULL,
+    last_verify_request TIMESTAMP WITH TIME ZONE
 );
 
 CREATE TABLE transport_user_train_leg (

@@ -1,5 +1,5 @@
-DROP DOMAIN IF EXISTS transport_user_out_data_notnull CASCADE;
-DROP DOMAIN IF EXISTS transport_user_public_out_data_notnull CASCADE;
+DROP DOMAIN IF EXISTS transport_user_details_notnull CASCADE;
+DROP DOMAIN IF EXISTS transport_user_summary_notnull CASCADE;
 DROP DOMAIN IF EXISTS transport_user_details_train_leg_out_data_notnull CASCADE;
 DROP DOMAIN IF EXISTS transport_user_details_train_leg_year_out_data_notnull CASCADE;
 DROP DOMAIN IF EXISTS transport_user_train_leg_overall_stats_notnull CASCADE;
@@ -13,8 +13,8 @@ DROP DOMAIN IF EXISTS transport_user_train_class_year_stats_notnull CASCADE;
 DROP DOMAIN IF EXISTS transport_user_details_train_year_out_data_notnull CASCADE;
 DROP DOMAIN IF EXISTS transport_user_details_out_data_notnull CASCADE;
 
-DROP TYPE IF EXISTS transport_user_out_data CASCADE;
-DROP TYPE IF EXISTS transport_user_public_out_data CASCADE;
+DROP TYPE IF EXISTS transport_user_details CASCADE;
+DROP TYPE IF EXISTS transport_user_summary CASCADE;
 DROP TYPE IF EXISTS transport_user_details_decimal_timestamp_stat CASCADE;
 DROP TYPE IF EXISTS transport_user_details_integer_timestamp_stat CASCADE;
 DROP TYPE IF EXISTS transport_user_details_interval_timestamp_stat CASCADE;
@@ -41,24 +41,27 @@ DROP TYPE IF EXISTS transport_user_train_class_overall_stats CASCADE;
 DROP TYPE IF EXISTS transport_user_details_train_year_out_data CASCADE;
 DROP TYPE IF EXISTS transport_user_details_out_data CASCADE;
 
-CREATE TYPE transport_user_out_data AS (
+CREATE TYPE transport_user_details AS (
     user_id INTEGER_NOTNULL,
-    user_name TEXT_NOTNULL,
+    email TEXT_NOTNULL,
     display_name TEXT_NOTNULL,
-    hashed_password TEXT_NOTNULL
+    hashed_password TEXT_NOTNULL,
+    is_active BOOLEAN_NOTNULL,
+    is_superuser BOOLEAN_NOTNULL,
+    is_verified BOOLEAN_NOTNULL,
+    last_verify_request TIMESTAMP WITH TIME ZONE
 );
 
-CREATE DOMAIN transport_user_out_data_notnull
-AS transport_user_out_data NOT NULL;
+CREATE DOMAIN transport_user_details_notnull
+AS transport_user_details NOT NULL;
 
-CREATE TYPE transport_user_public_out_data AS (
+CREATE TYPE transport_user_summary AS (
     user_id INTEGER_NOTNULL,
-    user_name TEXT_NOTNULL,
     display_name TEXT_NOTNULL
 );
 
-CREATE DOMAIN transport_user_public_out_data_notnull
-AS transport_user_public_out_data NOT NULL;
+CREATE DOMAIN transport_user_summary_notnull
+AS transport_user_summary NOT NULL;
 
 CREATE TYPE transport_user_details_decimal_timestamp_stat AS (
     value DECIMAL_NOTNULL,
