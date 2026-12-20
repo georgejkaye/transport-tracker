@@ -49,7 +49,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     conn = Connection.connect(
         dbname=get_env_variable("DB_NAME"),
         user=get_env_variable("DB_USER"),
-        password=get_secret("DB_PASSWORD"),
+        password=get_secret("DB_PASSWORD_FILE"),
         host=get_env_variable("DB_HOST"),
     )
     register_types(conn)
