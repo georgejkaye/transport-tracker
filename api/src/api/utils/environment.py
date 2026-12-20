@@ -11,9 +11,11 @@ def get_env_variable(key: str) -> Optional[str]:
     return val
 
 
-def get_mandatory_env_variable(key: str) -> str:
+def get_mandatory_env_variable(key: str, default: Optional[str] = None) -> str:
     value = get_env_variable(key)
     if value is None:
+        if default is not None:
+            return default
         raise KeyError(f"Environment variable {key} not set")
     return value
 
@@ -34,7 +36,7 @@ def get_mandatory_secret(key: str) -> str:
     try:
         file = get_mandatory_env_variable(key)
     except KeyError as e:
-        raise KeyError(f"Could not get secret {key}: {e.args[1]}")
+        raise KeyError(f"Could not get secret {key}: {e.args[0]}")
     try:
         return get_secret_file_contents(file)
     except FileNotFoundError as e:
