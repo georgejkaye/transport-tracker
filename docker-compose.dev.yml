@@ -97,16 +97,24 @@ services:
     environment:
       API_ENV: dev
       API_PORT: ${API_PORT}
-      DATA_DIR: ${DATA_DIR}
-      RTT_REFRESH_TOKEN_SECRET_FILE: /run/secrets/rtt_refresh_secret
+
       DB_HOST: db
       DB_USER: transport
-      DB_PASSWORD: /run/secrets/local_db_secret
       DB_NAME: transport
+      DB_PASSWORD_FILE: /run/secrets/local_db_secret
+
       TIMEZONE: ${TIMEZONE}
       OPENAPI_OUTPUT: /app/openapi/openapi.json
       VERSION: ${VERSION:-0.0.1}
       NETWORK_PATH: /app/data/${NETWORK_FILE}
+      RTT_REFRESH_TOKEN_FILE: /run/secrets/rtt_refresh_secret
+      USER_SECRET_FILE: /run/secrets/user_secret
+
+      FROM_EMAIL: ${FROM_EMAIL}
+      SMTP_SERVER: ${SMTP_SERVER}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER}
+      SMTP_PASSWORD_FILE: /run/secrets/smtp_secret
     volumes:
       - ./api/src:/app/src
       - ./api/data:/app/data
@@ -114,6 +122,8 @@ services:
     secrets:
       - rtt_refresh_secret
       - local_db_secret
+      - user_secret
+      - smtp_secret
     networks:
       - internal
     healthcheck:
@@ -168,6 +178,10 @@ secrets:
     file: local_db.secret
   rtt_refresh_secret:
     file: rtt_refresh.secret
+  user_secret:
+    file: user.secret
+  smtp_secret:
+    file: smtp.secret
 
 volumes:
   pgdata:
