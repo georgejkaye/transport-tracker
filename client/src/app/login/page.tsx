@@ -64,20 +64,14 @@ const Page = () => {
 
   const [messageString, setMessageString] = useState(getMessageString)
 
-  const { mutate: postLogin, isPending: isPendingPostLogin } =
+  const { mutate: postLogin, isPending: postLoginPending, isSuccess: postLoginSuccess, error: postLoginError } =
     client.useMutation("post", "/auth/jwt/login", {
       onSuccess: (response) => {
         setToken(response.access_token)
         setFreshLogin(true)
-        setMessageString("Login successful, redirecting you to the home page...")
         setTimeout(() => router.push("/"), 1000)
       },
       onError: (error) => {
-        if (error.detail === "LOGIN_BAD_CREDENTIALS") {
-          setMessageString("Could not log in: invalid credentials")
-        } else {
-          setMessageString(`Could not log in: ${error.detail}`)
-        }
       },
     })
 
@@ -97,12 +91,12 @@ const Page = () => {
   }
   return (
     <div className="flex flex-col md:w-2/3 lg:w-1/3 md:mx-auto p-4 items-center">
-      {(messageString == "" && user) || isPendingPostLogin ? (
+      {postLoginPending ? (
         <Loader />
-      ) : messageString !== "" && user ? (
+      ) : postLoginSuccess ? (
         <>
           <div className="w-full p-4 rounded" style={cardStyle}>
-            {messageString}
+            Login successful, redirecting you to the home page...
           </div>
           <Loader />
         </>
@@ -110,8 +104,15 @@ const Page = () => {
         <div className="w-full flex flex-col gap-4">
           <>
             <h2 className="text-2xl font-bold">Login</h2>
-            {messageString && (
-              <div className="p-4 bg-red-300 rounded-lg">{messageString}</div>
+            {postLoginError && (
+              <div className="p-4 bg-red-300 rounded-lg">
+                Could not log in:{" "}
+                {!postLoginError.detail
+                  ? "Unknown error"
+                  : postLoginError.detail === "LOGIN_BAD_CREDENTIALS" ?
+                    "invalid credentials" :
+                    `${postLoginError.detail}`}
+              </div>
             )}
             <LoginBox performLogin={performLogin} />
             <div className="flex flex-col md:flex-row gap-2">
