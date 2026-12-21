@@ -17,7 +17,7 @@ ALTER TABLE transport_user
 ADD COLUMN IF NOT EXISTS is_verified BOOLEAN;
 
 UPDATE transport_user
-SET is_verified = 'f';
+SET is_verified = 't';
 
 ALTER TABLE transport_user
 ALTER COLUMN is_verified SET NOT NULL;
