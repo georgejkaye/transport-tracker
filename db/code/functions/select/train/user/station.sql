@@ -346,5 +346,5 @@ INNER JOIN (
 ) train_station_leg_stat
 ON train_station_summary_view.train_station_id
     = train_station_leg_stat.train_station_id
-WHERE train_station_summary_view.station_crs = p_station_crs;
+WHERE UPPER(train_station_summary_view.station_crs) = UPPER(p_station_crs);
 $$;
