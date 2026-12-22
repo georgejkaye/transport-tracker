@@ -7,10 +7,10 @@ from fastapi_users import BaseUserManager, IntegerIDMixin
 from fastapi_users.db import BaseUserDatabase
 from psycopg import Connection
 
-from api.api.lifespan import get_db_connection
+from api.api.lifespan import get_db_connection, get_email_manager
 from api.db.functions.users.update import update_user_last_verify_request
 from api.users.db import FastApiUser, get_user_db
-from api.utils.emails import send_email, write_email, write_email_template
+from api.utils.emails import EmailManager
 from api.utils.environment import (
     get_mandatory_env_variable,
     get_mandatory_secret,
@@ -34,9 +34,11 @@ class UserManager(IntegerIDMixin, BaseUserManager[FastApiUser, int]):
         self,
         user_db: BaseUserDatabase[FastApiUser, int],
         conn: Connection,
+        email_manager: EmailManager,
     ):
         super().__init__(user_db)
         self.conn = conn
+        self.email_manager = email_manager
 
     async def on_after_register(
         self, user: FastApiUser, request: Optional[Request] = None
@@ -73,26 +75,29 @@ class UserManager(IntegerIDMixin, BaseUserManager[FastApiUser, int]):
             print("15 minutes not passed since last verify request")
 
     def send_verify_email(self, user: FastApiUser, token: str) -> None:
-        body = write_email_template(
+        body = self.email_manager.write_email_template(
             "verify.txt",
             {"verify_url": f"{client_protocol}://{client_host}/verify/{token}"},
         )
-        message = write_email("Verify your account", user.email, body)
-        send_email(message)
+        message = self.email_manager.write_email(
+            "Verify your account", user.email, body
+        )
+        self.email_manager.send_email(message)
 
     def send_forgot_password_email(self, user: FastApiUser, token: str) -> None:
-        body = write_email_template(
+        body = self.email_manager.write_email_template(
             "forgot-password.txt",
             {"reset_url": f"{client_protocol}://{client_host}/reset/{token}"},
         )
-        message = write_email("Password reset request", user.email, body)
-        send_email(message)
+        message = self.email_manager.write_email(
+            "Password reset request", user.email, body
+        )
+        self.email_manager.send_email(message)
 
 
 async def get_user_manager(
-    user_db: BaseUserDatabase[FastApiUser, int] = Depends(
-        get_user_db
-    ),  # noqa: B008
-    conn: Connection = Depends(get_db_connection),  # noqa: B008
+    user_db: BaseUserDatabase[FastApiUser, int] = Depends(get_user_db),
+    conn: Connection = Depends(get_db_connection),
+    email_manager: EmailManager = Depends(get_email_manager),
 ) -> AsyncGenerator[UserManager, None]:
-    yield UserManager(user_db, conn)
+    yield UserManager(user_db, conn, email_manager)

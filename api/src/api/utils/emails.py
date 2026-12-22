@@ -2,62 +2,76 @@ import smtplib
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from email.utils import formataddr, make_msgid
-from typing import Any
+from typing import Any, Optional
 
 from jinja2 import Environment, PackageLoader, Template, select_autoescape
 
-from api.utils.environment import (
-    get_mandatory_env_variable,
-    get_mandatory_secret,
-)
 
-from_email = get_mandatory_env_variable("FROM_EMAIL")
-from_display_name = get_mandatory_env_variable(
-    "FROM_DISPLAY_NAME", "Transport Tracker"
-)
-smtp_server = get_mandatory_env_variable("SMTP_SERVER")
-smtp_port = int(get_mandatory_env_variable("SMTP_PORT", "587"))
-smtp_user = get_mandatory_env_variable("SMTP_USER")
-smtp_password = get_mandatory_secret("SMTP_PASSWORD_FILE")
+class EmailManager:
 
-subject_prefix = "[transport]"
+    subject_prefix = "[transport]"
 
+    def __init__(
+        self,
+        smtp_server: Optional[str],
+        smtp_port: Optional[int],
+        smtp_user: Optional[str],
+        smtp_password: Optional[str],
+        from_email: Optional[str],
+        from_display_name: Optional[str],
+    ):
+        self.smtp_server = smtp_server
+        self.smtp_port = smtp_port
+        self.smtp_user = smtp_user
+        self.smtp_password = smtp_password
+        self.from_email = from_email
+        self.from_display_name = from_display_name
 
-def render_template(template: Template, args: dict[str, Any]) -> str:
-    return template.render(args)
-
-
-def write_email_template(template_name: str, args: dict[str, Any]) -> str:
-    env = Environment(
-        loader=PackageLoader("api"),
-        autoescape=select_autoescape(["html", "xml"]),
-    )
-    template = env.get_template(template_name)
-    email = render_template(template, args)
-    return email
-
-
-def write_email(subject: str, to_email: str, body: str) -> MIMEMultipart:
-    message = MIMEMultipart("mixed")
-    message["Subject"] = f"{subject_prefix} {subject}"
-    message["From"] = formataddr((from_display_name, from_email))
-    message["To"] = to_email
-    message["Message-ID"] = make_msgid()
-    message.attach(MIMEText(body))
-    return message
-
-
-def send_email(message: MIMEMultipart) -> None:
-    if smtp_server is None:
-        print(
-            f"No SMTP server configured, would have sent:\n{message.as_string()}"
+    def write_email_template(
+        self, template_name: str, args: dict[str, Any]
+    ) -> str:
+        env = Environment(
+            loader=PackageLoader("api"),
+            autoescape=select_autoescape(["html", "xml"]),
         )
-        return
-    conn = smtplib.SMTP(smtp_server, smtp_port)
-    conn.starttls()
-    conn.set_debuglevel(False)
-    conn.login(smtp_user, smtp_password)
-    try:
-        conn.sendmail(from_email, message["To"], message.as_string())
-    finally:
-        conn.close()
+        template = env.get_template(template_name)
+        email = self._render_template(template, args)
+        return email
+
+    def write_email(
+        self, subject: str, to_email: str, body: str
+    ) -> MIMEMultipart:
+        if self.from_email is None:
+            raise RuntimeError("Sender email not configured")
+        message = MIMEMultipart("mixed")
+        message["Subject"] = f"{self.subject_prefix} {subject}"
+        message["From"] = formataddr((self.from_display_name, self.from_email))
+        message["To"] = to_email
+        message["Message-ID"] = make_msgid()
+        message.attach(MIMEText(body))
+        return message
+
+    def send_email(self, message: MIMEMultipart) -> None:
+        if (
+            self.smtp_server is None
+            or self.smtp_port is None
+            or self.smtp_user is None
+            or self.smtp_password is None
+        ):
+            print(
+                f"No SMTP server configured, would have sent:\n{message.as_string()}"
+            )
+            return
+        if self.from_email is None:
+            raise RuntimeError("Sender email not configured")
+        conn = smtplib.SMTP(self.smtp_server, self.smtp_port)
+        conn.starttls()
+        conn.set_debuglevel(False)
+        conn.login(self.smtp_user, self.smtp_password)
+        try:
+            conn.sendmail(self.from_email, message["To"], message.as_string())
+        finally:
+            conn.close()
+
+    def _render_template(self, template: Template, args: dict[str, Any]) -> str:
+        return template.render(args)

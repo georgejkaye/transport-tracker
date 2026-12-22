@@ -20,6 +20,7 @@ from api.db.types.train.operator import (
     TrainOperatorDetailsOutData,
 )
 from api.network.libraries.networkx import load_osmnx_graphml
+from api.utils.emails import EmailManager
 from api.utils.environment import (
     get_env_variable,
     get_mandatory_env_variable,
@@ -39,6 +40,7 @@ conn: Optional[Connection] = None
 network: Optional[MultiDiGraph[int]] = None
 operator_brand_lookup: Optional[OperatorBrandLookup] = None
 rtt_api_client: Optional[RttApiClient] = None
+email_manager: Optional[EmailManager] = None
 
 
 @asynccontextmanager
@@ -64,6 +66,19 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     global rtt_api_client
     rtt_api_client = RttApiClient()
     print("Initialised RTT API client", flush=True)
+    global email_manager
+    email_manager = EmailManager(
+        get_env_variable("SMTP_SERVER"),
+        (
+            int(port)
+            if (port := get_env_variable("SMTP_PORT")) is not None
+            else None
+        ),
+        get_env_variable("SMTP_USER"),
+        get_secret("SMTP_PASSWORD_FILE"),
+        get_env_variable("FROM_EMAIL"),
+        get_env_variable("FROM_DISPLAY_NAME"),
+    )
     openapi_output = get_env_variable("OPENAPI_OUTPUT")
     if openapi_output is not None and openapi_output != "":
         openapi_json_path = Path(openapi_output)
@@ -103,6 +118,12 @@ def get_rtt_api_client() -> RttApiClient:
     if rtt_api_client is None:
         raise RuntimeError("RTT API client not initialised")
     return rtt_api_client
+
+
+def get_email_manager() -> EmailManager:
+    if email_manager is None:
+        raise RuntimeError("Email manager not initialised")
+    return email_manager
 
 
 def get_train_operator_brand_colour_by_lookup(
