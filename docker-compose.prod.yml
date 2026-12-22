@@ -40,7 +40,6 @@ services:
       TIMEZONE: ${TIMEZONE}
       VERSION: ${VERSION:-0.0.1}
       NETWORK_PATH: /app/data/${NETWORK_FILE}
-      DB_PASSWORD_FILE: /run/secrets/remote_db_secret
       RTT_REFRESH_TOKEN_FILE: /run/secrets/rtt_refresh_secret
       USER_SECRET_FILE: /run/secrets/user_secret
 
