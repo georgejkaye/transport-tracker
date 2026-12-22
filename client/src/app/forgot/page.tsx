@@ -1,20 +1,20 @@
 "use client"
 import { ReactNode, useContext, useState } from "react"
-import { SubmitButton, TextInput } from "../components/forms"
 import Link from "next/link"
 import { Loader } from "../components/Loader"
 import { ClientContext } from "../contexts/client"
 import { cardStyle } from "../styles"
+import SubmitButton from "../components/forms/SubmitButton"
+import TextInput from "../components/forms/TextInput"
 
 const Page = () => {
     const { client } = useContext(ClientContext)
 
     const [requestEmail, setRequestEmail] = useState("")
     const [emailString, setEmailString] = useState("")
-    const [requestMade, setRequestMade] = useState(false)
     const [messageContent, setMessageContent] = useState<ReactNode>(undefined)
 
-    const { mutate: postForgotPassword, isPending: isPendingForgot } =
+    const { mutate: postForgotPassword, isPending: isPendingForgot, isSuccess: postForgotSuccess, error: postForgotError } =
         client.useMutation("post", "/auth/forgot-password")
 
     const performResetPasswordRequest = async () => {
@@ -23,20 +23,8 @@ const Page = () => {
             {
                 onSuccess: () => {
                     setRequestEmail(emailString)
-                    setRequestMade(true)
                     setEmailString("")
-                    setMessageContent(
-                        <>If it is on our systems, an email has been sent to{" "}
-                            <b>{requestEmail}</b> containing details on how to reset your
-                            password.</>
-
-                    )
                 },
-                onError: (e) => {
-                    setMessageContent(
-                        <>An error occurred: {e.detail ? e.detail : e}</>
-                    )
-                }
             },
         )
     }
@@ -51,9 +39,13 @@ const Page = () => {
                 >
                     <>
                         <h2 className="text-2xl font-bold">Reset your password</h2>
-                        {messageContent && (
+                        {(postForgotError || postForgotSuccess) && (
                             <div className="p-4 rounded-lg" style={cardStyle}>
-                                {messageContent}
+                                {postForgotError ?
+                                    <>An error occurred: {postForgotError.detail ? postForgotError.detail : postForgotError}</> :
+                                    <>If it is on our systems, an email has been sent to{" "}
+                                        <b>{requestEmail}</b> containing details on how to reset your
+                                        password.</>}
                             </div>
                         )}
                         <label htmlFor="user">Email address</label>
