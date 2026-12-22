@@ -23,6 +23,9 @@ RUN poetry run python src/postgrescodegen/main.py code output api.db
 FROM python:3.13-bookworm AS openapi-py
 
 ARG POETRY_VERSION
+ARG USER_SECRET_FILE
+
+ENV USER_SECRET_FILE=${USER_SECRET_FILE}
 
 RUN pip install poetry==${POETRY_VERSION}
 

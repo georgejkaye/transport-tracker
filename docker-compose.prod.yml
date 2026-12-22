@@ -80,6 +80,9 @@ services:
         CLIENT_PROTOCOL: ${API_PROTOCOL}
         MAPTILER_KEY: ${MAPTILER_KEY}
         POETRY_VERSION: ${POETRY_VERSION}
+        USER_SECRET_FILE: /run/secrets/user_secret
+      secrets:
+        - user_secret
     ports:
       - "${CLIENT_PORT}:${CLIENT_PORT}"
     environment:
