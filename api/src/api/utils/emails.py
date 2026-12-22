@@ -25,7 +25,7 @@ subject_prefix = "[transport]"
 
 
 def render_template(template: Template, args: dict[str, Any]) -> str:
-    return template.render(args)  # type: ignore
+    return template.render(args)
 
 
 def write_email_template(template_name: str, args: dict[str, Any]) -> str:
@@ -48,7 +48,7 @@ def write_email(subject: str, to_email: str, body: str) -> MIMEMultipart:
     return message
 
 
-def send_email(message: MIMEMultipart):
+def send_email(message: MIMEMultipart) -> None:
     if smtp_server is None:
         print(
             f"No SMTP server configured, would have sent:\n{message.as_string()}"
