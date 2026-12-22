@@ -7,7 +7,6 @@ from typing import Any
 from jinja2 import Environment, PackageLoader, Template, select_autoescape
 
 from api.utils.environment import (
-    get_env_variable,
     get_mandatory_env_variable,
     get_mandatory_secret,
 )
@@ -16,8 +15,8 @@ from_email = get_mandatory_env_variable("FROM_EMAIL")
 from_display_name = get_mandatory_env_variable(
     "FROM_DISPLAY_NAME", "Transport Tracker"
 )
-smtp_server = get_env_variable("SMTP_SERVER")
-smtp_port = int(get_mandatory_env_variable("SMTP_PORT"))
+smtp_server = get_mandatory_env_variable("SMTP_SERVER")
+smtp_port = int(get_mandatory_env_variable("SMTP_PORT", "587"))
 smtp_user = get_mandatory_env_variable("SMTP_USER")
 smtp_password = get_mandatory_secret("SMTP_PASSWORD_FILE")
 
