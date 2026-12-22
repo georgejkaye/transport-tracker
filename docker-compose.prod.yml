@@ -52,7 +52,7 @@ services:
         ["CMD-SHELL", "curl --fail http://localhost:$$API_PORT/hc || exit 1"]
       interval: 1s
       timeout: 1s
-      retries: 100
+      retries: 500
       start_period: 0s
 
   client:
