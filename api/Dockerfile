@@ -37,7 +37,8 @@ RUN chmod +x /usr/bin/geckodriver
 
 ENV VIRTUAL_ENV=/app/.venv \
     PATH="/app/.venv/bin:$PATH" \
-    API_PORT=8000
+    API_PORT=8000 \
+    MOZ_HEADLESS=1
 
 COPY --from=builder ${VIRTUAL_ENV} ${VIRTUAL_ENV}
 COPY --from=builder /app/pyproject.toml ./app/pyproject.toml

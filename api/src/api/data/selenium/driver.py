@@ -30,6 +30,7 @@ class Driver:
 class SeleniumDriver(Driver):
     def __init__(self, headless: bool = True) -> None:
         options = Options()
+        options.binary_location = "/usr/lib/firefox-esr/firefox-esr"
         options.page_load_strategy = "eager"
         if headless:
             options.add_argument("--headless")
