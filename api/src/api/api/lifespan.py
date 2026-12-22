@@ -46,6 +46,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     if (network_path) is None:
         raise RuntimeError("Could not get environment variable NETWORK_PATH")
     global conn
+    print("Initialising api", flush=True)
     conn = Connection.connect(
         dbname=get_env_variable("DB_NAME"),
         user=get_env_variable("DB_USER"),
@@ -53,16 +54,16 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
         host=get_env_variable("DB_HOST"),
     )
     register_types(conn)
-    print("Initialised db connection")
+    print("Initialised db connection", flush=True)
     global network
     network = load_osmnx_graphml(network_path)
     print("Initialised train network")
     global operator_brand_lookup
     operator_brand_lookup = initialise_train_operator_brand_lookup(conn)
-    print("Initialised train operator brand lookup")
+    print("Initialised train operator brand lookup", flush=True)
     global rtt_api_client
     rtt_api_client = RttApiClient()
-    print("Initialised RTT API client")
+    print("Initialised RTT API client", flush=True)
     openapi_output = get_env_variable("OPENAPI_OUTPUT")
     if openapi_output is not None and openapi_output != "":
         openapi_json_path = Path(openapi_output)
@@ -74,9 +75,9 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
         )
         with open(openapi_json_path, "w") as f:
             json.dump(openapi, f)
-        print("Generated openapi json")
+        print("Generated openapi json", flush=True)
     yield
-    print("Shutting down db connectionn")
+    print("Shutting down db connection", flush=True)
     conn.close()
 
 
