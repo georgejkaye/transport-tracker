@@ -43,7 +43,8 @@ RUN poetry install
 
 ARG VERSION
 
-RUN poetry run python src/api/api/openapi.py /app/openapi.json
+RUN --mount=type=secret,id=user_secret \
+    poetry run python src/api/api/openapi.py /app/openapi.json
 
 FROM base AS openapi-ts
 
