@@ -68,7 +68,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     print("Initialised train operator brand lookup")
     global driver
     bustimes_preload = (get_bustimes_url(), accept_bustimes_cookies)
-    driver = DriverManager(headless=False, preloads=[bustimes_preload])
+    driver = DriverManager(headless=True, preloads=[bustimes_preload])
     print("Initialised selenium driver")
     global rtt_api_client
     rtt_api_client = RttApiClient()
