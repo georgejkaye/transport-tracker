@@ -50,6 +50,9 @@ jobs:
           echo DB_HOST=db >> .env
           echo DB_NAME=transport >> .env
           echo DB_USER=transport >> .env
+          echo FROM_EMAIL=transport@transport.com >> .env
+          echo SMTP_SERVER=smtp.transport:transport.com >> .env
+          echo SMTP_USER=transport@transport.com >> .env
 
       - name: Copy dummy network file
         run: |
@@ -64,10 +67,12 @@ jobs:
           : "${CI_LOCAL_DB_PASSWORD:?Set the CI_LOCAL_DB_PASSWORD GitHub secret}"
           : "${CI_REMOTE_DB_PASSWORD:?Set the CI_REMOTE_DB_PASSWORD GitHub secret}"
           : "${CI_USER_SECRET:?Set the CI_USER_SECRET GitHub secret}"
+          : "${CI_SMTP_PASSWORD:?Set the CI_SMTP_PASSWORD GitHub secret}"
           printf '%s' "$CI_LOCAL_DB_PASSWORD" > local_db.secret
           printf '%s' "$CI_REMOTE_DB_PASSWORD" > remote_db.secret
           printf '%s' "$CI_RTT_REFRESH_TOKEN" > rtt_refresh.secret
           printf '%s' "$CI_USER_SECRET" > user.secret
+          printf '%s' "$CI_SMTP_PASSWORD" > smtp.secret
 
       - name: Up docker containers
         id: up
