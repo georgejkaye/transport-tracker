@@ -17,6 +17,7 @@ jobs:
       CI_LOCAL_DB_PASSWORD: ${{ secrets.CI_LOCAL_DB_PASSWORD }}
       CI_REMOTE_DB_PASSWORD: ${{ secrets.CI_REMOTE_DB_PASSWORD }}
       CI_USER_SECRET: ${{ secrets.CI_USER_SECRET }}
+      CI_SMTP_PASSWORD: ${{ secrets.CI_SMTP_PASSWORD }}
     steps:
       - name: Check out repo
         uses: actions/checkout@v6
