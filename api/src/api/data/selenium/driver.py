@@ -32,10 +32,7 @@ class SeleniumDriver(Driver):
         options = Options()
         options.page_load_strategy = "eager"
         if headless:
-            options.add_argument("--headless=new")
-        options.add_argument("--no-sandbox")
-        options.add_argument("--disable-dev-shm-usage")
-        options.add_argument("--disable-gpu")
+            options.add_argument("--headless")
         self.driver = Firefox(options)
 
     def get_page_html(
@@ -59,7 +56,7 @@ class DriverManager(Driver):
             self._start_driver, headless
         )
         for url, action in preloads:
-            self._get_page_html(url, action)
+            self.get_page_html(url, action)
 
     @staticmethod
     def _start_driver(headless: bool) -> SeleniumDriver:
