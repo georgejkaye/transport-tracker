@@ -43,6 +43,8 @@ RUN poetry install
 
 ARG VERSION
 
+ENV API_ENV=prod
+
 RUN --mount=type=secret,id=user_secret \
     poetry run python src/api/api/openapi.py /app/openapi.json
 
