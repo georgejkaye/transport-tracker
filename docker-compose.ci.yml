@@ -58,8 +58,9 @@ services:
       db_migrate:
         condition: service_completed_successfully
     environment:
-      DB_PASSWORD: /run/secrets/local_db_secret
-      USER_SECRET_FILE: /run/secrets/user_secret
+      API_ENV: ci
+
+      DB_PASSWORD_SECRET_FILE: /run/secrets/local_db_secret
     secrets:
       - local_db_secret
 
