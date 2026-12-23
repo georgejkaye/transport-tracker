@@ -3,8 +3,9 @@ from __future__ import annotations
 import json
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
+from datetime import datetime
 from pathlib import Path
-from typing import AsyncGenerator, Optional
+from typing import Any, AsyncGenerator, Callable, Optional
 
 from fastapi import FastAPI
 from fastapi.openapi.utils import get_openapi
@@ -16,7 +17,7 @@ from api.data.bus.pages.bustimes import (
     get_bustimes_url,
 )
 from api.data.selenium.driver import DriverManager
-from api.data.train.clients.api import RttApiClient
+from api.data.train.clients.api import RttApiClient, RttApiClientInterface
 from api.db.functions.select.train.operator import (
     select_train_operator_details_fetchall,
 )
@@ -41,25 +42,37 @@ class OperatorBrandLookup:
 conn: Optional[Connection] = None
 network: Optional[MultiDiGraph[int]] = None
 operator_brand_lookup: Optional[OperatorBrandLookup] = None
-rtt_api_client: Optional[RttApiClient] = None
+rtt_api_client: Optional[RttApiClientInterface] = None
 driver: Optional[DriverManager] = None
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     print("Initialising api", flush=True)
-    _initialise_db_conn()
-    _initialise_network()
-    if conn is not None:
-        _initialise_train_operator_brand_lookup(conn)
-    _initialise_selenium_driver()
-    _initialise_rtt_client()
-    print("Initialised RTT API client", flush=True)
+    global conn
+    built_conn = _initialise_mandatory_dependency(
+        "db connection", _initialise_db_conn
+    )
+    conn = built_conn
+    global network
+    network = _initialise_network()
+    global operator_brand_lookup
+    operator_brand_lookup = _initialise_mandatory_dependency(
+        "operator brand lookup",
+        lambda: _initialise_train_operator_brand_lookup(built_conn),
+    )
+    global driver
+    driver = _initialise_optional_dependency(
+        "selenium driver", _initialise_selenium_driver
+    )
+    global rtt_api_client
+    rtt_api_client = _initialise_mandatory_dependency(
+        "rtt api client", _initialise_rtt_client
+    )
     _generate_openapi_json(app)
     yield
-    if conn is not None:
-        print("Shutting down db connection", flush=True)
-        conn.close()
+    print("Shutting down db connection", flush=True)
+    conn.close()
     if driver is not None:
         print("Shutting down selenium driver")
         driver.close()
@@ -83,7 +96,7 @@ def get_operator_brand_lookup() -> OperatorBrandLookup:
     return operator_brand_lookup
 
 
-def get_rtt_api_client() -> RttApiClient:
+def get_rtt_api_client() -> RttApiClientInterface:
     if rtt_api_client is None:
         raise RuntimeError("RTT API client not initialised")
     return rtt_api_client
@@ -117,8 +130,7 @@ def get_train_operator_brand_colour(
 
 def _initialise_train_operator_brand_lookup(
     conn: Connection,
-) -> None:
-    global operator_brand_lookup
+) -> OperatorBrandLookup:
     operator_details = select_train_operator_details_fetchall(conn)
     operators: dict[int, TrainOperatorDetailsOutData] = {}
     brands: dict[int, TrainOperatorDetailsOutData] = {}
@@ -127,12 +139,10 @@ def _initialise_train_operator_brand_lookup(
             brands[operator.train_operator_id] = operator
         else:
             operators[operator.train_operator_id] = operator
-    operator_brand_lookup = OperatorBrandLookup(operators, brands)
-    print("Initialised train operator brand lookup", flush=True)
+    return OperatorBrandLookup(operators, brands)
 
 
 def _initialise_db_conn() -> Connection:
-    global conn
     conn = Connection.connect(
         dbname=get_mandatory_env_variable("DB_NAME"),
         user=get_mandatory_env_variable("DB_USER"),
@@ -140,38 +150,32 @@ def _initialise_db_conn() -> Connection:
         host=get_env_variable("DB_HOST"),
     )
     register_types(conn)
-    print("Initialised db connection", flush=True)
     return conn
 
 
-def _initialise_network() -> None:
-    global network
+def _initialise_network() -> MultiDiGraph[int]:
     network_path = get_mandatory_env_variable("NETWORK_PATH")
     network = load_osmnx_graphml(network_path)
-    print("Initialised train network", flush=True)
+    return network
 
 
 def _initialise_selenium_driver() -> Optional[DriverManager]:
     if get_mandatory_env_variable("API_ENV") == "ci":
-        print("Skipping selenium driver initialisation in CI/CD")
         return None
-    global driver
     bustimes_preload = (get_bustimes_url(), accept_bustimes_cookies)
     driver = DriverManager(headless=True, preloads=[bustimes_preload])
-    print("Initialised selenium driver", flush=True)
     return driver
 
 
-def _initialise_rtt_client() -> None:
-    global rtt_api_client
-    rtt_api_client = RttApiClient()
+def _initialise_rtt_client() -> RttApiClientInterface:
+    return RttApiClient()
 
 
-def _generate_openapi_json(app: FastAPI) -> None:
+def _generate_openapi_json(app: FastAPI) -> Optional[dict[str, Any]]:
     openapi_output = get_env_variable("OPENAPI_OUTPUT")
     if openapi_output is None or openapi_output != "":
         print("Skipping openapi json generation")
-        return
+        return None
     openapi_json_path = Path(openapi_output)
     openapi_json_path.parent.mkdir(parents=True, exist_ok=True)
     openapi = get_openapi(
@@ -181,4 +185,40 @@ def _generate_openapi_json(app: FastAPI) -> None:
     )
     with open(openapi_json_path, "w") as f:
         json.dump(openapi, f)
-    print("Generated openapi json", flush=True)
+    return openapi
+
+
+def _initialise_dependency[T](
+    dependency_name: str, init: Callable[[], Optional[T]]
+) -> Optional[T]:
+    print(f"Initialising {dependency_name}", flush=True)
+    before_time = datetime.now()
+    dependency = init()
+    after_time = datetime.now()
+    duration_seconds = (after_time - before_time).total_seconds()
+    if dependency is None:
+        return None
+    print(
+        f"Initialised {dependency_name} in {duration_seconds}s",
+        flush=True,
+    )
+    return dependency
+
+
+def _initialise_mandatory_dependency[T](
+    dependency_name: str, init: Callable[[], Optional[T]]
+) -> T:
+    dependency = _initialise_dependency(dependency_name, init)
+    if dependency is None:
+        raise RuntimeError(f"Could not initialise dependency {dependency_name}")
+    return dependency
+
+
+def _initialise_optional_dependency[T](
+    dependency_name: str, init: Callable[[], Optional[T]]
+) -> Optional[T]:
+    dependency = _initialise_dependency(dependency_name, init)
+    if dependency is None:
+        print(f"Skipping dependency {dependency_name}")
+        return None
+    return dependency
