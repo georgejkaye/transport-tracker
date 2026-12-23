@@ -28,7 +28,7 @@ from api.network.libraries.networkx import load_osmnx_graphml
 from api.utils.environment import (
     get_env_variable,
     get_mandatory_env_variable,
-    get_secret,
+    get_mandatory_secret,
 )
 
 
@@ -37,8 +37,6 @@ class OperatorBrandLookup:
     operators: dict[int, TrainOperatorDetailsOutData]
     brands: dict[int, TrainOperatorDetailsOutData]
 
-
-network_path = get_env_variable("NETWORK_PATH")
 
 conn: Optional[Connection] = None
 network: Optional[MultiDiGraph[int]] = None
@@ -49,47 +47,22 @@ driver: Optional[DriverManager] = None
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
-    if (network_path) is None:
-        raise RuntimeError("Could not get environment variable NETWORK_PATH")
-    global conn
     print("Initialising api", flush=True)
-    conn = Connection.connect(
-        dbname=get_env_variable("DB_NAME"),
-        user=get_env_variable("DB_USER"),
-        password=get_secret("DB_PASSWORD"),
-        host=get_env_variable("DB_HOST"),
-    )
-    register_types(conn)
-    print("Initialised db connection", flush=True)
-    global network
-    network = load_osmnx_graphml(network_path)
-    print("Initialised train network", flush=True)
-    global operator_brand_lookup
-    operator_brand_lookup = initialise_train_operator_brand_lookup(conn)
-    print("Initialised train operator brand lookup", flush=True)
-    global driver
-    bustimes_preload = (get_bustimes_url(), accept_bustimes_cookies)
-    driver = DriverManager(headless=True, preloads=[bustimes_preload])
-    print("Initialised selenium driver", flush=True)
-    global rtt_api_client
-    rtt_api_client = RttApiClient()
+    _initialise_db_conn()
+    _initialise_network()
+    if conn is not None:
+        _initialise_train_operator_brand_lookup(conn)
+    _initialise_selenium_driver()
+    _initialise_rtt_client()
     print("Initialised RTT API client", flush=True)
-    openapi_output = get_env_variable("OPENAPI_OUTPUT")
-    if openapi_output is not None and openapi_output != "":
-        openapi_json_path = Path(openapi_output)
-        openapi_json_path.parent.mkdir(parents=True, exist_ok=True)
-        openapi = get_openapi(
-            title="Transport tracker",
-            version=get_mandatory_env_variable("VERSION"),
-            routes=app.routes,
-        )
-        with open(openapi_json_path, "w") as f:
-            json.dump(openapi, f)
-        print("Generated openapi json", flush=True)
+    _generate_openapi_json(app)
     yield
-    print("Shutting down db connection", flush=True)
-    conn.close()
-    driver.close()
+    if conn is not None:
+        print("Shutting down db connection", flush=True)
+        conn.close()
+    if driver is not None:
+        print("Shutting down selenium driver")
+        driver.close()
 
 
 def get_db_connection() -> Connection:
@@ -142,9 +115,10 @@ def get_train_operator_brand_colour(
     )
 
 
-def initialise_train_operator_brand_lookup(
+def _initialise_train_operator_brand_lookup(
     conn: Connection,
-) -> OperatorBrandLookup:
+) -> None:
+    global operator_brand_lookup
     operator_details = select_train_operator_details_fetchall(conn)
     operators: dict[int, TrainOperatorDetailsOutData] = {}
     brands: dict[int, TrainOperatorDetailsOutData] = {}
@@ -153,4 +127,58 @@ def initialise_train_operator_brand_lookup(
             brands[operator.train_operator_id] = operator
         else:
             operators[operator.train_operator_id] = operator
-    return OperatorBrandLookup(operators, brands)
+    operator_brand_lookup = OperatorBrandLookup(operators, brands)
+    print("Initialised train operator brand lookup", flush=True)
+
+
+def _initialise_db_conn() -> Connection:
+    global conn
+    conn = Connection.connect(
+        dbname=get_mandatory_env_variable("DB_NAME"),
+        user=get_mandatory_env_variable("DB_USER"),
+        password=get_mandatory_secret("DB_PASSWORD_FILE"),
+        host=get_env_variable("DB_HOST"),
+    )
+    register_types(conn)
+    print("Initialised db connection", flush=True)
+    return conn
+
+
+def _initialise_network() -> None:
+    global network
+    network_path = get_mandatory_env_variable("NETWORK_PATH")
+    network = load_osmnx_graphml(network_path)
+    print("Initialised train network", flush=True)
+
+
+def _initialise_selenium_driver() -> Optional[DriverManager]:
+    if get_mandatory_env_variable("API_ENV") == "ci":
+        print("Skipping selenium driver initialisation in CI/CD")
+        return None
+    global driver
+    bustimes_preload = (get_bustimes_url(), accept_bustimes_cookies)
+    driver = DriverManager(headless=True, preloads=[bustimes_preload])
+    print("Initialised selenium driver", flush=True)
+    return driver
+
+
+def _initialise_rtt_client() -> None:
+    global rtt_api_client
+    rtt_api_client = RttApiClient()
+
+
+def _generate_openapi_json(app: FastAPI) -> None:
+    openapi_output = get_env_variable("OPENAPI_OUTPUT")
+    if openapi_output is None or openapi_output != "":
+        print("Skipping openapi json generation")
+        return
+    openapi_json_path = Path(openapi_output)
+    openapi_json_path.parent.mkdir(parents=True, exist_ok=True)
+    openapi = get_openapi(
+        title="Transport tracker",
+        version=get_mandatory_env_variable("VERSION"),
+        routes=app.routes,
+    )
+    with open(openapi_json_path, "w") as f:
+        json.dump(openapi, f)
+    print("Generated openapi json", flush=True)
