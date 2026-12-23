@@ -86,3 +86,5 @@ secrets:
     file: remote_db.secret
   rtt_refresh_secret:
     file: rtt_refresh.secret
+  user_secret:
+    file: user.secret
