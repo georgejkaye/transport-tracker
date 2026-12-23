@@ -12,33 +12,27 @@ from api.db.functions.users.update import update_user_last_verify_request
 from api.users.db import FastApiUser, get_user_db
 from api.utils.emails import EmailManager
 from api.utils.environment import (
+    get_int_env_variable,
     get_mandatory_env_variable,
-    get_mandatory_secret,
 )
-
-secret = get_mandatory_secret("USER_SECRET_FILE")
-
-if get_mandatory_env_variable("API_ENV") == "prod":
-    client_protocol = get_mandatory_env_variable("CLIENT_PROTOCOL")
-    client_host = get_mandatory_env_variable("CLIENT_HOST")
-else:
-    client_protocol = get_mandatory_env_variable("CLIENT_PROTOCOL", "http")
-    client_host = get_mandatory_env_variable("CLIENT_HOST", "localhost")
 
 
 class UserManager(IntegerIDMixin, BaseUserManager[FastApiUser, int]):
-    reset_password_token_secret = secret
-    verification_token_secret = secret
-
     def __init__(
         self,
         user_db: BaseUserDatabase[FastApiUser, int],
         conn: Connection,
         email_manager: EmailManager,
+        client_protocol: str,
+        client_host: str,
+        client_port: Optional[int],
     ):
         super().__init__(user_db)
         self.conn = conn
         self.email_manager = email_manager
+        self.client_protocol = client_protocol
+        self.client_host = client_host
+        self.client_port = client_port
 
     async def on_after_register(
         self, user: FastApiUser, request: Optional[Request] = None
@@ -77,7 +71,7 @@ class UserManager(IntegerIDMixin, BaseUserManager[FastApiUser, int]):
     def send_verify_email(self, user: FastApiUser, token: str) -> None:
         body = self.email_manager.write_email_template(
             "verify.txt",
-            {"verify_url": f"{client_protocol}://{client_host}/verify/{token}"},
+            {"verify_url": self._get_client_url(f"/verify/{token}")},
         )
         message = self.email_manager.write_email(
             "Verify your account", user.email, body
@@ -87,12 +81,20 @@ class UserManager(IntegerIDMixin, BaseUserManager[FastApiUser, int]):
     def send_forgot_password_email(self, user: FastApiUser, token: str) -> None:
         body = self.email_manager.write_email_template(
             "forgot-password.txt",
-            {"reset_url": f"{client_protocol}://{client_host}/reset/{token}"},
+            {"reset_url": self._get_client_url(f"/reset/{token}")},
         )
         message = self.email_manager.write_email(
             "Password reset request", user.email, body
         )
         self.email_manager.send_email(message)
+
+    def _get_client_url(self, path: str) -> str:
+        base_origin = f"{self.client_protocol}://{self.client_host}"
+        if self.client_port is not None:
+            origin = f"{base_origin}:{self.client_port}"
+        else:
+            origin = base_origin
+        return f"{origin}{path}"
 
 
 async def get_user_manager(
@@ -100,4 +102,11 @@ async def get_user_manager(
     conn: Connection = Depends(get_db_connection),
     email_manager: EmailManager = Depends(get_email_manager),
 ) -> AsyncGenerator[UserManager, None]:
-    yield UserManager(user_db, conn, email_manager)
+    yield UserManager(
+        user_db,
+        conn,
+        email_manager,
+        get_mandatory_env_variable("CLIENT_PROTOCOL"),
+        get_mandatory_env_variable("CLIENT_HOST"),
+        get_int_env_variable("CLIENT_PORT"),
+    )
