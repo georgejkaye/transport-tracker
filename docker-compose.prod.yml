@@ -12,7 +12,7 @@ services:
       DB_NAME: ${DB_NAME}
       DB_USER: ${DB_USER}
       DB_PORT: ${DB_PORT:-5432}
-      DB_PASSWORD_SECRET_FILE: /run/secrets/remote_db_secret
+      DB_PASSWORD_FILE: /run/secrets/remote_db_secret
     secrets:
       - remote_db_secret
 
@@ -35,7 +35,7 @@ services:
       DB_HOST: ${DB_HOST}
       DB_NAME: ${DB_NAME}
       DB_USER: ${DB_USER}
-      DB_PASSWORD_SECRET_FILE: /run/secrets/remote_db_secret
+      DB_PASSWORD_FILE: /run/secrets/remote_db_secret
 
       TIMEZONE: ${TIMEZONE}
       VERSION: ${VERSION:-0.0.1}

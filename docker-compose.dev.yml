@@ -11,7 +11,7 @@ services:
       DB_NAME: ${REMOTE_DB_NAME}
       DB_USER: ${REMOTE_DB_USER}
       DB_PORT: ${REMOTE_DB_PORT:-5432}
-      DB_PASSWORD_SECRET_FILE: /run/secrets/remote_db_secret
+      DB_PASSWORD_FILE: /run/secrets/remote_db_secret
     volumes:
       - ./db/.volume:/volume
     secrets:
@@ -56,7 +56,7 @@ services:
       DB_NAME: transport
       DB_USER: transport
       DB_PORT: 5432
-      DB_PASSWORD_SECRET_FILE: /run/secrets/local_db_secret
+      DB_PASSWORD_FILE: /run/secrets/local_db_secret
     networks:
       - internal
     secrets:
@@ -101,7 +101,7 @@ services:
       RTT_REFRESH_TOKEN_SECRET_FILE: /run/secrets/rtt_refresh_secret
       DB_HOST: db
       DB_USER: transport
-      DB_PASSWORD: /run/secrets/local_db_secret
+      DB_PASSWORD_FILE: /run/secrets/local_db_secret
       DB_NAME: transport
       TIMEZONE: ${TIMEZONE}
       OPENAPI_OUTPUT: /app/openapi/openapi.json

@@ -1,11 +1,11 @@
 #!/bin/bash
 
-if [ -z "${DB_PASSWORD_SECRET_FILE}" ]; then
-    echo "$DB_PASSWORD_SECRET_FILE variable must be set"
+if [ -z "${DB_PASSWORD_FILE}" ]; then
+    echo "$DB_PASSWORD_FILE variable must be set"
     exit 1
 fi
 
-PASSWORD=$(cat $DB_PASSWORD_SECRET_FILE)
+PASSWORD=$(cat $DB_PASSWORD_FILE)
 
 roll_script() {
     file=$1
