@@ -2,14 +2,15 @@ from pathlib import Path
 
 import uvicorn
 
-from api.utils.environment import get_env_variable
+from api.utils.environment import get_env_variable, get_mandatory_env_variable
 
 
 def start() -> None:
-    if get_env_variable("API_ENV") == "prod":
+    api_env = get_mandatory_env_variable("API_ENV")
+    if api_env in ["prod", "ci"]:
         reload = False
         reload_dirs = None
-    elif get_env_variable("API_ENV") == "dev":
+    elif api_env == "dev":
         reload = True
         source_root = Path(__file__).resolve().parents[1]
         reload_dirs = [
@@ -18,7 +19,7 @@ def start() -> None:
             if path.is_dir() and path.name not in {"__pycache__"}
         ]
     else:
-        raise RuntimeError("API_ENV not set")
+        raise RuntimeError(f"Invalid API_ENV set: {api_env}")
     port_var = get_env_variable("API_PORT")
     if port_var is None:
         port = 8000

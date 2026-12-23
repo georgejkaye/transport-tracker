@@ -2,7 +2,6 @@ import getpass
 import os
 from abc import abstractmethod
 from concurrent.futures import Future, ThreadPoolExecutor
-from datetime import datetime
 from typing import Any, Callable
 
 from bs4 import BeautifulSoup
@@ -31,6 +30,7 @@ class Driver:
 class SeleniumDriver(Driver):
     def __init__(self, headless: bool = True) -> None:
         options = Options()
+        options.binary_location = "/usr/lib/firefox-esr/firefox-esr"
         options.page_load_strategy = "eager"
         if headless:
             options.add_argument("--headless")
@@ -47,11 +47,17 @@ class SeleniumDriver(Driver):
 
 
 class DriverManager(Driver):
-    def __init__(self, headless: bool) -> None:
+    def __init__(
+        self,
+        headless: bool,
+        preloads: list[tuple[str, Callable[[WebDriver], None]]],
+    ) -> None:
         self._executor = ThreadPoolExecutor(max_workers=1)
         self._driver_future: Future[SeleniumDriver] = self._executor.submit(
             self._start_driver, headless
         )
+        for url, action in preloads:
+            self.get_page_html(url, action)
 
     @staticmethod
     def _start_driver(headless: bool) -> SeleniumDriver:
@@ -88,3 +94,6 @@ class DriverManager(Driver):
                 ).result()
         finally:
             self._executor.shutdown(wait=True)
+
+    def close(self) -> None:
+        self.__exit__(None, None, None)
