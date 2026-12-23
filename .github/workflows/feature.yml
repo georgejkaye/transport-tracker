@@ -67,16 +67,15 @@ jobs:
           printf '%s' "$CI_RTT_REFRESH_TOKEN" > rtt_refresh.secret
 
       - name: Up docker containers
-        id: up
-        run: docker compose -f docker-compose.prod.yml -f docker-compose.ci.yml up --build --wait
+        run: |
+          docker compose -f docker-compose.prod.yml -f docker-compose.ci.yml up --build --wait
 
-      - name: Print logs
-        if: always()
-        run: ./ci/logs.sh
+          EXIT_CODE=$?
 
-      - name: Down docker containers
-        if: always() && steps.up.outcome != 'skipped'
-        run: docker compose -f docker-compose.prod.yml -f docker-compose.ci.yml down --volumes
+          docker compose logs --no-color
+
+          docker compose down -v
+          exit $EXIT_CODE
 
       - name: Remove CI secret files
         if: always()
