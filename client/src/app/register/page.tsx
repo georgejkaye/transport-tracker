@@ -1,10 +1,11 @@
 "use client"
 import { KeyboardEvent, useContext, useState } from "react"
-import { SubmitButton, TextInput } from "../components/forms"
 import { Loader } from "../components/Loader"
 import Link from "next/link"
 import { ClientContext } from "../contexts/client"
 import { cardStyle } from "../styles"
+import TextInput from "../components/forms/TextInput"
+import SubmitButton from "../components/forms/SubmitButton"
 
 const Page = () => {
   const { client } = useContext(ClientContext)

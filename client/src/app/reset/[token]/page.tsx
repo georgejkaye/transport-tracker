@@ -1,9 +1,10 @@
 "use client"
 
 import { ClientContext } from "@/app/contexts/client"
-import { SubmitButton, TextInput } from "@/app/components/forms"
 import { Loader } from "@/app/components/Loader"
 import { use, useContext, useState } from "react"
+import SubmitButton from "@/app/components/forms/SubmitButton"
+import TextInput from "@/app/components/forms/TextInput"
 
 const Page = ({ params }: { params: Promise<{ token: string }> }) => {
   const { token } = use(params)
