@@ -75,9 +75,9 @@ jobs:
 
           EXIT_CODE=$?
 
-          docker compose logs --no-color
+          docker compose logs -f docker-compose.prod.yml -f docker-compose.ci.yml --no-color
 
-          docker compose down -v
+          docker compose down -f docker-compose.prod.yml -f docker-compose.ci.yml -v
           exit $EXIT_CODE
 
       - name: Remove CI secret files
