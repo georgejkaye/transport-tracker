@@ -1,7 +1,7 @@
 "use client"
 
 import { Loader } from "@/app/loader"
-import { use } from "react"
+import { use, useContext } from "react"
 import { notFound, useRouter } from "next/navigation"
 import client from "@/app/api/client"
 import { isNumber } from "@/app/utils/number"
@@ -12,6 +12,7 @@ import DelayStatsPane from "./DelayStatsPane"
 import UnitStatsPane from "./UnitStatsPane"
 import ClassStatsPane from "./ClassStatsPane"
 import DurationStatsPane from "./DurationStatsPane"
+import { ClientContext } from "@/app/contexts/client"
 
 interface ContentProps {
   userId: number
@@ -19,7 +20,7 @@ interface ContentProps {
 }
 
 const Content = ({ userId, year }: ContentProps) => {
-  let router = useRouter()
+  const { client } = useContext(ClientContext)
   const { data: stats, isLoading: isLoadingStats } = client.useQuery(
     "get",
     "/users/{user_id}/train/stats/years/{year}",

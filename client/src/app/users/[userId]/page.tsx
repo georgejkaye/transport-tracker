@@ -34,7 +34,6 @@ const Content = ({ userId }: ContentProps) => {
     <div className="flex flex-col gap-4">
       <UserHeader
         trainStats={user.train_stats.overall_stats}
-        userName={user.user_name}
         displayName={user.display_name}
       />
       <hr className="border-1 border-blue-700" />

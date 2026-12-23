@@ -1,5 +1,6 @@
 import { cardStyle } from "@/app/styles"
 import { useState } from "react"
+import { buttonStyle } from "./Buttons"
 
 interface LinkButtonProps {
     label: string
