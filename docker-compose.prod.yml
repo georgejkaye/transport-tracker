@@ -12,7 +12,7 @@ services:
       DB_NAME: ${DB_NAME}
       DB_USER: ${DB_USER}
       DB_PORT: ${DB_PORT:-5432}
-      DB_PASSWORD_SECRET_FILE: /run/secrets/remote_db_secret
+      DB_PASSWORD_FILE: /run/secrets/remote_db_secret
     secrets:
       - remote_db_secret
 
@@ -33,9 +33,9 @@ services:
       API_PORT: ${API_PORT}
 
       DB_HOST: ${DB_HOST}
-      DB_USER: ${DB_USER}
       DB_NAME: ${DB_NAME}
-      DB_PASSWORD_FILE: /run/secrets/local_db_secret
+      DB_USER: ${DB_USER}
+      DB_PASSWORD_FILE: /run/secrets/remote_db_secret
 
       TIMEZONE: ${TIMEZONE}
       VERSION: ${VERSION:-0.0.1}
@@ -61,7 +61,7 @@ services:
         ["CMD-SHELL", "curl --fail http://localhost:$$API_PORT/hc || exit 1"]
       interval: 1s
       timeout: 1s
-      retries: 100
+      retries: 60
       start_period: 0s
 
   client:

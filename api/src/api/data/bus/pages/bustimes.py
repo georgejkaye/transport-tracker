@@ -3,6 +3,10 @@ from selenium.webdriver.common.by import By
 from selenium.webdriver.remote.webdriver import WebDriver
 
 
+def get_bustimes_url() -> str:
+    return "https://bustimes.org"
+
+
 def accept_bustimes_cookies(driver: WebDriver) -> None:
     wait = ui.WebDriverWait(driver, 10)
 

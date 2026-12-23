@@ -3,7 +3,10 @@ from typing import Optional
 
 from psycopg import Connection
 
-from api.data.bus.pages.bustimes import accept_bustimes_cookies
+from api.data.bus.pages.bustimes import (
+    accept_bustimes_cookies,
+    get_bustimes_url,
+)
 from api.data.bus.pages.journey.classes import BustimesJourney
 from api.data.bus.pages.journey.reader import get_bustimes_journey
 from api.data.bus.pages.operator.reader import (
@@ -63,10 +66,6 @@ from api.utils.interactive.input import (
     print_error,
     print_information,
 )
-
-
-def get_bustimes_url() -> str:
-    return "https://bustimes.org"
 
 
 def short_string_of_bus_stop_details(bus_stop: BusStopDetails) -> str:
@@ -402,7 +401,7 @@ def get_bus_leg_from_input(
         return None
     board_datetime, datetime_offset = datetime_result
     leg_journeys: list[BusLegJourneyInData] = []
-    driver.get_page_html(get_bustimes_url(), accept_bustimes_cookies)
+    driver.get_page_html(get_bustimes_url())
     alighted = False
     current_departure_stop = board_stop
     current_departure_datetime = board_datetime
@@ -463,12 +462,11 @@ def get_bus_leg_from_input(
     return leg
 
 
-def record_bus_leg(conn: Connection) -> None:
-    with DriverManager(True) as driver:
-        users = get_users_from_input(conn)
-        if len(users) == 0:
-            return
-        leg = get_bus_leg_from_input(conn, driver)
+def record_bus_leg(conn: Connection, driver: Driver) -> None:
+    users = get_users_from_input(conn)
+    if len(users) == 0:
+        return
+    leg = get_bus_leg_from_input(conn, driver)
     if leg is None:
         print_information("Could not get bus leg")
         return
@@ -484,4 +482,6 @@ def record_bus_leg(conn: Connection) -> None:
 if __name__ == "__main__":
     with connect_with_env() as conn:
         register_types(conn)
-        record_bus_leg(conn)
+        bustimes_preload = (get_bustimes_url(), accept_bustimes_cookies)
+        with DriverManager(False, [bustimes_preload]) as driver:
+            record_bus_leg(conn, driver)
