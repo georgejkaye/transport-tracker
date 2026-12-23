@@ -2414,14 +2414,14 @@ types-shapely = "*"
 
 [[package]]
 name = "types-networkx"
-version = "3.7.0.20261218"
+version = "3.7.0.20261220"
 description = "Typing stubs for networkx"
 optional = false
 python-versions = ">=3.10"
 groups = ["dev"]
 files = [
-    {file = "types_networkx-3.7.0.20261218-py3-none-any.whl", hash = "sha256:6c5d8427dc452aed0f5a097b632fc05a3d5bd663386ddd33f74c1911f18928fb"},
-    {file = "types_networkx-3.7.0.20261218.tar.gz", hash = "sha256:a191943d0d68688d7546839b490adb70dcd1e372cfacb607d3842b77a504208a"},
+    {file = "types_networkx-3.7.0.20261220-py3-none-any.whl", hash = "sha256:103e03c5a61fc771ce1380c0bae55b497e9d9d7eaff0a0d7877169c91abbff75"},
+    {file = "types_networkx-3.7.0.20261220.tar.gz", hash = "sha256:74fedb1e95eb574dc0e9e1ab6bebfb448009138772a9b95e3430bd771e3eab40"},
 ]
 
 [package.extras]
