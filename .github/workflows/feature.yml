@@ -71,9 +71,13 @@ jobs:
 
       - name: Up docker containers
         run: |
-          docker compose -f docker-compose.prod.yml -f docker-compose.ci.yml up --build --wait
+          EXIT_CODE=0
 
-          EXIT_CODE=$?
+          docker compose \
+            -f docker-compose.prod.yml \
+            -f docker-compose.ci.yml \
+            up --build --wait \
+            || EXIT_CODE=$?
 
           docker compose logs -f docker-compose.prod.yml -f docker-compose.ci.yml --no-color
 
