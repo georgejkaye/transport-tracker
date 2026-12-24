@@ -204,10 +204,10 @@ def _generate_openapi_json(app: FastAPI) -> Optional[dict[str, Any]]:
 
 def _initialise_email_manager() -> Optional[EmailManager]:
     return EmailManager(
-        get_env_variable("STMP_SERVER"),
+        get_env_variable("SMTP_SERVER"),
         get_mandatory_int_env_variable("SMTP_PORT", 587),
         get_env_variable("SMTP_USER"),
-        get_secret("SMTP_PASSWORD"),
+        get_secret("SMTP_PASSWORD_FILE"),
         get_mandatory_env_variable("FROM_EMAIL"),
         get_env_variable("DISPLAY_NAME"),
     )
