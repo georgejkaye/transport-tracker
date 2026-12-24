@@ -14,6 +14,7 @@ from api.utils.emails import EmailManager
 from api.utils.environment import (
     get_int_env_variable,
     get_mandatory_env_variable,
+    get_mandatory_secret,
 )
 
 
@@ -26,6 +27,7 @@ class UserManager(IntegerIDMixin, BaseUserManager[FastApiUser, int]):
         client_protocol: str,
         client_host: str,
         client_port: Optional[int],
+        user_secret: str,
     ):
         super().__init__(user_db)
         self.conn = conn
@@ -33,6 +35,8 @@ class UserManager(IntegerIDMixin, BaseUserManager[FastApiUser, int]):
         self.client_protocol = client_protocol
         self.client_host = client_host
         self.client_port = client_port
+        self.reset_password_token_secret = user_secret
+        self.verification_token_secret = user_secret
 
     async def on_after_register(
         self, user: FastApiUser, request: Optional[Request] = None
@@ -109,4 +113,5 @@ async def get_user_manager(
         get_mandatory_env_variable("CLIENT_PROTOCOL"),
         get_mandatory_env_variable("CLIENT_HOST"),
         get_int_env_variable("CLIENT_PORT"),
+        get_mandatory_secret("USER_SECRET_FILE"),
     )
