@@ -115,6 +115,11 @@ services:
       SMTP_PORT: ${SMTP_PORT:-587}
       SMTP_USER: ${SMTP_USER}
       SMTP_PASSWORD_FILE: /run/secrets/smtp_secret
+
+      CLIENT_PROTOCOL: http
+      CLIENT_HOST: localhost
+      CLIENT_PORT: ${CLIENT_PORT}
+
     volumes:
       - ./api/src:/app/src
       - ./api/data:/app/data
