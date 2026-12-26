@@ -11,9 +11,32 @@ def get_env_variable(key: str) -> Optional[str]:
     return val
 
 
-def get_mandatory_env_variable(key: str) -> str:
+def get_int_env_variable(key: str) -> Optional[int]:
+    val = get_env_variable(key)
+    if val is None:
+        return None
+    try:
+        return int(val)
+    except ValueError:
+        raise RuntimeError("Environment variable {key} is not int")
+
+
+def get_mandatory_int_env_variable(
+    key: str, default: Optional[int] = None
+) -> int:
+    val = get_int_env_variable(key)
+    if val is None:
+        if default is not None:
+            return default
+        raise KeyError(f"Environment variable {key} not set")
+    return val
+
+
+def get_mandatory_env_variable(key: str, default: Optional[str] = None) -> str:
     value = get_env_variable(key)
     if value is None:
+        if default is not None:
+            return default
         raise KeyError(f"Environment variable {key} not set")
     return value
 

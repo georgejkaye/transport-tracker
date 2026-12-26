@@ -17,7 +17,8 @@ import {
   getFeatureCollection,
 } from "@/app/utils/map"
 import { Loader } from "@/app/loader"
-import { Fragment } from "react"
+import { Fragment, useContext } from "react"
+import { ClientContext } from "@/app/contexts/client"
 
 interface LegFeedItemMapProps {
   userId: number
@@ -36,7 +37,8 @@ const lineLayer = {
 const boundingBoxPadding = 0.1
 
 const LegFeedItemMap = ({ userId, leg }: LegFeedItemMapProps) => {
-  let { data, isLoading, error } = client.useQuery(
+  const { client } = useContext(ClientContext)
+  let { data, isLoading } = client.useQuery(
     "get",
     "/users/{user_id}/train/legs/geometries/{leg_id}",
     {
@@ -125,6 +127,7 @@ interface LegFeedProps {
 }
 
 const LegFeed = ({ userId }: LegFeedProps) => {
+  const { client } = useContext(ClientContext)
   const { data, fetchNextPage, hasNextPage, isFetching } =
     client.useInfiniteQuery(
       "get",

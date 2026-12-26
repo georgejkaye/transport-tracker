@@ -14,13 +14,13 @@ import {
   FullscreenControl,
   NavigationControl,
   ScaleControl,
-  Popup,
 } from "react-map-gl/maplibre"
 import { Feature, FeatureCollection } from "geojson"
 import bbox from "@turf/bbox"
 import { Duration } from "js-joda"
 import { TrainLegGeometry, TransportUserTrainLegOutData } from "@/app/utils/train"
-import client from "@/app/api/client"
+import { ClientContext } from "@/app/contexts/client"
+import { useContext } from "react"
 
 const LegRow = (props: {
   userId: number
@@ -109,6 +109,7 @@ const getLineLayer = () => ({
 const boundingBoxPadding = 0.05
 
 export const LegMap = (props: { userId: number }) => {
+  const { client } = useContext(ClientContext)
   let { userId } = props
   let { data: geometries } = client.useQuery(
     "get",

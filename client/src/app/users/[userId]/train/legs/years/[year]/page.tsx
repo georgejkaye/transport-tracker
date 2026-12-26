@@ -2,11 +2,12 @@
 
 import { Loader } from "@/app/loader"
 import { TotalLegStats, LegList, LegMap } from "../../core"
-import client from "@/app/api/client"
-import { use } from "react"
+import { use, useContext } from "react"
+import { ClientContext } from "@/app/contexts/client"
 
 const Page = (props: { params: Promise<{ userId: string; year: string }> }) => {
   const params = use(props.params)
+  const { client } = useContext(ClientContext)
   let { userId, year } = params
   const { data: legs } = client.useQuery(
     "get",

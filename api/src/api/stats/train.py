@@ -104,7 +104,6 @@ def get_user_details(conn: Connection, user_id: int) -> Optional[UserDetails]:
     train_stats = transform_train_stats(raw_user_details.train_stats)
     return UserDetails(
         raw_user_details.user_id,
-        raw_user_details.user_name,
         raw_user_details.display_name,
         train_stats,
     )

@@ -1,9 +1,9 @@
 "use client"
 
-import { FormEvent, useEffect, useMemo, useState } from "react"
+import { SyntheticEvent, useContext, useMemo, useState } from "react"
 import { useRouter } from "next/navigation"
-import client from "@/app/api/client"
 import type { components } from "@/app/api/api"
+import { ClientContext } from "@/app/contexts/client"
 
 type ServiceGraphNode = components["schemas"]["ServiceGraphNodeData"]
 type ServiceGraphEdge = components["schemas"]["ServiceGraphEdgeData"]
@@ -333,6 +333,7 @@ export default function TrainServiceGraphPage({
   initialDepartureDate?: string
 }) {
   const router = useRouter()
+  const { client } = useContext(ClientContext)
   const [identity, setIdentity] = useState(initialIdentity)
   const [departureDate, setDepartureDate] = useState(initialDepartureDate)
   const [search, setSearch] = useState("")
@@ -488,7 +489,7 @@ export default function TrainServiceGraphPage({
     }
   })
 
-  const loadTree = (event: FormEvent<HTMLFormElement>) => {
+  const loadTree = (event: SyntheticEvent<HTMLFormElement>) => {
     event.preventDefault()
     const serviceIdentity = identity.trim()
     router.push(

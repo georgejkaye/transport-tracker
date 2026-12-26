@@ -4,7 +4,7 @@ from api.utils.environment import get_mandatory_secret
 
 
 class RttApiManager:
-    rtt_refresh_token_variable_name = "RTT_REFRESH_TOKEN_SECRET_FILE"
+    rtt_refresh_token_variable_name = "RTT_REFRESH_TOKEN_FILE"
 
     def __init__(self, rtt_api_client: RttApiClientInterface):
         self.rtt_api_client = rtt_api_client

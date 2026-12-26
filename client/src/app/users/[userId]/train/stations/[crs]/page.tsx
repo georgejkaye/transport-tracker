@@ -1,19 +1,15 @@
 "use client"
 
-import Image from "next/image"
 
-import { getTrainStationData } from "@/app/data"
 import { Loader } from "@/app/loader"
 import {
   dateToShortString,
   dateToTimeString,
   maybeDateToTimeString,
   TrainStation,
-  TrainStationData,
-  TrainStationLegData,
 } from "@/app/structs"
 import { useRouter } from "next/navigation"
-import { useEffect, useState, use } from "react"
+import { use, useContext } from "react"
 import { Delay, delayWidth, LegIconLink, PlanActTime } from "@/app/leg"
 import { linkStyle } from "@/app/styles"
 import Link from "next/link"
@@ -22,6 +18,7 @@ import {
   TransportUserTrainStationOutData,
 } from "@/app/utils/train"
 import client from "@/app/api/client"
+import { ClientContext } from "@/app/contexts/client"
 
 const StationLegEndpoint = (props: {
   userId: number
@@ -264,6 +261,7 @@ const Page = (props: { params: Promise<{ userId: string; crs: string }> }) => {
   const params = use(props.params)
   let { userId, crs } = params
   let router = useRouter()
+  const { client } = useContext(ClientContext)
   const { data: station } = client.useQuery(
     "get",
     "/users/{user_id}/train/stations/crs/{station_crs}",

@@ -285,7 +285,7 @@ const getServiceEndpointString = (stations: TrainStationHighOutData[]) => {
 
 export const getTrainServiceString = (service: TrainLegServiceOutData) =>
   `${service.headcode} ${maybeDateToTimeString(
-    new Date(Date.parse(service.run_date)),
+    new Date(Date.parse(service.start_datetime)),
   )} ${getServiceEndpointString(service.origins)} to ${getServiceEndpointString(
     service.destinations,
   )}`
@@ -378,9 +378,7 @@ export const getLegColour = () => {
 
 export const getLegOperator = (leg: TrainLegOutData) => {
   const service = leg.services[0]
-  return service?.brand
-    ? service?.brand.name
-    : service?.operator.name
+  return service?.brand ? service?.brand.name : service?.operator.name
 }
 
 export interface LegStat {

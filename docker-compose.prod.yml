@@ -40,7 +40,14 @@ services:
       TIMEZONE: ${TIMEZONE}
       VERSION: ${VERSION:-0.0.1}
       NETWORK_PATH: /app/data/${NETWORK_FILE}
-      RTT_REFRESH_TOKEN_SECRET_FILE: /run/secrets/rtt_refresh_secret
+      RTT_REFRESH_TOKEN_FILE: /run/secrets/rtt_refresh_secret
+      USER_SECRET_FILE: /run/secrets/user_secret
+
+      FROM_EMAIL: ${FROM_EMAIL}
+      SMTP_SERVER: ${SMTP_SERVER}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER}
+      SMTP_PASSWORD_FILE: /run/secrets/smtp_secret
     volumes:
       - ${DATA_DIR}:/app/data
     networks:
@@ -73,6 +80,9 @@ services:
         CLIENT_PROTOCOL: ${API_PROTOCOL}
         MAPTILER_KEY: ${MAPTILER_KEY}
         POETRY_VERSION: ${POETRY_VERSION}
+        USER_SECRET_FILE: /run/secrets/user_secret
+      secrets:
+        - user_secret
     ports:
       - "${CLIENT_PORT}:${CLIENT_PORT}"
     environment:

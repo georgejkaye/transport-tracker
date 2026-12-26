@@ -6,7 +6,6 @@ interface UnitStatsPaneProps {
 }
 
 export const UnitStatsPane = ({ topUnits }: UnitStatsPaneProps) => {
-  console.log(topUnits)
   return (
     <div className="flex flex-col">
       <div className="flex flex-col lg:flex-row gap-4">
