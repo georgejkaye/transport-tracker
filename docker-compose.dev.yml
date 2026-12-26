@@ -118,6 +118,7 @@ services:
       SMTP_PORT: ${SMTP_PORT:-587}
       SMTP_USER: ${SMTP_USER}
       SMTP_PASSWORD_FILE: /run/secrets/smtp_secret
+      DISPLAY_NAME: ${DISPLAY_NAME}
 
       PUBLIC_CLIENT_PROTOCOL: http
       PUBLIC_CLIENT_HOST: localhost
