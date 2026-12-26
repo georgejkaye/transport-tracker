@@ -21,7 +21,7 @@ def start() -> None:
     else:
         raise RuntimeError(f"Invalid API_ENV set: {api_env}")
     port_var = get_env_variable("API_PORT")
-    if port_var is None:
+    if port_var is None or port_var == "":
         port = 8000
     elif not port_var.isnumeric():
         raise RuntimeError(f"API_PORT must be number but it is {port_var}")
