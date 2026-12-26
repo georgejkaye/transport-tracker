@@ -7,6 +7,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, AsyncGenerator, Callable, Optional
 
+from api.utils.emails.classes import SmtpConnectionDetails
 from fastapi import FastAPI
 from fastapi.openapi.utils import get_openapi
 from networkx import MultiDiGraph
@@ -26,13 +27,12 @@ from api.db.types.train.operator import (
     TrainOperatorDetailsOutData,
 )
 from api.network.libraries.networkx import load_osmnx_graphml
-from api.utils.emails import EmailManager
+from api.utils.emails.manager import EmailManager
 from api.utils.environment import (
     get_env_variable,
     get_mandatory_env_variable,
     get_mandatory_int_env_variable,
     get_mandatory_secret,
-    get_secret,
 )
 
 
@@ -203,11 +203,18 @@ def _generate_openapi_json(app: FastAPI) -> Optional[dict[str, Any]]:
 
 
 def _initialise_email_manager() -> Optional[EmailManager]:
+    smtp_host = get_env_variable("SMTP_HOST")
+    if smtp_host is None:
+        smtp = None
+    else:
+        smtp = SmtpConnectionDetails(
+            smtp_host,
+            get_mandatory_int_env_variable("SMTP_PORT", 587),
+            get_mandatory_env_variable("SMTP_USER"),
+            get_mandatory_secret("SMTP_PASSWORD_FILE"),
+        )
     return EmailManager(
-        get_env_variable("SMTP_SERVER"),
-        get_mandatory_int_env_variable("SMTP_PORT", 587),
-        get_env_variable("SMTP_USER"),
-        get_secret("SMTP_PASSWORD_FILE"),
+        smtp,
         get_mandatory_env_variable("FROM_EMAIL"),
         get_env_variable("DISPLAY_NAME"),
     )
