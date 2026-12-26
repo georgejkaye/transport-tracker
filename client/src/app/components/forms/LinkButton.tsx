@@ -1,6 +1,6 @@
 import { cardStyle } from "@/app/styles"
 import { useState } from "react"
-import { buttonStyle } from "./Buttons"
+import { buttonClassName } from "./Buttons"
 
 interface LinkButtonProps {
     label: string
@@ -18,7 +18,7 @@ const LinkButton = ({
     return (
         <button
             type="button"
-            className={buttonStyle}
+            className={buttonClassName}
             style={{
                 backgroundColor: !isHovered
                     ? cardStyle.backgroundColor

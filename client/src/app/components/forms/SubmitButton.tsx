@@ -1,6 +1,6 @@
 import { cardStyle } from "@/app/styles"
 import { useState } from "react"
-import { buttonStyle } from "./Buttons"
+import { buttonClassName } from "./Buttons"
 
 interface SubmitButtonProps {
     label: string
@@ -15,7 +15,7 @@ const SubmitButton = ({
     return (
         <button
             type="submit"
-            className={buttonStyle}
+            className={buttonClassName}
             style={{
                 backgroundColor: !isHovered && !isDisabled
                     ? cardStyle.backgroundColor
