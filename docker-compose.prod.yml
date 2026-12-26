@@ -62,7 +62,7 @@ services:
       - smtp_secret
     healthcheck:
       test:
-        ["CMD-SHELL", "curl --fail http://localhost:$$INTERNAL_API_PORT/hc || exit 1"]
+        ["CMD-SHELL", "curl --fail http://localhost:8000/hc || exit 1"]
       interval: 1s
       timeout: 1s
       retries: 60
