@@ -26,10 +26,13 @@ from api.db.types.train.operator import (
     TrainOperatorDetailsOutData,
 )
 from api.network.libraries.networkx import load_osmnx_graphml
+from api.utils.emails import EmailManager
 from api.utils.environment import (
     get_env_variable,
     get_mandatory_env_variable,
+    get_mandatory_int_env_variable,
     get_mandatory_secret,
+    get_secret,
 )
 
 
@@ -44,6 +47,7 @@ network: Optional[MultiDiGraph[int]] = None
 operator_brand_lookup: Optional[OperatorBrandLookup] = None
 rtt_api_client: Optional[RttApiClientInterface] = None
 driver: Optional[DriverManager] = None
+email_manager: Optional[EmailManager] = None
 
 
 @asynccontextmanager
@@ -68,6 +72,10 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     global rtt_api_client
     rtt_api_client = _initialise_mandatory_dependency(
         "rtt api client", _initialise_rtt_client
+    )
+    global email_manager
+    email_manager = _initialise_mandatory_dependency(
+        "email manager", _initialise_email_manager
     )
     _generate_openapi_json(app)
     yield
@@ -100,6 +108,12 @@ def get_rtt_api_client() -> RttApiClientInterface:
     if rtt_api_client is None:
         raise RuntimeError("RTT API client not initialised")
     return rtt_api_client
+
+
+def get_email_manager() -> EmailManager:
+    if email_manager is None:
+        raise RuntimeError("Email manager not initialised")
+    return email_manager
 
 
 def get_train_operator_brand_colour_by_lookup(
@@ -186,6 +200,17 @@ def _generate_openapi_json(app: FastAPI) -> Optional[dict[str, Any]]:
     with open(openapi_json_path, "w") as f:
         json.dump(openapi, f)
     return openapi
+
+
+def _initialise_email_manager() -> Optional[EmailManager]:
+    return EmailManager(
+        get_env_variable("SMTP_SERVER"),
+        get_mandatory_int_env_variable("SMTP_PORT", 587),
+        get_env_variable("SMTP_USER"),
+        get_secret("SMTP_PASSWORD_FILE"),
+        get_mandatory_env_variable("FROM_EMAIL"),
+        get_env_variable("DISPLAY_NAME"),
+    )
 
 
 def _initialise_dependency[T](

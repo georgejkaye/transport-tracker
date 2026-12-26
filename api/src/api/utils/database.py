@@ -41,7 +41,7 @@ class DbConnection:
     def __init__(self, data: DbConnectionData):
         self.db_name = data.db_name or get_env_variable("DB_NAME")
         self.db_user = data.db_user or get_env_variable("DB_USER")
-        self.db_password = data.db_password or get_secret("DB_PASSWORD")
+        self.db_password = data.db_password or get_secret("DB_PASSWORD_FILE")
         self.db_host = data.db_host or get_env_variable("DB_HOST")
 
     def __enter__(self) -> Connection[TupleRow]:

@@ -1,8 +1,7 @@
 "use client"
 
-import bbox from "@turf/bbox"
 import Link from "next/link"
-import { Dispatch, SetStateAction, useMemo, useState, use } from "react"
+import { Dispatch, SetStateAction, useMemo, useState, use, useContext } from "react"
 import {
   Layer,
   LngLatBoundsLike,
@@ -18,23 +17,13 @@ import {
 import { FeatureCollection, Position } from "geojson"
 
 import {
-  dateToTimeString,
-  getDurationString,
   getLegColour,
   getLegOperator,
-  getMilesAndChainsString,
   getTrainServiceString,
-  maybeDateToTimeString,
   maybeDateToTimeStringFromString,
-  TrainLeg,
-  TrainLegCall,
-  TrainLegSegment,
-  TrainService,
-  TrainStockReport,
 } from "@/app/structs"
 import {
   Delay,
-  getDelayOrUndefined,
   getDelayOrUndefinedString,
   getDelayStyle,
   PlanActTime,
@@ -44,7 +33,6 @@ import { Line } from "@/app/line"
 import { Loader } from "@/app/loader"
 import { linkStyle } from "@/app/styles"
 import { isNumber } from "@/app/utils/number"
-import client from "@/app/api/client"
 import { getLongDate } from "@/app/utils/datetime"
 import {
   TrainLegCallOutData,
@@ -58,6 +46,7 @@ import {
   getBoundingBoxForFeatureCollection,
   getFeatureCollection,
 } from "@/app/utils/map"
+import { ClientContext } from "@/app/contexts/client"
 
 const getLineLayer = (leg: TrainLegOutData) => ({
   id: "line",
@@ -243,6 +232,7 @@ const LegCallPopup = (props: {
 
 const TrainLegMap = (props: { userId: number, leg: TrainLegOutData }) => {
   let { userId, leg } = props
+  let { client } = useContext(ClientContext)
   const [currentStation, setCurrentStation] = useState<
     TrainLegCallOutData | undefined
   >(undefined)
@@ -491,6 +481,7 @@ interface ContentProps {
 }
 
 const Content = ({ userId, legId }: ContentProps) => {
+  const { client } = useContext(ClientContext)
   let router = useRouter()
   const {
     data: leg,
