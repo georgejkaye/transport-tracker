@@ -77,8 +77,8 @@ services:
       dockerfile: client/Dockerfile.prod
       args:
         VERSION: ${VERSION:-0.0.1}
-        PUBLIC_API_HOST: ${API_HOST}
-        PUBLIC_API_PROTOCOL: ${API_PROTOCOL}
+        PUBLIC_API_HOST: ${PUBLIC_API_HOST}
+        PUBLIC_API_PROTOCOL: ${PUBLIC_API_PROTOCOL}
         MAPTILER_KEY: ${MAPTILER_KEY}
         POETRY_VERSION: ${POETRY_VERSION}
         USER_SECRET_FILE: /run/secrets/user_secret
