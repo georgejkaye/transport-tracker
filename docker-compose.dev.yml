@@ -97,10 +97,9 @@ services:
       args:
         POETRY_VERSION: 2.1.1
     ports:
-      - "${API_PORT}:${API_PORT}"
+      - "${INTERNAL_API_PORT:-8000}:8000"
     environment:
       API_ENV: dev
-      API_PORT: ${API_PORT}
 
       DB_HOST: db
       DB_NAME: transport
@@ -120,9 +119,9 @@ services:
       SMTP_USER: ${SMTP_USER}
       SMTP_PASSWORD_FILE: /run/secrets/smtp_secret
 
-      CLIENT_PROTOCOL: http
-      CLIENT_HOST: localhost
-      CLIENT_PORT: ${CLIENT_PORT}
+      PUBLIC_CLIENT_PROTOCOL: http
+      PUBLIC_CLIENT_HOST: localhost
+      PUBLIC_CLIENT_PORT: ${INTERNAL_CLIENT_PORT:-3000}
 
     volumes:
       - ./api/src:/app/src
@@ -165,16 +164,12 @@ services:
     build:
       context: client
       dockerfile: Dockerfile.dev
-      args:
-        CLIENT_PORT: ${CLIENT_PORT}
-        API_HOST: api:${API_PORT}
-        API_PROTOCOL: http
     ports:
-      - "${CLIENT_PORT}:${CLIENT_PORT}"
+      - "${INTERNAL_CLIENT_PORT:-3000}:3000"
     environment:
-      API_URL: "http://api:${API_PORT}"
-      CLIENT_PORT: ${CLIENT_PORT}
-      NEXT_PUBLIC_MAPTILER_KEY: ${MAPTILER_KEY}
+      PUBLIC_API_PROTOCOL: ${PUBLIC_API_PROTOCOL}
+      PUBLIC_API_HOST: ${PUBLIC_API_HOST}
+      MAPTILER_KEY: ${MAPTILER_KEY}
     volumes:
       - ./client/src:/app/src
     networks:

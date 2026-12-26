@@ -1,14 +1,5 @@
 FROM oven/bun:1-alpine
 
-ARG CLIENT_PORT
-ENV CLIENT_PORT=${CLIENT_PORT}
-
-ARG API_HOST
-ENV API_HOST=${API_HOST}
-
-ARG API_PROTOCOL
-ENV API_PROTOCOL=${API_PROTOCOL}
-
 WORKDIR /app
 
 COPY ./package.json .
@@ -20,4 +11,4 @@ COPY ./tsconfig.json .
 
 RUN bun install
 
-ENTRYPOINT ["sh", "-c", "exec bun run dev -p \"$CLIENT_PORT\""]
+ENTRYPOINT ["bun", "run", "dev"]

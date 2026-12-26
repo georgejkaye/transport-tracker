@@ -119,8 +119,8 @@ async def get_user_manager(
         user_db,
         conn,
         email_manager,
-        get_mandatory_env_variable("CLIENT_PROTOCOL"),
-        get_mandatory_env_variable("CLIENT_HOST"),
-        get_int_env_variable("CLIENT_PORT"),
+        get_mandatory_env_variable("PUBLIC_CLIENT_PROTOCOL"),
+        get_mandatory_env_variable("PUBLIC_CLIENT_HOST"),
+        get_int_env_variable("PUBLIC_CLIENT_PORT"),
         get_mandatory_secret("USER_SECRET_FILE"),
     )

@@ -37,15 +37,14 @@ jobs:
         run: |
           touch .env
           echo DATA_DIR=./api/data >> .env
-          echo API_HOST=example.com >> .env
-          echo API_PORT=8000 >> .env
-          echo API_PROTOCOL=http >> .env
+          echo PUBLIC_API_HOST=example.com >> .env
+          echo PUBLIC_API_PROTOCOL=http >> .env
           echo TIMEZONE=Europe/London >> .env
           echo NETWORK_FILE=network.gml >> .env
           echo POETRY_VERSION=1.5.1 >> .env
-          echo CLIENT_PORT=3000 >> .env
-          echo CLIENT_PROTOCOL=http >> .env
-          echo CLIENT_HOST=example.com >> .env
+          echo PUBLIC_CLIENT_PORT=3000 >> .env
+          echo PUBLIC_CLIENT_PROTOCOL=http >> .env
+          echo PUBLIC_CLIENT_HOST=example.com >> .env
           echo MAPTILER_KEY=key >> .env
           echo VERSION=${{ steps.version.outputs.fullSemVer }} >> .env
           echo DB_HOST=db >> .env

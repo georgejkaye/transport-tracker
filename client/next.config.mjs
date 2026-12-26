@@ -4,7 +4,7 @@ const nextConfig = {
     return [
       {
         source: "/api/:path*",
-        destination: `${process.env.API_PROTOCOL}://${process.env.API_HOST}/:path*`,
+        destination: `${process.env.PUBLIC_API_PROTOCOL}://${process.env.PUBLIC_API_HOST}/:path*`,
       },
     ]
   },

@@ -23,9 +23,9 @@ RUN poetry run python src/postgrescodegen/main.py code output api.db
 FROM python:3.13-bookworm AS openapi-py
 
 ARG POETRY_VERSION
-ARG CLIENT_PROTOCOL
-ARG CLIENT_HOST
-ARG CLIENT_PORT
+ARG PUBLIC_CLIENT_PROTOCOL
+ARG PUBLIC_CLIENT_HOST
+ARG PUBLIC_CLIENT_PORT
 ARG USER_SECRET_FILE
 
 RUN pip install poetry==${POETRY_VERSION}
@@ -70,8 +70,8 @@ COPY client/tsconfig.json .
 COPY client/src ./src
 COPY --from=openapi-ts /app/api.d.ts src/app/api/
 
-ARG API_HOST
-ARG API_PROTOCOL
+ARG PUBLIC_API_HOST
+ARG PUBLIC_API_PROTOCOL
 ARG MAPTILER_KEY
 
 ENV NEXT_PUBLIC_MAPTILER_KEY=${MAPTILER_KEY}
@@ -97,7 +97,6 @@ USER nextjs
 ENV NEXT_SHARP_PATH=/app/node_modules/sharp
 
 ENV HOSTNAME="0.0.0.0"
-ARG CLIENT_PORT
-ENV PORT=${CLIENT_PORT}
+ENV PORT=3000
 
 CMD ["node", "server.js"]
