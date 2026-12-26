@@ -26,14 +26,15 @@ RUN poetry run python src/postgrescodegen/main.py code output api.db
 
 FROM python:3.13-slim-bookworm AS runtime
 
-RUN apt update
-RUN apt install curl libpq-dev firefox-esr -y
-
-RUN curl -L -o geckodriver.tar.gz --fail https://github.com/mozilla/geckodriver/releases/download/v0.37.1/geckodriver-v0.37.1-linux64.tar.gz/
-RUN tar -zxvf geckodriver.tar.gz
-RUN mv geckodriver /usr/bin
-RUN chown root:root /usr/bin/geckodriver
-RUN chmod +x /usr/bin/geckodriver
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ca-certificates \
+    curl \
+    libpq-dev \
+    firefox-esr && \
+    curl -fL -o geckodriver.tar.gz https://github.com/mozilla/geckodriver/releases/download/v0.37.1/geckodriver-v0.37.1-linux64.tar.gz && \
+    tar -zxvf geckodriver.tar.gz -C /usr/bin && \
+    chmod +x /usr/bin/geckodriver && \
+    rm -rf geckodriver.tar.gz /var/lib/apt/lists/*
 
 ENV VIRTUAL_ENV=/app/.venv \
     PATH="/app/.venv/bin:$PATH" \
