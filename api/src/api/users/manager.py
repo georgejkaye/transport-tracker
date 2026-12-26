@@ -10,7 +10,7 @@ from psycopg import Connection
 from api.api.lifespan import get_db_connection, get_email_manager
 from api.db.functions.users.update import update_user_last_verify_request
 from api.users.db import FastApiUser, get_user_db
-from api.utils.emails import EmailManager
+from api.utils.emails.manager import EmailManager
 from api.utils.environment import (
     get_int_env_variable,
     get_mandatory_env_variable,
