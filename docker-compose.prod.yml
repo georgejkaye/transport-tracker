@@ -29,7 +29,7 @@ services:
       - "${INTERNAL_API_PORT:-8000}:8000"
     environment:
       API_ENV: prod
-      API_PORT: ${API_PORT}
+      INTERNAL_API_PORT: ${INTERNAL_API_PORT}
 
       DB_HOST: ${DB_HOST}
       DB_NAME: ${DB_NAME}
@@ -62,7 +62,7 @@ services:
       - smtp_secret
     healthcheck:
       test:
-        ["CMD-SHELL", "curl --fail http://localhost:$$API_PORT/hc || exit 1"]
+        ["CMD-SHELL", "curl --fail http://localhost:$$INTERNAL_API_PORT/hc || exit 1"]
       interval: 1s
       timeout: 1s
       retries: 60
