@@ -83,3 +83,38 @@ SELECT
 FROM transport_user
 WHERE user_id = p_user_id;
 $$;
+
+CREATE OR REPLACE FUNCTION select_user_home_stats_by_user_id (
+    p_user_id INTEGER_NOTNULL
+)
+RETURNS SETOF transport_user_home_stats
+LANGUAGE sql
+AS
+$$
+SELECT
+    p_user_id AS user_id,
+    (
+        SELECT LEAST(
+            (
+                SELECT MIN(board_datetime)
+                FROM transport_user_train_leg_summary_view
+                WHERE user_id = p_user_id
+            ),
+            (
+                SELECT MIN(board_datetime)
+                FROM transport_user_bus_leg_summary_view
+                WHERE user_id = p_user_id
+            )
+        )
+    ) AS first_recording,
+    (
+        SELECT COUNT(*)
+        FROM transport_user_train_leg
+        WHERE user_id = p_user_id
+    ) AS train_count,
+    (
+        SELECT COUNT(*)
+        FROM transport_user_bus_leg
+        WHERE user_id = p_user_id
+    ) AS bus_count;
+$$;
