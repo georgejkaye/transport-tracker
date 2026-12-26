@@ -12,6 +12,7 @@ DROP DOMAIN IF EXISTS transport_user_train_class_all_stats_notnull CASCADE;
 DROP DOMAIN IF EXISTS transport_user_train_class_year_stats_notnull CASCADE;
 DROP DOMAIN IF EXISTS transport_user_details_train_year_out_data_notnull CASCADE;
 DROP DOMAIN IF EXISTS transport_user_details_out_data_notnull CASCADE;
+DROP DOMAIN IF EXISTS transport_user_home_stats_notnull CASCADE;
 
 DROP TYPE IF EXISTS transport_user_details CASCADE;
 DROP TYPE IF EXISTS transport_user_summary CASCADE;
@@ -40,6 +41,7 @@ DROP TYPE IF EXISTS transport_user_train_class_year_stats CASCADE;
 DROP TYPE IF EXISTS transport_user_train_class_overall_stats CASCADE;
 DROP TYPE IF EXISTS transport_user_details_train_year_out_data CASCADE;
 DROP TYPE IF EXISTS transport_user_details_out_data CASCADE;
+DROP TYPE IF EXISTS transport_user_home_stats CASCADE;
 
 CREATE TYPE transport_user_details AS (
     user_id INTEGER_NOTNULL,
@@ -300,3 +302,13 @@ CREATE TYPE transport_user_details_out_data AS (
 
 CREATE DOMAIN transport_user_details_out_data_notnull
 AS transport_user_details_out_data NOT NULL;
+
+CREATE TYPE transport_user_home_stats AS (
+    user_id INTEGER_NOTNULL,
+    first_recording TIMESTAMP WITH TIME ZONE,
+    train_count INTEGER_NOTNULL,
+    bus_count INTEGER_NOTNULL
+);
+
+CREATE DOMAIN transport_user_home_stats_notnull
+AS transport_user_home_stats NOT NULL;
