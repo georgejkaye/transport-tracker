@@ -60,6 +60,7 @@ services:
       - remote_db_secret
       - rtt_refresh_secret
       - user_secret
+      - smtp_secret
     healthcheck:
       test:
         ["CMD-SHELL", "curl --fail http://localhost:$$API_PORT/hc || exit 1"]
@@ -102,3 +103,5 @@ secrets:
     file: rtt_refresh.secret
   user_secret:
     file: user.secret
+  smtp_secret:
+    file: smtp.secret
