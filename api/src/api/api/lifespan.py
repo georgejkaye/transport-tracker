@@ -187,7 +187,7 @@ def _initialise_rtt_client() -> RttApiClientInterface:
 
 def _generate_openapi_json(app: FastAPI) -> Optional[dict[str, Any]]:
     openapi_output = get_env_variable("OPENAPI_OUTPUT")
-    if openapi_output is None or openapi_output != "":
+    if openapi_output is None or openapi_output == "":
         print("Skipping openapi json generation")
         return None
     openapi_json_path = Path(openapi_output)
