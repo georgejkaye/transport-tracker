@@ -86,8 +86,6 @@ services:
         - user_secret
     ports:
       - "${INTERNAL_CLIENT_PORT:-3000}:3000"
-    environment:
-      API_URL: ${API_PROTOCOL}://${API_HOST}
     networks:
       - internal
 
