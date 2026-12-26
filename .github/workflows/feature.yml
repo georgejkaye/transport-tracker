@@ -24,6 +24,9 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
       - name: Install GitVersion
         uses: gittools/actions/gitversion/setup@v4.7.0
         with:
@@ -77,10 +80,23 @@ jobs:
         run: |
           EXIT_CODE=0
 
-          docker compose up --build --wait || EXIT_CODE=$?
+          docker compose config | docker buildx bake \
+            -f - \
+            --set "db_setup.cache-from=type=gha,scope=db_setup" \
+            --set "db_setup.cache-to=type=gha,mode=max,scope=db_setup" \
+            --set "db.cache-from=type=gha,scope=db" \
+            --set "db.cache-to=type=gha,mode=max,scope=db" \
+            --set "db_migrate.cache-from=type=gha,scope=db_migrate" \
+            --set "db_migrate.cache-to=type=gha,mode=max,scope=db_migrate" \
+            --set "api.cache-from=type=gha,scope=api" \
+            --set "api.cache-to=type=gha,mode=max,scope=api" \
+            --set "client.cache-from=type=gha,scope=client" \
+            --set "client.cache-to=type=gha,mode=max,scope=client" \
+            --load && \
+          docker compose up -d --no-build --wait || EXIT_CODE=$?
 
           docker compose logs --no-color
-          docker compose down  -v
+          docker compose down -v
           exit $EXIT_CODE
 
       - name: Remove CI secret files
