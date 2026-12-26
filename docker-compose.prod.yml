@@ -2,7 +2,6 @@ networks:
   internal:
     external: false
 services:
-
   db_migrate:
     build:
       context: db
@@ -44,7 +43,7 @@ services:
       USER_SECRET_FILE: /run/secrets/user_secret
 
       FROM_EMAIL: ${FROM_EMAIL}
-      SMTP_SERVER: ${SMTP_SERVER}
+      SMTP_HOST: ${SMTP_HOST}
       SMTP_PORT: ${SMTP_PORT:-587}
       SMTP_USER: ${SMTP_USER}
       SMTP_PASSWORD_FILE: /run/secrets/smtp_secret
@@ -60,6 +59,7 @@ services:
       - remote_db_secret
       - rtt_refresh_secret
       - user_secret
+      - smtp_secret
     healthcheck:
       test:
         ["CMD-SHELL", "curl --fail http://localhost:$$API_PORT/hc || exit 1"]
@@ -102,3 +102,5 @@ secrets:
     file: rtt_refresh.secret
   user_secret:
     file: user.secret
+  smtp_secret:
+    file: smtp.secret
