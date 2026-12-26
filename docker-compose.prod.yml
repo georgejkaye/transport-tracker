@@ -48,6 +48,10 @@ services:
       SMTP_PORT: ${SMTP_PORT:-587}
       SMTP_USER: ${SMTP_USER}
       SMTP_PASSWORD_FILE: /run/secrets/smtp_secret
+
+      CLIENT_PROTOCOL: ${API_PROTOCOL}
+      CLIENT_HOST: ${CLIENT_HOST}
+      CLIENT_PORT: ${CLIENT_PORT}
     volumes:
       - ${DATA_DIR}:/app/data
     networks:
