@@ -2,7 +2,8 @@ from collections.abc import AsyncGenerator
 from datetime import datetime
 from typing import Optional
 
-from fastapi import Depends, Request
+from api.utils.result import Failure, Success
+from fastapi import Depends, HTTPException, Request
 from fastapi_users import BaseUserManager, IntegerIDMixin
 from fastapi_users.db import BaseUserDatabase
 from psycopg import Connection
@@ -80,7 +81,11 @@ class UserManager(IntegerIDMixin, BaseUserManager[FastApiUser, int]):
         message = self.email_manager.write_email(
             "Verify your account", user.email, body
         )
-        self.email_manager.send_email(message)
+        match self.email_manager.send_email(message):
+            case Failure(_):
+                raise HTTPException(500)
+            case Success(_):
+                pass
 
     def send_forgot_password_email(self, user: FastApiUser, token: str) -> None:
         body = self.email_manager.write_email_template(
@@ -90,7 +95,11 @@ class UserManager(IntegerIDMixin, BaseUserManager[FastApiUser, int]):
         message = self.email_manager.write_email(
             "Password reset request", user.email, body
         )
-        self.email_manager.send_email(message)
+        match self.email_manager.send_email(message):
+            case Failure(_):
+                raise HTTPException(500)
+            case Success(_):
+                pass
 
     def _get_client_url(self, path: str) -> str:
         base_origin = f"{self.client_protocol}://{self.client_host}"
