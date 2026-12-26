@@ -6,6 +6,9 @@ from typing import Any, Optional
 
 from jinja2 import Environment, PackageLoader, Template, select_autoescape
 
+from api.utils.emails.classes import SmtpConnectionDetails
+from api.utils.result import Failure, Result, Success
+
 
 class EmailManager:
 
@@ -13,17 +16,11 @@ class EmailManager:
 
     def __init__(
         self,
-        smtp_server: Optional[str],
-        smtp_port: Optional[int],
-        smtp_user: Optional[str],
-        smtp_password: Optional[str],
-        from_email: Optional[str],
+        smtp: Optional[SmtpConnectionDetails],
+        from_email: str,
         from_display_name: Optional[str],
     ):
-        self.smtp_server = smtp_server
-        self.smtp_port = smtp_port
-        self.smtp_user = smtp_user
-        self.smtp_password = smtp_password
+        self.smtp = smtp
         self.from_email = from_email
         self.from_display_name = from_display_name
 
@@ -41,8 +38,6 @@ class EmailManager:
     def write_email(
         self, subject: str, to_email: str, body: str
     ) -> MIMEMultipart:
-        if self.from_email is None:
-            raise RuntimeError("Sender email not configured")
         message = MIMEMultipart("mixed")
         message["Subject"] = f"{self.subject_prefix} {subject}"
         message["From"] = formataddr((self.from_display_name, self.from_email))
@@ -51,27 +46,24 @@ class EmailManager:
         message.attach(MIMEText(body))
         return message
 
-    def send_email(self, message: MIMEMultipart) -> None:
-        if (
-            self.smtp_server is None
-            or self.smtp_port is None
-            or self.smtp_user is None
-            or self.smtp_password is None
-        ):
+    def send_email(self, message: MIMEMultipart) -> Result[None, str]:
+        message_string = message.as_string()
+        if self.smtp is None:
             print(
-                f"No SMTP server configured, would have sent:\n{message.as_string()}"
+                f"No SMTP connection configured, would have sent:\n{message_string}"
             )
-            return
-        if self.from_email is None:
-            raise RuntimeError("Sender email not configured")
-        conn = smtplib.SMTP(self.smtp_server, self.smtp_port)
+            return Failure("No SMTP connection configured")
+        conn = smtplib.SMTP(self.smtp.host, self.smtp.port)
         conn.starttls()
         conn.set_debuglevel(False)
-        conn.login(self.smtp_user, self.smtp_password)
+        conn.login(self.smtp.user, self.smtp.password)
         try:
             conn.sendmail(self.from_email, message["To"], message.as_string())
+        except Exception as e:
+            return Failure(repr(e))
         finally:
             conn.close()
+        return Success(None)
 
     def _render_template(self, template: Template, args: dict[str, Any]) -> str:
         return template.render(args)
