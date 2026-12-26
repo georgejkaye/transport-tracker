@@ -2,7 +2,6 @@ networks:
   internal:
     external: false
 services:
-
   db_migrate:
     build:
       context: db
@@ -44,7 +43,7 @@ services:
       USER_SECRET_FILE: /run/secrets/user_secret
 
       FROM_EMAIL: ${FROM_EMAIL}
-      SMTP_SERVER: ${SMTP_SERVER}
+      SMTP_HOST: ${SMTP_HOST}
       SMTP_PORT: ${SMTP_PORT:-587}
       SMTP_USER: ${SMTP_USER}
       SMTP_PASSWORD_FILE: /run/secrets/smtp_secret

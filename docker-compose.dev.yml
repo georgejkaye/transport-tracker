@@ -36,7 +36,11 @@ services:
     networks:
       - internal
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -h localhost -d $${POSTGRES_DB} -U $${POSTGRES_USER}"]
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -h localhost -d $${POSTGRES_DB} -U $${POSTGRES_USER}",
+        ]
       interval: 1s
       timeout: 1s
       retries: 500
@@ -111,7 +115,7 @@ services:
       USER_SECRET_FILE: /run/secrets/user_secret
 
       FROM_EMAIL: ${FROM_EMAIL}
-      SMTP_SERVER: ${SMTP_SERVER}
+      SMTP_HOST: ${SMTP_HOST}
       SMTP_PORT: ${SMTP_PORT:-587}
       SMTP_USER: ${SMTP_USER}
       SMTP_PASSWORD_FILE: /run/secrets/smtp_secret
