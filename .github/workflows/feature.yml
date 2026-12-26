@@ -77,6 +77,7 @@ jobs:
       - name: Up docker containers
         env:
           COMPOSE_FILE: docker-compose.prod.yml:docker-compose.ci.yml
+          COMPOSE_PROJECT_NAME: ${{ github.event.repository.name }}
         run: |
           EXIT_CODE=0
 
