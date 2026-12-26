@@ -26,10 +26,10 @@ services:
         VERSION: ${VERSION:-0.0.1}
         POETRY_VERSION: ${POETRY_VERSION}
     ports:
-      - "${API_PORT}:${API_PORT}"
+      - "${INTERNAL_API_PORT:-8000}:8000"
     environment:
       API_ENV: prod
-      API_PORT: ${API_PORT}
+      INTERNAL_API_PORT: ${INTERNAL_API_PORT}
 
       DB_HOST: ${DB_HOST}
       DB_NAME: ${DB_NAME}
@@ -48,9 +48,9 @@ services:
       SMTP_USER: ${SMTP_USER}
       SMTP_PASSWORD_FILE: /run/secrets/smtp_secret
 
-      CLIENT_PROTOCOL: ${API_PROTOCOL}
-      CLIENT_HOST: ${CLIENT_HOST}
-      CLIENT_PORT: ${CLIENT_PORT}
+      PUBLIC_CLIENT_PROTOCOL: ${PUBLIC_CLIENT_PROTOCOL}
+      PUBLIC_CLIENT_HOST: ${PUBLIC_CLIENT_HOST}
+      PUBLIC_CLIENT_PORT: ${PUBLIC_CLIENT_PORT}
     volumes:
       - ${DATA_DIR}:/app/data
     networks:
@@ -62,7 +62,7 @@ services:
       - smtp_secret
     healthcheck:
       test:
-        ["CMD-SHELL", "curl --fail http://localhost:$$API_PORT/hc || exit 1"]
+        ["CMD-SHELL", "curl --fail http://localhost:8000/hc || exit 1"]
       interval: 1s
       timeout: 1s
       retries: 60
@@ -77,21 +77,15 @@ services:
       dockerfile: client/Dockerfile.prod
       args:
         VERSION: ${VERSION:-0.0.1}
-        CLIENT_PORT: ${CLIENT_PORT}
-        API_HOST: ${API_HOST}
-        API_PROTOCOL: ${API_PROTOCOL}
-        CLIENT_HOST: ${CLIENT_HOST}
-        CLIENT_PROTOCOL: ${API_PROTOCOL}
+        PUBLIC_API_HOST: ${PUBLIC_API_HOST}
+        PUBLIC_API_PROTOCOL: ${PUBLIC_API_PROTOCOL}
         MAPTILER_KEY: ${MAPTILER_KEY}
         POETRY_VERSION: ${POETRY_VERSION}
         USER_SECRET_FILE: /run/secrets/user_secret
       secrets:
         - user_secret
     ports:
-      - "${CLIENT_PORT}:${CLIENT_PORT}"
-    environment:
-      API_URL: ${API_PROTOCOL}://${API_HOST}
-      CLIENT_PORT: ${CLIENT_PORT}
+      - "${INTERNAL_CLIENT_PORT:-3000}:3000"
     networks:
       - internal
 
