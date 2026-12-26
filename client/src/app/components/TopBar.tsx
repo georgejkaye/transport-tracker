@@ -24,7 +24,7 @@ const TopBar = () => {
                     className="whitespace-nowrap rounded border border-white/50 px-2 py-2 text-xs text-white hover:bg-white/10 sm:px-3 sm:text-sm hover:cursor-pointer"
                     onClick={logOut}
                 >
-                    {user.display_name}
+                    Logout
                 </button>
             ) : (
                 <Link
