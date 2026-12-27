@@ -62,7 +62,7 @@ AND train_operator.operation_range @> p_run_date::date;
 $$;
 
 CREATE OR REPLACE FUNCTION select_train_operator_details_by_id (
-    p_operator_id TEXT_NOTNULL
+    p_operator_id INTEGER_NOTNULL
 )
 RETURNS SETOF train_operator_details
 LANGUAGE sql
