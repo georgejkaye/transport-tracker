@@ -483,5 +483,5 @@ if __name__ == "__main__":
     with connect_with_env() as conn:
         register_types(conn)
         bustimes_preload = (get_bustimes_url(), accept_bustimes_cookies)
-        with DriverManager(False, [bustimes_preload]) as driver:
+        with DriverManager(True, [bustimes_preload]) as driver:
             record_bus_leg(conn, driver)
