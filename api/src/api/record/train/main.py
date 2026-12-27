@@ -22,7 +22,7 @@ from api.data.train.clients.api import RttApiClient
 from api.data.train.clients.gbnr import RttGbnrClient
 from api.db.functions.insert.train.leg import insert_train_leg_fetchone
 from api.db.functions.select.train.operator import (
-    select_train_operator_by_operator_code_fetchone,
+    select_train_operator_details_by_code_fetchone,
 )
 from api.db.functions.select.train.station import (
     select_train_station_by_crs_fetchone,
@@ -204,7 +204,7 @@ class TrainRecorder:
         operator_code = service.get_operator().code
         if operator_code is None:
             return None
-        return select_train_operator_by_operator_code_fetchone(
+        return select_train_operator_details_by_code_fetchone(
             self.db_conn,
             operator_code,
             datetime.combine(service.get_run_date(), time(0, 0, 0)),
