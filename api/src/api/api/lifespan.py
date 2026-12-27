@@ -20,7 +20,7 @@ from api.data.bus.pages.bustimes import (
 from api.data.selenium.driver import DriverManager
 from api.data.train.clients.api import RttApiClient, RttApiClientInterface
 from api.db.functions.select.train.operator import (
-    select_train_operator_details_fetchall,
+    select_train_operator_summaries_fetchall,
 )
 from api.db.types.register import register_types
 from api.db.types.train.operator import (
@@ -145,7 +145,7 @@ def get_train_operator_brand_colour(
 def _initialise_train_operator_brand_lookup(
     conn: Connection,
 ) -> OperatorBrandLookup:
-    operator_details = select_train_operator_details_fetchall(conn)
+    operator_details = select_train_operator_summaries_fetchall(conn)
     operators: dict[int, TrainOperatorSummary] = {}
     brands: dict[int, TrainOperatorSummary] = {}
     for operator in operator_details:
