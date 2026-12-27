@@ -29,7 +29,7 @@ CREATE OR REPLACE FUNCTION select_train_operator_by_operator_code (
     p_operator_code TEXT_NOTNULL,
     p_run_date TIMESTAMP_NOTNULL
 )
-RETURNS SETOF train_operator_out_data
+RETURNS SETOF train_operator_details
 LANGUAGE sql
 AS
 $$
@@ -62,7 +62,7 @@ AND train_operator.operation_range @> p_run_date::date;
 $$;
 
 CREATE OR REPLACE FUNCTION select_train_operator_details ()
-RETURNS SETOF train_operator_details_out_data
+RETURNS SETOF train_operator_summary
 LANGUAGE sql
 AS
 $$
