@@ -1,7 +1,7 @@
 DROP FUNCTION IF EXISTS select_train_operator_id_by_name;
 DROP FUNCTION IF EXISTS select_brands_by_operator_code;
 DROP FUNCTION IF EXISTS select_train_operator_details_by_code;
-DROP FUNCTION IF EXISTS select_train_operator_details;
+DROP FUNCTION IF EXISTS select_train_operator_summaries;
 
 CREATE OR REPLACE FUNCTION select_brands_by_operator_code (
     p_operator_code TEXT_NOTNULL,
@@ -95,7 +95,7 @@ ON train_operator.train_operator_id = train_brand_array.train_operator_id
 WHERE train_operator.train_operator_id = p_operator_id;
 $$;
 
-CREATE OR REPLACE FUNCTION select_train_operator_details ()
+CREATE OR REPLACE FUNCTION select_train_operator_summaries ()
 RETURNS SETOF train_operator_summary
 LANGUAGE sql
 AS
