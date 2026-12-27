@@ -21,16 +21,12 @@ from api.data.selenium.driver import DriverManager
 from api.data.train.clients.api import RttApiClient, RttApiClientInterface
 from api.db.functions.select.train.operator import (
     select_train_brand_colours_fetchall,
-    select_train_brand_summaries_fetchall,
     select_train_operator_colours_fetchall,
-    select_train_operator_summaries_fetchall,
 )
 from api.db.types.register import register_types
 from api.db.types.train.operator import (
     TrainBrandColours,
-    TrainBrandSummary,
     TrainOperatorColours,
-    TrainOperatorSummary,
 )
 from api.network.libraries.networkx import load_osmnx_graphml
 from api.utils.emails.manager import EmailManager
