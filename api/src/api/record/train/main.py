@@ -22,7 +22,7 @@ from api.data.train.clients.api import RttApiClient
 from api.data.train.clients.gbnr import RttGbnrClient
 from api.db.functions.insert.train.leg import insert_train_leg_fetchone
 from api.db.functions.select.train.operator import (
-    select_train_operator_by_operator_code_fetchone,
+    select_train_operator_details_by_code_fetchone,
 )
 from api.db.functions.select.train.station import (
     select_train_station_by_crs_fetchone,
@@ -42,7 +42,7 @@ from api.db.types.train.leg import (
     TrainLegServiceInData,
     TrainLegStockSegmentInData,
 )
-from api.db.types.train.operator import TrainBrandOutData, TrainOperatorOutData
+from api.db.types.train.operator import TrainBrandOutData, TrainOperatorDetails
 from api.db.types.train.station import TrainStationOutData
 from api.record.classes import StockSegment
 from api.record.train.stock import get_next_segment_stock
@@ -200,18 +200,18 @@ class TrainRecorder:
 
     def _get_operator_from_service(
         self, service: RttGbnrServiceData
-    ) -> Optional[TrainOperatorOutData]:
+    ) -> Optional[TrainOperatorDetails]:
         operator_code = service.get_operator().code
         if operator_code is None:
             return None
-        return select_train_operator_by_operator_code_fetchone(
+        return select_train_operator_details_by_code_fetchone(
             self.db_conn,
             operator_code,
             datetime.combine(service.get_run_date(), time(0, 0, 0)),
         )
 
     def _get_brand_from_input(
-        self, service: RttGbnrServiceData, operator: TrainOperatorOutData
+        self, service: RttGbnrServiceData, operator: TrainOperatorDetails
     ) -> Optional[TrainBrandOutData]:
         if len(operator.operator_brands) == 0:
             return None
@@ -234,7 +234,7 @@ class TrainRecorder:
         self,
         calls: list[TrainLegCallInData],
         service: RttGbnrServiceData,
-        operator: TrainOperatorOutData,
+        operator: TrainOperatorDetails,
         brand: Optional[TrainBrandOutData],
         stock_number: int = 0,
     ) -> list[StockSegment]:
@@ -576,7 +576,7 @@ class TrainRecorder:
     def _get_train_leg_service_from_rtt_service(
         self,
         service: RttGbnrServiceData,
-        operator: TrainOperatorOutData,
+        operator: TrainOperatorDetails,
         brand: Optional[TrainBrandOutData],
     ) -> TrainLegServiceInData:
         return TrainLegServiceInData(
@@ -676,7 +676,7 @@ class TrainRecorder:
     def _get_train_in_data_from_rtt_services(
         self,
         services: list[RttGbnrServiceData],
-        operator: TrainOperatorOutData,
+        operator: TrainOperatorDetails,
         brand: Optional[TrainBrandOutData],
     ) -> tuple[
         list[TrainLegServiceInData],

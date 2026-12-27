@@ -1,15 +1,15 @@
 DROP DOMAIN IF EXISTS train_brand_out_data_notnull CASCADE;
-DROP DOMAIN IF EXISTS train_operator_out_data_notnull CASCADE;
-DROP DOMAIN IF EXISTS train_operator_details_out_data_notnull CASCADE;
+DROP DOMAIN IF EXISTS train_operator_details_notnull CASCADE;
 DROP DOMAIN IF EXISTS train_operator_summary_notnull CASCADE;
 DROP DOMAIN IF EXISTS train_brand_summary_notnull CASCADE;
 
 DROP TYPE IF EXISTS train_brand_out_data CASCADE;
-DROP TYPE IF EXISTS train_operator_out_data CASCADE;
-DROP TYPE IF EXISTS train_operator_details_out_data CASCADE;
+DROP TYPE IF EXISTS train_operator_details CASCADE;
 DROP TYPE IF EXISTS train_operator_summary CASCADE;
 DROP TYPE IF EXISTS train_brand_summary CASCADE;
 DROP TYPE IF EXISTS train_operator_or_brand_id CASCADE;
+DROP TYPE IF EXISTS train_brand_colours CASCADE;
+DROP TYPE IF EXISTS train_operator_colours CASCADE;
 
 CREATE TYPE train_brand_out_data AS (
     brand_id INTEGER_NOTNULL,
@@ -22,7 +22,7 @@ CREATE TYPE train_brand_out_data AS (
 CREATE DOMAIN train_brand_out_data_notnull
 AS train_brand_out_data NOT NULL;
 
-CREATE TYPE train_operator_out_data AS (
+CREATE TYPE train_operator_details AS (
     operator_id INTEGER_NOTNULL,
     operator_code TEXT_NOTNULL,
     operator_name TEXT_NOTNULL,
@@ -32,20 +32,8 @@ CREATE TYPE train_operator_out_data AS (
     operator_brands train_brand_out_data_notnull[]
 );
 
-CREATE DOMAIN train_operator_out_data_notnull
-AS train_operator_out_data NOT NULL;
-
-CREATE TYPE train_operator_details_out_data AS (
-    train_operator_id INTEGER_NOTNULL,
-    is_brand BOOLEAN_NOTNULL,
-    code TEXT_NOTNULL,
-    name TEXT_NOTNULL,
-    bg_colour TEXT,
-    fg_colour TEXT
-);
-
-CREATE DOMAIN train_operator_details_out_data_notnull
-AS train_operator_details_out_data NOT NULL;
+CREATE DOMAIN train_operator_details_notnull
+AS train_operator_details NOT NULL;
 
 CREATE TYPE train_operator_summary AS (
     train_operator_id INTEGER_NOTNULL,
@@ -68,4 +56,16 @@ AS train_brand_summary NOT NULL;
 CREATE TYPE train_operator_or_brand_id AS (
     operator_or_brand_id INTEGER_NOTNULL,
     is_brand BOOLEAN_NOTNULL
+);
+
+CREATE TYPE train_operator_colours AS (
+    train_operator_id INTEGER_NOTNULL,
+    bg_colour TEXT,
+    fg_colour TEXT
+);
+
+CREATE TYPE train_brand_colours AS (
+    train_brand_id INTEGER_NOTNULL,
+    bg_colour TEXT,
+    fg_colour TEXT
 );
