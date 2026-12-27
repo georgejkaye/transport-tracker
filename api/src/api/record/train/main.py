@@ -42,7 +42,7 @@ from api.db.types.train.leg import (
     TrainLegServiceInData,
     TrainLegStockSegmentInData,
 )
-from api.db.types.train.operator import TrainBrandOutData, TrainOperatorOutData
+from api.db.types.train.operator import TrainBrandOutData, TrainOperatorDetails
 from api.db.types.train.station import TrainStationOutData
 from api.record.classes import StockSegment
 from api.record.train.stock import get_next_segment_stock
@@ -200,7 +200,7 @@ class TrainRecorder:
 
     def _get_operator_from_service(
         self, service: RttGbnrServiceData
-    ) -> Optional[TrainOperatorOutData]:
+    ) -> Optional[TrainOperatorDetails]:
         operator_code = service.get_operator().code
         if operator_code is None:
             return None
@@ -211,7 +211,7 @@ class TrainRecorder:
         )
 
     def _get_brand_from_input(
-        self, service: RttGbnrServiceData, operator: TrainOperatorOutData
+        self, service: RttGbnrServiceData, operator: TrainOperatorDetails
     ) -> Optional[TrainBrandOutData]:
         if len(operator.operator_brands) == 0:
             return None
@@ -234,7 +234,7 @@ class TrainRecorder:
         self,
         calls: list[TrainLegCallInData],
         service: RttGbnrServiceData,
-        operator: TrainOperatorOutData,
+        operator: TrainOperatorDetails,
         brand: Optional[TrainBrandOutData],
         stock_number: int = 0,
     ) -> list[StockSegment]:
@@ -576,7 +576,7 @@ class TrainRecorder:
     def _get_train_leg_service_from_rtt_service(
         self,
         service: RttGbnrServiceData,
-        operator: TrainOperatorOutData,
+        operator: TrainOperatorDetails,
         brand: Optional[TrainBrandOutData],
     ) -> TrainLegServiceInData:
         return TrainLegServiceInData(
@@ -676,7 +676,7 @@ class TrainRecorder:
     def _get_train_in_data_from_rtt_services(
         self,
         services: list[RttGbnrServiceData],
-        operator: TrainOperatorOutData,
+        operator: TrainOperatorDetails,
         brand: Optional[TrainBrandOutData],
     ) -> tuple[
         list[TrainLegServiceInData],
