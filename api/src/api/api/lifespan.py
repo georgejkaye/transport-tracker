@@ -146,13 +146,13 @@ def _initialise_train_operator_brand_lookup(
     conn: Connection,
 ) -> OperatorBrandLookup:
     operator_details = select_train_operator_summaries_fetchall(conn)
+    brand_details = select_train_brand_summaries_fetchall(conn)
     operators: dict[int, TrainOperatorSummary] = {}
     brands: dict[int, TrainOperatorSummary] = {}
     for operator in operator_details:
-        if operator.is_brand:
-            brands[operator.train_operator_id] = operator
-        else:
-            operators[operator.train_operator_id] = operator
+        operators[operator.train_operator_id] = operator
+    for brand in brand_details:
+        brand[brand.train_brand_id] = brand
     return OperatorBrandLookup(operators, brands)
 
 

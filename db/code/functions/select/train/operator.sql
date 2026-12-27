@@ -102,19 +102,19 @@ AS
 $$
 SELECT
     train_operator.train_operator_id,
-    FALSE,
     train_operator.operator_code,
-    train_operator.operator_name,
-    train_operator.bg_colour,
-    train_operator.fg_colour
-FROM train_operator
-UNION
+    train_operator.operator_name
+FROM train_operator;
+$$;
+
+CREATE OR REPLACE FUNCTION select_train_brand_summaries ()
+RETURNS SETOF train_brand_summary
+LANGUAGE sql
+AS
+$$
 SELECT
     train_brand.train_brand_id,
-    TRUE,
     train_brand.brand_code,
-    train_brand.brand_name,
-    train_brand.bg_colour,
-    train_brand.fg_colour
+    train_brand.brand_name
 FROM train_brand;
 $$;
