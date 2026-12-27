@@ -1,8 +1,8 @@
 from typing import Optional
 
 from api.db.types.train.stock import (
-    TrainStockOutData,
-    TrainStockSubclassOutData,
+    TrainClassWithSubclassesSummary,
+    TrainOptionalSubclassSummary,
 )
 from api.record.classes import StockReport, StockSegment
 from api.utils.interactive.classes import PickMultiple, PickSingle, PickUnknown
@@ -15,7 +15,7 @@ from api.utils.interactive.input import (
 
 
 def get_next_segment_stock(
-    stock_list: list[TrainStockOutData],
+    stock_list: list[TrainClassWithSubclassesSummary],
     previous_stock_segment: Optional[StockSegment],
 ) -> list[StockReport]:
     previous_stock = _get_stock_from_previous_stock_segment(
@@ -65,7 +65,9 @@ def _string_of_stock_report(report: StockReport) -> str:
     return f"Class {report.class_no}/{report.subclass_no}"
 
 
-def _get_new_stock(stock_list: list[TrainStockOutData]) -> list[StockReport]:
+def _get_new_stock(
+    stock_list: list[TrainClassWithSubclassesSummary],
+) -> list[StockReport]:
     number_of_units = get_int_from_input("Number of new units")
     if number_of_units is None:
         return []
@@ -80,8 +82,8 @@ def _get_new_stock(stock_list: list[TrainStockOutData]) -> list[StockReport]:
 
 
 def _get_unit_class_from_input(
-    operator_stock: list[TrainStockOutData],
-) -> Optional[PickUnknown | PickSingle[TrainStockOutData]]:
+    operator_stock: list[TrainClassWithSubclassesSummary],
+) -> Optional[PickUnknown | PickSingle[TrainClassWithSubclassesSummary]]:
     chosen_class = get_choice_from_input(
         "Class number",
         _sort_by_classes(operator_stock),
@@ -100,14 +102,14 @@ def _get_unit_class_from_input(
 
 
 def _get_unit_subclass_from_input(
-    stock: TrainStockOutData,
-) -> Optional[PickUnknown | PickSingle[TrainStockSubclassOutData]]:
-    if len(stock.stock_subclasses) == 1:
-        return PickSingle(stock.stock_subclasses[0])
+    stock: TrainClassWithSubclassesSummary,
+) -> Optional[PickUnknown | PickSingle[TrainOptionalSubclassSummary]]:
+    if len(stock.subclasses) == 1:
+        return PickSingle(stock.subclasses[0])
     else:
         chosen_subclass = get_choice_from_input(
             "Subclass no",
-            _sort_by_subclasses(stock.stock_subclasses),
+            _sort_by_subclasses(stock.subclasses),
             unknown=True,
             cancel=False,
             display=lambda c: _string_of_class_and_subclass(stock, c),
@@ -124,21 +126,21 @@ def _get_unit_subclass_from_input(
 
 
 def _get_unit_no_from_input(
-    stock_class: TrainStockOutData,
+    stock_class: TrainClassWithSubclassesSummary,
 ) -> Optional[int]:
     while True:
         unit_no_opt = get_int_from_input(
             "Stock number",
-            lower=stock_class.stock_class * 1000,
-            upper=stock_class.stock_class * 1000 + 999,
+            lower=stock_class.class_no * 1000,
+            upper=stock_class.class_no * 1000 + 999,
             unknown=True,
         )
         return unit_no_opt
 
 
 def _get_unit_cars_from_input(
-    stock_class: TrainStockOutData,
-    stock_subclass: TrainStockSubclassOutData,
+    stock_class: TrainClassWithSubclassesSummary,
+    stock_subclass: TrainOptionalSubclassSummary,
 ) -> PickUnknown | PickSingle[int] | None:
     if len(stock_subclass.stock_cars) == 1:
         print_information(
@@ -163,47 +165,45 @@ def _get_unit_cars_from_input(
 
 
 def _sort_by_classes(
-    stock: list[TrainStockOutData],
-) -> list[TrainStockOutData]:
-    return sorted(stock, key=lambda x: x.stock_class)
+    stock: list[TrainClassWithSubclassesSummary],
+) -> list[TrainClassWithSubclassesSummary]:
+    return sorted(stock, key=lambda x: x.class_no)
 
 
 def _sort_by_subclasses(
-    stock: list[TrainStockSubclassOutData],
-) -> list[TrainStockSubclassOutData]:
+    stock: list[TrainOptionalSubclassSummary],
+) -> list[TrainOptionalSubclassSummary]:
     return sorted(
         stock,
-        key=lambda c: (
-            c.stock_subclass if c.stock_subclass is not None else -1
-        ),
+        key=lambda c: (c.subclass_no if c.subclass_no is not None else -1),
     )
 
 
-def _string_of_class(stock_class: TrainStockOutData) -> str:
-    string = f"Class {stock_class.stock_class}"
-    if stock_class.stock_class_name is not None:
-        string = f"{string} ({stock_class.stock_class_name})"
+def _string_of_class(stock_class: TrainClassWithSubclassesSummary) -> str:
+    string = f"Class {stock_class.class_no}"
+    if stock_class.name is not None:
+        string = f"{string} ({stock_class.name})"
     return string
 
 
 def _string_of_class_and_subclass(
-    stock: TrainStockOutData,
-    subclass: TrainStockSubclassOutData,
+    stock: TrainClassWithSubclassesSummary,
+    subclass: TrainOptionalSubclassSummary,
     name: bool = True,
 ) -> str:
-    string = f"Class {stock.stock_class}"
-    if subclass.stock_subclass is not None:
-        string = f"{string}/{subclass.stock_subclass}"
+    string = f"Class {stock.class_no}"
+    if subclass.subclass_no is not None:
+        string = f"{string}/{subclass.subclass_no}"
     if name:
-        if subclass.stock_subclass_name is not None:
-            string = f"{string} ({subclass.stock_subclass_name})"
-        elif stock.stock_class_name is not None:
-            string = f"{string} ({stock.stock_class_name})"
+        if subclass.name is not None:
+            string = f"{string} ({subclass.name})"
+        elif stock.name is not None:
+            string = f"{string} ({stock.name})"
     return string
 
 
 def _get_unit_report_from_input(
-    stock_list: list[TrainStockOutData],
+    stock_list: list[TrainClassWithSubclassesSummary],
 ) -> Optional[StockReport]:
     stock_class_input = _get_unit_class_from_input(stock_list)
     stock_data = _get_stock_data(stock_class_input)
@@ -211,9 +211,9 @@ def _get_unit_report_from_input(
     stock_unit_no = _get_stock_no(stock_data, stock_subclass_data)
     stock_cars = _get_stock_cars(stock_data, stock_subclass_data)
     return StockReport(
-        stock_data.stock_class if stock_data is not None else None,
+        stock_data.class_no if stock_data is not None else None,
         (
-            stock_subclass_data.stock_subclass
+            stock_subclass_data.subclass_no
             if stock_subclass_data is not None
             else None
         ),
@@ -223,8 +223,10 @@ def _get_unit_report_from_input(
 
 
 def _get_stock_data(
-    stock_class_input: Optional[PickUnknown | PickSingle[TrainStockOutData]],
-) -> Optional[TrainStockOutData]:
+    stock_class_input: Optional[
+        PickUnknown | PickSingle[TrainClassWithSubclassesSummary]
+    ],
+) -> Optional[TrainClassWithSubclassesSummary]:
     match stock_class_input:
         case PickSingle(stock_class_choice):
             return stock_class_choice
@@ -233,8 +235,8 @@ def _get_stock_data(
 
 
 def _get_stock_subclass_data(
-    stock_data: Optional[TrainStockOutData],
-) -> Optional[TrainStockSubclassOutData]:
+    stock_data: Optional[TrainClassWithSubclassesSummary],
+) -> Optional[TrainOptionalSubclassSummary]:
     if stock_data is not None:
         stock_subclass_input = _get_unit_subclass_from_input(stock_data)
         match stock_subclass_input:
@@ -247,8 +249,8 @@ def _get_stock_subclass_data(
 
 
 def _get_stock_no(
-    stock_data: Optional[TrainStockOutData],
-    stock_subclass_data: Optional[TrainStockSubclassOutData],
+    stock_data: Optional[TrainClassWithSubclassesSummary],
+    stock_subclass_data: Optional[TrainOptionalSubclassSummary],
 ) -> Optional[int]:
     if stock_data is not None and stock_subclass_data is not None:
         return _get_unit_no_from_input(stock_data)
@@ -256,8 +258,8 @@ def _get_stock_no(
 
 
 def _get_stock_cars(
-    stock_data: Optional[TrainStockOutData],
-    stock_subclass_data: Optional[TrainStockSubclassOutData],
+    stock_data: Optional[TrainClassWithSubclassesSummary],
+    stock_subclass_data: Optional[TrainOptionalSubclassSummary],
 ) -> Optional[int]:
     if stock_data is not None and stock_subclass_data is not None:
         stock_cars_input = _get_unit_cars_from_input(
