@@ -119,3 +119,27 @@ SELECT
     train_brand.brand_name
 FROM train_brand;
 $$;
+
+CREATE OR REPLACE FUNCTION select_train_operator_colours ()
+RETURNS SETOF train_operator_colours
+LANGUAGE sql
+AS
+$$
+SELECT
+    train_operator.train_operator_id,
+    train_operator.bg_colour,
+    train_operator.fg_colour
+FROM train_operator;
+$$;
+
+CREATE OR REPLACE FUNCTION select_train_brand_colours ()
+RETURNS SETOF train_brand_colours
+LANGUAGE sql
+AS
+$$
+SELECT
+    train_brand.train_brand_id,
+    train_brand.bg_colour,
+    train_brand.fg_colour
+FROM train_brand;
+$$;

@@ -8,6 +8,8 @@ DROP TYPE IF EXISTS train_operator_details CASCADE;
 DROP TYPE IF EXISTS train_operator_summary CASCADE;
 DROP TYPE IF EXISTS train_brand_summary CASCADE;
 DROP TYPE IF EXISTS train_operator_or_brand_id CASCADE;
+DROP TYPE IF EXISTS train_brand_colours CASCADE;
+DROP TYPE IF EXISTS train_operator_colours CASCADE;
 
 CREATE TYPE train_brand_out_data AS (
     brand_id INTEGER_NOTNULL,
@@ -54,4 +56,16 @@ AS train_brand_summary NOT NULL;
 CREATE TYPE train_operator_or_brand_id AS (
     operator_or_brand_id INTEGER_NOTNULL,
     is_brand BOOLEAN_NOTNULL
+);
+
+CREATE TYPE train_operator_colours AS (
+    train_operator_id INTEGER_NOTNULL,
+    bg_colour TEXT,
+    fg_colour TEXT
+);
+
+CREATE TYPE train_brand_colours AS (
+    train_brand_id INTEGER_NOTNULL,
+    bg_colour TEXT,
+    fg_colour TEXT
 );
