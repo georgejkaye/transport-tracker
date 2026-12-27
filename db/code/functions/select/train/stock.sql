@@ -63,3 +63,43 @@ GROUP BY
     tc.name
 ORDER BY tc.class_no ASC;
 $$;
+
+CREATE OR REPLACE FUNCTION select_train_operator_vehicles (
+    p_operator_id INTEGER_NOTNULL,
+    p_brand_id INTEGER,
+    p_run_date TIMESTAMP_NOTNULL
+)
+RETURNS SETOF train_vehicle_summary
+LANGUAGE sql
+STABLE
+AS
+$$
+SELECT
+    train_vehicle.train_vehicle_id,
+    train_vehicle.vehicle_no,
+    train_vehicle.name,
+    train_class.train_class_id,
+    train_class.class_no,
+    train_class.name,
+    train_subclass.train_subclass_id,
+    train_subclass.subclass_no,
+    train_subclass.name,
+    train_vehicle.cars
+FROM train_vehicle_operator
+INNER JOIN train_operator
+    ON train_vehicle_operator.train_operator_id = train_operator.train_operator_id
+INNER JOIN train_vehicle
+    ON train_vehicle_operator.train_vehicle_id = train_vehicle.train_vehicle_id
+INNER JOIN train_class
+    ON train_vehicle.train_class_id = train_class.train_class_id
+LEFT JOIN train_subclass
+    ON train_vehicle.train_subclass_id = train_subclass.train_subclass_id
+WHERE train_vehicle_operator.train_operator_id = p_operator_id
+  AND (
+      p_brand_id IS NULL
+      OR train_vehicle_operator.train_brand_id = p_brand_id
+  )
+  AND train_operator.operation_range @> p_run_date::date
+  AND train_vehicle_operator.dates @> p_run_date::date
+ORDER BY train_vehicle.vehicle_no ASC;
+$$;
