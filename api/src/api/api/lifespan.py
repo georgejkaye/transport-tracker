@@ -24,7 +24,7 @@ from api.db.functions.select.train.operator import (
 )
 from api.db.types.register import register_types
 from api.db.types.train.operator import (
-    TrainOperatorDetailsOutData,
+    TrainOperatorSummary,
 )
 from api.network.libraries.networkx import load_osmnx_graphml
 from api.utils.emails.manager import EmailManager
@@ -38,8 +38,8 @@ from api.utils.environment import (
 
 @dataclass
 class OperatorBrandLookup:
-    operators: dict[int, TrainOperatorDetailsOutData]
-    brands: dict[int, TrainOperatorDetailsOutData]
+    operators: dict[int, TrainOperatorSummary]
+    brands: dict[int, TrainOperatorSummary]
 
 
 conn: Optional[Connection] = None
@@ -146,8 +146,8 @@ def _initialise_train_operator_brand_lookup(
     conn: Connection,
 ) -> OperatorBrandLookup:
     operator_details = select_train_operator_details_fetchall(conn)
-    operators: dict[int, TrainOperatorDetailsOutData] = {}
-    brands: dict[int, TrainOperatorDetailsOutData] = {}
+    operators: dict[int, TrainOperatorSummary] = {}
+    brands: dict[int, TrainOperatorSummary] = {}
     for operator in operator_details:
         if operator.is_brand:
             brands[operator.train_operator_id] = operator
