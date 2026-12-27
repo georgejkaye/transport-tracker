@@ -20,6 +20,7 @@ from api.data.bus.pages.bustimes import (
 from api.data.selenium.driver import DriverManager
 from api.data.train.clients.api import RttApiClient, RttApiClientInterface
 from api.db.functions.select.train.operator import (
+    select_train_brand_summaries_fetchall,
     select_train_operator_summaries_fetchall,
 )
 from api.db.types.register import register_types
