@@ -2,6 +2,7 @@ DROP FUNCTION IF EXISTS select_train_operator_id_by_name;
 DROP FUNCTION IF EXISTS select_brands_by_operator_code;
 DROP FUNCTION IF EXISTS select_train_operator_details_by_code;
 DROP FUNCTION IF EXISTS select_train_operator_summaries;
+DROP FUNCTION IF EXISTS select_train_brand_summaries;
 
 CREATE OR REPLACE FUNCTION select_brands_by_operator_code (
     p_operator_code TEXT_NOTNULL,
