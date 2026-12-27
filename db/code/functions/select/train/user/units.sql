@@ -13,13 +13,13 @@ LANGUAGE sql
 STABLE
 AS
 $$
-SELECT COUNT(DISTINCT train_leg_stock_unit_summary_view.stock_number)
+SELECT COUNT(DISTINCT train_leg_stock_unit_summary_view.train_vehicle_id)
 FROM transport_user_train_leg
 INNER JOIN train_leg_stock_unit_summary_view
 ON transport_user_train_leg.train_leg_id
     = train_leg_stock_unit_summary_view.train_leg_id
 WHERE transport_user_train_leg.user_id = p_user_id
-AND train_leg_stock_unit_summary_view.stock_number IS NOT NULL
+AND train_leg_stock_unit_summary_view.train_vehicle_id IS NOT NULL
 AND (
     (p_start_datetime IS NULL AND p_end_datetime IS NULL)
     OR EXISTS (
@@ -53,10 +53,13 @@ STABLE
 AS
 $$
 SELECT
-    stock_number,
-    stock_class,
-    stock_subclass,
-    stock_cars,
+    train_vehicle_id,
+    vehicle_no,
+    train_class_id,
+    class_no,
+    train_subclass_id,
+    subclass_no,
+    cars,
     count,
     distance,
     duration
@@ -68,21 +71,27 @@ FROM (
                 CASE WHEN NOT p_descending THEN unit_count END ASC,
                 distance,
                 duration,
-                stock_number
+                vehicle_no
         ) AS rownum,
-        train_leg_unit_stock.stock_number,
-        train_leg_unit_stock.stock_class,
-        train_leg_unit_stock.stock_subclass,
-        train_leg_unit_stock.stock_cars,
+        train_leg_unit_stock.train_vehicle_id,
+        train_leg_unit_stock.vehicle_no,
+        train_leg_unit_stock.train_class_id,
+        train_leg_unit_stock.class_no,
+        train_leg_unit_stock.train_subclass_id,
+        train_leg_unit_stock.subclass_no,
+        train_leg_unit_stock.cars,
         train_leg_unit_stock.unit_count AS count,
         train_leg_unit_stock.distance,
         train_leg_unit_stock.duration
     FROM (
         SELECT
-            train_leg_stock_unit_summary_view.stock_number,
-            train_leg_stock_unit_summary_view.stock_class,
-            train_leg_stock_unit_summary_view.stock_subclass,
-            train_leg_stock_unit_summary_view.stock_cars,
+            train_leg_stock_unit_summary_view.train_vehicle_id,
+            train_leg_stock_unit_summary_view.vehicle_no,
+            train_leg_stock_unit_summary_view.train_class_id,
+            train_leg_stock_unit_summary_view.class_no,
+            train_leg_stock_unit_summary_view.train_subclass_id,
+            train_leg_stock_unit_summary_view.subclass_no,
+            train_leg_stock_unit_summary_view.cars,
             COUNT(*) AS unit_count,
             SUM(train_leg_stock_unit_summary_view.distance) AS distance,
             SUM(train_leg_stock_unit_summary_view.duration) AS duration
@@ -91,7 +100,7 @@ FROM (
         ON transport_user_train_leg.train_leg_id
             = train_leg_stock_unit_summary_view.train_leg_id
         WHERE transport_user_train_leg.user_id = p_user_id
-        AND train_leg_stock_unit_summary_view.stock_number IS NOT NULL
+        AND train_leg_stock_unit_summary_view.train_vehicle_id IS NOT NULL
         AND (
             (p_start_date IS NULL AND p_end_date IS NULL)
             OR EXISTS (
@@ -110,10 +119,13 @@ FROM (
             )
         )
         GROUP BY
-            train_leg_stock_unit_summary_view.stock_number,
-            train_leg_stock_unit_summary_view.stock_class,
-            train_leg_stock_unit_summary_view.stock_subclass,
-            train_leg_stock_unit_summary_view.stock_cars
+            train_leg_stock_unit_summary_view.train_vehicle_id,
+            train_leg_stock_unit_summary_view.vehicle_no,
+            train_leg_stock_unit_summary_view.train_class_id,
+            train_leg_stock_unit_summary_view.class_no,
+            train_leg_stock_unit_summary_view.train_subclass_id,
+            train_leg_stock_unit_summary_view.subclass_no,
+            train_leg_stock_unit_summary_view.cars
     ) train_leg_unit_stock
 )
 WHERE (p_first_row IS NULL OR rownum >= p_first_row)
@@ -126,7 +138,7 @@ ORDER BY
     CASE WHEN NOT p_descending THEN count END ASC,
     distance,
     duration,
-    stock_number
+    class_no
 $$;
 
 CREATE FUNCTION select_transport_user_train_unit_by_user_id_and_unit_no (
@@ -174,14 +186,17 @@ WITH user_legs AS (
     INNER JOIN train_leg_stock_unit_segment_view
     ON user_leg_ids.train_leg_id
         = train_leg_stock_unit_segment_view.train_leg_id
-    WHERE train_leg_stock_unit_segment_view.stock_number = p_unit_number
+    WHERE train_leg_stock_unit_segment_view.vehicle_no = p_unit_number
 ), unit_legs AS (
     SELECT
         train_leg_id,
-        stock_number,
-        stock_class,
-        stock_subclass,
-        stock_cars,
+        train_vehicle_id,
+        vehicle_no,
+        train_class_id,
+        class_no,
+        train_subclass_id,
+        subclass_no,
+        cars,
         ARRAY_AGG(
             (
                 stock_start_station,
@@ -198,17 +213,23 @@ WITH user_legs AS (
     FROM unit_segments
     GROUP BY
         train_leg_id,
-        stock_number,
-        stock_class,
-        stock_subclass,
-        stock_cars
+        train_vehicle_id,
+        vehicle_no,
+        train_class_id,
+        class_no,
+        train_subclass_id,
+        subclass_no,
+        cars
 ), unit_leg_details AS (
     SELECT
         user_legs.user_id,
-        unit_legs.stock_number,
-        unit_legs.stock_class,
-        unit_legs.stock_subclass,
-        unit_legs.stock_cars,
+        unit_legs.train_vehicle_id,
+        unit_legs.vehicle_no,
+        unit_legs.train_class_id,
+        unit_legs.class_no,
+        unit_legs.train_subclass_id,
+        unit_legs.subclass_no,
+        unit_legs.cars,
         user_legs.board_datetime,
         user_legs.train_leg_id,
         unit_legs.distance,
@@ -232,10 +253,13 @@ WITH user_legs AS (
         *,
         ROW_NUMBER() OVER (
             PARTITION BY
-                stock_number,
-                stock_class,
-                stock_subclass,
-                stock_cars
+                train_vehicle_id,
+                vehicle_no,
+                train_class_id,
+                class_no,
+                train_subclass_id,
+                subclass_no,
+                cars
             ORDER BY
                 CASE WHEN p_descending THEN board_datetime END DESC,
                 CASE WHEN NOT p_descending THEN board_datetime END ASC,
@@ -245,10 +269,13 @@ WITH user_legs AS (
     FROM unit_leg_details
 )
 SELECT
-    stock_number,
-    stock_class,
-    stock_subclass,
-    stock_cars,
+    train_vehicle_id,
+    vehicle_no,
+    train_class_id,
+    class_no,
+    train_subclass_id,
+    subclass_no,
+    cars,
     COUNT(*) AS unit_count,
     SUM(distance) AS distance,
     SUM(duration) AS duration,
@@ -263,10 +290,13 @@ SELECT
 FROM ranked_unit_legs
 GROUP BY
     user_id,
-    stock_number,
-    stock_class,
-    stock_subclass,
-    stock_cars;
+    train_vehicle_id,
+    vehicle_no,
+    train_class_id,
+    class_no,
+    train_subclass_id,
+    subclass_no,
+    cars;
 $$;
 
 CREATE FUNCTION select_transport_user_train_unit_stats_by_user_id (
@@ -282,10 +312,13 @@ SELECT
     COUNT(*) AS count
 FROM (
     SELECT
-        train_leg_stock_unit_summary_view.stock_number,
-        train_leg_stock_unit_summary_view.stock_class,
-        train_leg_stock_unit_summary_view.stock_subclass,
-        train_leg_stock_unit_summary_view.stock_cars,
+        train_leg_stock_unit_summary_view.train_vehicle_id,
+        train_leg_stock_unit_summary_view.vehicle_no,
+        train_leg_stock_unit_summary_view.train_class_id,
+        train_leg_stock_unit_summary_view.class_no,
+        train_leg_stock_unit_summary_view.train_subclass_id,
+        train_leg_stock_unit_summary_view.subclass_no,
+        train_leg_stock_unit_summary_view.cars,
         COUNT(train_leg_stock_unit_summary_view.*) AS count,
         SUM(train_leg_stock_unit_summary_view.distance) AS distance,
         SUM(train_leg_stock_unit_summary_view.duration) AS duration
@@ -307,10 +340,12 @@ FROM (
     )
     GROUP BY
         user_id,
-        -- TODO explicit stock unit table
-        train_leg_stock_unit_summary_view.stock_number,
-        train_leg_stock_unit_summary_view.stock_class,
-        train_leg_stock_unit_summary_view.stock_subclass,
-        train_leg_stock_unit_summary_view.stock_cars
+        train_leg_stock_unit_summary_view.train_vehicle_id,
+        train_leg_stock_unit_summary_view.vehicle_no,
+        train_leg_stock_unit_summary_view.train_class_id,
+        train_leg_stock_unit_summary_view.class_no,
+        train_leg_stock_unit_summary_view.train_subclass_id,
+        train_leg_stock_unit_summary_view.subclass_no,
+        train_leg_stock_unit_summary_view.cars
 ) train_leg_unit_stock
 $$;

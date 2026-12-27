@@ -31,9 +31,11 @@ CREATE DOMAIN transport_user_train_leg_unit_segment_out_data_notnull
 AS transport_user_train_leg_unit_segment_out_data NOT NULL;
 
 CREATE TYPE transport_user_train_class_leg_unit_out_data AS (
-    stock_number INTEGER,
-    stock_subclass INTEGER,
-    stock_cars INTEGER,
+    train_vehicle_id INTEGER,
+    vehicle_no INTEGER,
+    train_subclass_id INTEGER,
+    subclass_no INTEGER,
+    cars INTEGER,
     segments transport_user_train_leg_unit_segment_out_data_notnull[],
     duration INTERVAL,
     distance DECIMAL
@@ -59,6 +61,7 @@ AS transport_user_train_class_leg_out_data NOT NULL;
 
 
 CREATE TYPE transport_user_train_class_details AS (
+    train_class_id BIGINT_NOTNULL,
     class_no INTEGER_NOTNULL,
     class_name TEXT,
     class_count INTEGER_NOTNULL,
@@ -71,6 +74,7 @@ CREATE DOMAIN transport_user_train_class_details_notnull
 AS transport_user_train_class_details NOT NULL;
 
 CREATE TYPE transport_user_train_class_summary AS (
+    train_class_id INTEGER_NOTNULL,
     class_no INTEGER_NOTNULL,
     name TEXT,
     count INTEGER_NOTNULL,
@@ -94,22 +98,28 @@ CREATE TYPE transport_user_train_unit_leg_out_data AS (
 );
 
 CREATE TYPE transport_user_train_unit_details AS (
-    unit_number INTEGER_NOTNULL,
-    unit_class INTEGER_NOTNULL,
-    unit_subclass INTEGER,
-    unit_cars INTEGER,
-    unit_count INTEGER_NOTNULL,
+    train_vehicle_id BIGINT_NOTNULL,
+    vehicle_no INTEGER_NOTNULL,
+    train_class_id BIGINT_NOTNULL,
+    class_no INTEGER_NOTNULL,
+    train_subclass_id BIGINT,
+    subclass_no INTEGER,
+    cars INTEGER,
+    count INTEGER_NOTNULL,
     distance DECIMAL,
     duration INTERVAL_NOTNULL,
-    unit_legs transport_user_train_unit_leg_out_data[]
+    legs transport_user_train_unit_leg_out_data[]
 );
 
 CREATE DOMAIN transport_user_train_unit_details_notnull
 AS transport_user_train_unit_details NOT NULL;
 
 CREATE TYPE transport_user_train_unit_summary AS (
+    train_vehicle_id BIGINT_NOTNULL,
     unit_number INTEGER_NOTNULL,
+    train_class_id  BIGINT_NOTNULL,
     unit_class INTEGER_NOTNULL,
+    train_subclass_id  BIGINT_NOTNULL,
     unit_subclass INTEGER,
     unit_cars INTEGER,
     unit_count INTEGER_NOTNULL,

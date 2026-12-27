@@ -1,6 +1,6 @@
 CREATE TABLE IF NOT EXISTS train_class (
     train_class_id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    class_no INTEGER NOT NULL,
+    class_no INTEGER NOT NULL UNIQUE,
     name TEXT
 );
 
@@ -9,13 +9,15 @@ CREATE TABLE IF NOT EXISTS train_subclass (
     subclass_no INTEGER NOT NULL,
     name TEXT,
     train_class_id BIGINT NOT NULL,
-    FOREIGN KEY (train_class_id) REFERENCES train_class (train_class_id)
+    FOREIGN KEY (train_class_id) REFERENCES train_class (train_class_id),
+    UNIQUE (train_class_id, subclass_no)
 );
 
 CREATE TABLE IF NOT EXISTS train_vehicle (
     train_vehicle_id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    vehicle_no INTEGER NOT NULL,
+    vehicle_no INTEGER NOT NULL UNIQUE,
     name TEXT,
+    cars INT NOT NULL,
     train_class_id BIGINT NOT NULL,
     train_subclass_id BIGINT,
     FOREIGN KEY (train_class_id) REFERENCES train_class (train_class_id),

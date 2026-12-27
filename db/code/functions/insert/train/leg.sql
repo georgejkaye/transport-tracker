@@ -66,7 +66,7 @@ BEGIN
                 = v_endpoint.station_name
         ),
         v_endpoint.origin
-    FROM UNNEST(p_leg.service_endpoints) AS v_endpoint
+    FROM UNNEST(p_leg.service_endpointrain_subclass) AS v_endpoint
     ON CONFLICT DO NOTHING;
 
     WITH new_train_call(train_call_id) AS (
@@ -256,14 +256,29 @@ BEGIN
         ON CONFLICT DO NOTHING;
 
     INSERT INTO train_stock_report (
-        stock_class,
-        stock_subclass,
-        stock_number,
+        train_class_id,
+        train_subclass_id,
+        train_vehicle_id,
         stock_cars
     ) SELECT
-        v_stock_report.stock_class,
-        v_stock_report.stock_subclass,
-        v_stock_report.stock_number,
+        (
+            SELECT train_class_id
+            FROM train_class
+            WHERE class_no = v_stock_report.stock_class
+        ),
+        (
+            SELECT train_subclass_id
+            FROM train_subclass
+            INNER JOIN train_class
+            ON train_subclass.train_class_id = train_class.train_class_id
+            WHERE train_subclass.subclass_no = v_stock_report.stock_subclass
+            AND train_class.class_no = v_stock_report.stock_class
+        ),
+        (
+            SELECT train_vehicle_id
+            FROM train_vehicle
+            WHERE train_vehicle.vehicle_no = v_stock_report.stock_number
+        ),
         v_stock_report.stock_cars
     FROM UNNEST(p_leg.leg_stock) AS v_stock_report
     ON CONFLICT DO NOTHING;
@@ -318,17 +333,26 @@ BEGIN
             )
         ),
         (
-            SELECT train_stock_report_id
+            SELECT train_stock_report.train_stock_report_id
             FROM train_stock_report
-            WHERE train_stock_report.stock_class
-            IS NOT DISTINCT FROM v_stock_report.stock_class
-            AND train_stock_report.stock_subclass
-            IS NOT DISTINCT FROM v_stock_report.stock_subclass
-            AND train_stock_report.stock_number
-            IS NOT DISTINCT FROM v_stock_report.stock_number
+            LEFT JOIN train_class
+                ON train_stock_report.train_class_id
+                    = train_class.train_class_id
+            LEFT JOIN train_subclass
+                ON train_stock_report.train_subclass_id
+                    = train_subclass.train_subclass_id
+            LEFT JOIN train_vehicle
+                ON train_stock_report.train_vehicle_id
+                    = train_vehicle.train_vehicle_id
+            WHERE train_class.class_no
+                IS NOT DISTINCT FROM v_stock_report.stock_class
+            AND train_subclass.subclass_no
+                IS NOT DISTINCT FROM v_stock_report.stock_subclass
+            AND train_vehicle.vehicle_no
+                IS NOT DISTINCT FROM v_stock_report.stock_number
             AND train_stock_report.stock_cars
-            IS NOT DISTINCT FROM v_stock_report.stock_cars
-            ORDER BY train_stock_report_id
+                IS NOT DISTINCT FROM v_stock_report.stock_cars
+            ORDER BY train_stock_report.train_stock_report_id
             LIMIT 1
         )
     FROM UNNEST(p_leg.leg_stock) AS v_stock_report

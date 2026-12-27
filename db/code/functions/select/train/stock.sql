@@ -5,65 +5,61 @@ CREATE OR REPLACE FUNCTION select_train_operator_stock (
     p_brand_id INTEGER,
     p_run_date TIMESTAMP_NOTNULL
 )
-RETURNS SETOF train_stock_out_data
+RETURNS SETOF train_class_with_subclasses_summary
 LANGUAGE sql
+STABLE
 AS
 $$
+WITH active_vehicles AS (
+    SELECT
+        tv.train_class_id,
+        tv.train_subclass_id,
+        tv.cars
+    FROM train_vehicle_operator tvo
+    INNER JOIN train_operator op
+        ON tvo.train_operator_id = op.train_operator_id
+    INNER JOIN train_vehicle tv
+        ON tvo.train_vehicle_id = tv.train_vehicle_id
+    WHERE tvo.train_operator_id = p_operator_id
+      AND (p_brand_id IS NULL OR tvo.train_brand_id = p_brand_id)
+      AND op.operation_range @> p_run_date::date
+      AND tvo.dates @> p_run_date::date
+),
+subclass_summaries AS (
+    SELECT
+        av.train_class_id,
+        ts.subclass_no,
+        (
+            ts.subclass_no,
+            ts.name,
+            ARRAY_AGG(DISTINCT av.cars ORDER BY av.cars)
+        )::train_optional_subclass_summary AS stock_subclass
+    FROM active_vehicles av
+    LEFT JOIN train_subclass ts
+        ON av.train_subclass_id = ts.train_subclass_id
+    GROUP BY
+        av.train_class_id,
+        ts.train_subclass_id,
+        ts.subclass_no,
+        ts.name
+)
 SELECT
-    train_stock.stock_class,
-    train_stock.name AS stock_class_name,
+    tc.train_class_id,
+    tc.class_no,
+    tc.name,
     COALESCE(
         ARRAY_AGG(
-            train_stock_subclass_subtable.stock_subclass
-            ORDER BY
-                (train_stock_subclass_subtable.stock_subclass).stock_subclass ASC)
-            FILTER (WHERE train_stock_subclass_subtable.stock_class IS NOT NULL),
-        ARRAY[]::train_stock_subclass_out_data_notnull[]
+            ss.stock_subclass
+            ORDER BY ss.subclass_no ASC NULLS FIRST
+        ),
+        ARRAY[]::train_optional_subclass_summary_notnull[]
     )
-FROM train_stock
-LEFT JOIN (
-    SELECT
-        train_stock.stock_class,
-        (
-            train_stock_subclass.stock_subclass,
-            train_stock_subclass.name,
-            ARRAY_AGG(
-                train_stock_formation.cars
-                ORDER BY train_stock_formation.cars
-            )
-        )::train_stock_subclass_out_data AS stock_subclass
-    FROM train_stock
-    LEFT JOIN train_stock_subclass
-    ON train_stock.stock_class = train_stock_subclass.stock_class
-    INNER JOIN train_stock_formation
-    ON train_stock.stock_class = train_stock_formation.stock_class
-    AND (
-        train_stock_subclass.stock_subclass IS NULL
-        OR train_stock_subclass.stock_subclass
-            = train_stock_formation.stock_subclass
-    )
-    GROUP BY
-        train_stock.stock_class,
-        train_stock_subclass.stock_subclass,
-        train_stock_subclass.name
-) train_stock_subclass_subtable
-ON train_stock.stock_class = train_stock_subclass_subtable.stock_class
-INNER JOIN train_operator_stock
-ON train_stock.stock_class = train_operator_stock.stock_class
-AND (
-    (train_stock_subclass_subtable.stock_subclass).stock_subclass IS NULL
-    OR (train_stock_subclass_subtable.stock_subclass).stock_subclass
-        = train_operator_stock.stock_subclass
-)
-INNER JOIN train_operator
-ON train_operator_stock.train_operator_id = train_operator.train_operator_id
-LEFT JOIN train_brand
-ON train_operator_stock.train_brand_id = train_brand.train_brand_id
-WHERE (
-    train_operator.train_operator_id = p_operator_id
-    OR train_brand.train_brand_id = p_brand_id
-)
-AND train_operator.operation_range @> p_run_date::date
-GROUP BY train_stock.stock_class
-ORDER BY train_stock.stock_class ASC;
+FROM subclass_summaries ss
+INNER JOIN train_class tc
+    ON ss.train_class_id = tc.train_class_id
+GROUP BY
+    tc.train_class_id,
+    tc.class_no,
+    tc.name
+ORDER BY tc.class_no ASC;
 $$;

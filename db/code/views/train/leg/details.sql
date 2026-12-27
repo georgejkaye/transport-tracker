@@ -339,15 +339,23 @@ INNER JOIN (
         SELECT
             train_stock_segment_report.train_stock_segment_id,
             ARRAY_AGG((
-                train_stock_report.stock_class,
-                train_stock_report.stock_subclass,
-                train_stock_report.stock_number,
-                train_stock_report.stock_cars
+                train_class.class_no,
+                train_subclass.subclass_no,
+                train_vehicle.vehicle_no,
+                COALESCE(train_stock_report.stock_cars, train_vehicle.cars)
             )::train_leg_stock_report_out_data) AS stock_reports
         FROM train_stock_segment_report
         INNER JOIN train_stock_report
         ON train_stock_segment_report.train_stock_report_id
             = train_stock_report.train_stock_report_id
+        LEFT JOIN train_class
+        ON train_stock_report.train_class_id = train_class.train_class_id
+        LEFT JOIN train_subclass
+        ON train_stock_report.train_subclass_id
+            = train_subclass.train_subclass_id
+        LEFT JOIN train_vehicle
+        ON train_stock_report.train_vehicle_id
+            = train_vehicle.train_vehicle_id
         GROUP BY train_stock_segment_report.train_stock_segment_id
     ) train_leg_stock_report
     ON train_leg_stock_segment_view.train_stock_segment_id

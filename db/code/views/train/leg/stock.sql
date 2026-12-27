@@ -1,6 +1,11 @@
+DROP VIEW IF EXISTS train_stock_segment_boundary_view CASCADE;
+DROP VIEW IF EXISTS train_leg_call_stock_segment_view CASCADE;
+DROP VIEW IF EXISTS train_leg_stock_segment_endpoint_view CASCADE;
 DROP VIEW IF EXISTS train_leg_stock_segment_view CASCADE;
 DROP VIEW IF EXISTS train_leg_stock_class_details_view CASCADE;
 DROP VIEW IF EXISTS train_leg_stock_unit_view CASCADE;
+DROP VIEW IF EXISTS train_leg_stock_view CASCADE;
+DROP VIEW IF EXISTS train_leg_stock_summary_view CASCADE;
 
 CREATE OR REPLACE VIEW train_stock_segment_boundary_view AS
 SELECT
@@ -171,10 +176,13 @@ CREATE OR REPLACE VIEW train_leg_stock_unit_segment_view AS
 SELECT DISTINCT
     train_leg_stock_segment_view.train_leg_id,
     train_leg_stock_segment_view.train_stock_segment_id,
-    train_stock_report.stock_class,
-    train_stock_report.stock_subclass,
-    train_stock_report.stock_number,
-    train_stock_report.stock_cars,
+    train_class.train_class_id,
+    train_class.class_no,
+    train_subclass.train_subclass_id,
+    train_subclass.subclass_no,
+    train_vehicle.train_vehicle_id,
+    train_vehicle.vehicle_no,
+    COALESCE(train_stock_report.stock_cars, train_vehicle.cars) AS cars,
     train_leg_stock_segment_view.start_station AS stock_start_station,
     (train_leg_stock_segment_view.start_dep).plan AS plan_dep,
     (train_leg_stock_segment_view.start_dep).act AS act_dep,
@@ -189,32 +197,48 @@ ON train_leg_stock_segment_view.train_stock_segment_id
     = train_stock_segment_report.train_stock_segment_id
 INNER JOIN train_stock_report
 ON train_stock_segment_report.train_stock_report_id
-    = train_stock_report.train_stock_report_id;
+    = train_stock_report.train_stock_report_id
+LEFT JOIN train_class
+ON train_stock_report.train_class_id = train_class.train_class_id
+LEFT JOIN train_subclass
+ON train_stock_report.train_subclass_id
+    = train_subclass.train_subclass_id
+LEFT JOIN train_vehicle
+ON train_stock_report.train_vehicle_id
+    = train_vehicle.train_vehicle_id;
 
 CREATE OR REPLACE VIEW train_leg_stock_summary_view AS
 SELECT
     train_leg_stock_unit_segment_view.train_leg_id,
-    train_leg_stock_unit_segment_view.stock_class,
-    train_leg_stock_unit_segment_view.stock_subclass,
-    train_leg_stock_unit_segment_view.stock_number,
-    train_leg_stock_unit_segment_view.stock_cars,
+    train_leg_stock_unit_segment_view.train_class_id,
+    train_leg_stock_unit_segment_view.class_no,
+    train_leg_stock_unit_segment_view.train_subclass_id,
+    train_leg_stock_unit_segment_view.subclass_no,
+    train_leg_stock_unit_segment_view.vehicle_no,
+    train_leg_stock_unit_segment_view.cars,
     SUM(train_leg_stock_unit_segment_view.distance) AS distance,
     SUM(train_leg_stock_unit_segment_view.duration) AS duration
 FROM train_leg_stock_unit_segment_view
 GROUP BY
     train_leg_stock_unit_segment_view.train_leg_id,
-    train_leg_stock_unit_segment_view.stock_class,
-    train_leg_stock_unit_segment_view.stock_subclass,
-    train_leg_stock_unit_segment_view.stock_number,
-    train_leg_stock_unit_segment_view.stock_cars;
+    train_leg_stock_unit_segment_view.train_class_id,
+    train_leg_stock_unit_segment_view.class_no,
+    train_leg_stock_unit_segment_view.train_subclass_id,
+    train_leg_stock_unit_segment_view.subclass_no,
+    train_leg_stock_unit_segment_view.train_vehicle_id,
+    train_leg_stock_unit_segment_view.vehicle_no,
+    train_leg_stock_unit_segment_view.cars;
 
 CREATE OR REPLACE VIEW train_leg_stock_view AS
 SELECT
     train_leg_stock_unit_segment_view.train_leg_id,
-    train_leg_stock_unit_segment_view.stock_class,
-    train_leg_stock_unit_segment_view.stock_subclass,
-    train_leg_stock_unit_segment_view.stock_number,
-    train_leg_stock_unit_segment_view.stock_cars,
+    train_leg_stock_unit_segment_view.train_class_id,
+    train_leg_stock_unit_segment_view.class_no,
+    train_leg_stock_unit_segment_view.train_subclass_id,
+    train_leg_stock_unit_segment_view.subclass_no,
+    train_leg_stock_unit_segment_view.train_vehicle_id,
+    train_leg_stock_unit_segment_view.vehicle_no,
+    train_leg_stock_unit_segment_view.cars,
     ARRAY_AGG(
         (
             stock_start_station,
@@ -231,46 +255,56 @@ SELECT
 FROM train_leg_stock_unit_segment_view
 GROUP BY
     train_leg_stock_unit_segment_view.train_leg_id,
-    train_leg_stock_unit_segment_view.stock_class,
-    train_leg_stock_unit_segment_view.stock_subclass,
-    train_leg_stock_unit_segment_view.stock_number,
-    train_leg_stock_unit_segment_view.stock_cars;
+    train_leg_stock_unit_segment_view.train_class_id,
+    train_leg_stock_unit_segment_view.class_no,
+    train_leg_stock_unit_segment_view.train_subclass_id,
+    train_leg_stock_unit_segment_view.subclass_no,
+    train_leg_stock_unit_segment_view.train_vehicle_id,
+    train_leg_stock_unit_segment_view.vehicle_no,
+    train_leg_stock_unit_segment_view.cars;
 
 CREATE OR REPLACE VIEW train_leg_stock_class_summary_view AS
 SELECT
     train_leg_id,
-    stock_class,
+    train_class_id,
+    class_no,
     SUM(distance) AS distance,
     SUM(duration) AS duration
 FROM (
     SELECT DISTINCT
         train_leg_id,
         train_stock_segment_id,
-        stock_class,
+        train_class_id,
+        class_no,
         distance,
         duration
     FROM train_leg_stock_unit_segment_view
 )
 GROUP BY
     train_leg_id,
-    stock_class;
+    train_class_id,
+    class_no;
 
 CREATE OR REPLACE VIEW train_leg_stock_class_details_view AS
 SELECT
     train_leg_stock_class.train_leg_id,
-    train_leg_stock_class.stock_class,
+    train_leg_stock_class.train_class_id,
+    train_leg_stock_class.class_no,
     train_leg_stock_class.units,
     train_leg_stock_class_summary_view.distance,
     train_leg_stock_class_summary_view.duration
 FROM (
     SELECT
         train_leg_stock_view.train_leg_id,
-        train_leg_stock_view.stock_class,
+        train_leg_stock_view.train_class_id,
+        train_leg_stock_view.class_no,
         ARRAY_AGG(
             (
-                train_leg_stock_view.stock_number,
-                train_leg_stock_view.stock_subclass,
-                train_leg_stock_view.stock_cars,
+                train_leg_stock_view.train_vehicle_id,
+                train_leg_stock_view.vehicle_no,
+                train_leg_stock_view.train_subclass_id,
+                train_leg_stock_view.subclass_no,
+                train_leg_stock_view.cars,
                 train_leg_stock_view.segments,
                 train_leg_stock_view.duration,
                 train_leg_stock_view.distance
@@ -279,39 +313,49 @@ FROM (
     FROM train_leg_stock_view
     GROUP BY
         train_leg_stock_view.train_leg_id,
-        train_leg_stock_view.stock_class
+        train_leg_stock_view.train_class_id,
+        train_leg_stock_view.class_no
 ) train_leg_stock_class
 INNER JOIN train_leg_stock_class_summary_view
 ON train_leg_stock_class.train_leg_id
     = train_leg_stock_class_summary_view.train_leg_id
-AND train_leg_stock_class.stock_class
-    = train_leg_stock_class_summary_view.stock_class;
+AND train_leg_stock_class.train_class_id
+    = train_leg_stock_class_summary_view.train_class_id;
 
 CREATE OR REPLACE VIEW train_leg_stock_unit_summary_view AS
 SELECT
     train_leg_id,
-    stock_number,
-    stock_class,
-    stock_subclass,
-    stock_cars,
+    train_vehicle_id,
+    vehicle_no,
+    train_class_id,
+    class_no,
+    train_subclass_id,
+    subclass_no,
+    cars,
     SUM(distance) AS distance,
     SUM(duration) AS duration
 FROM train_leg_stock_unit_segment_view
-WHERE stock_number IS NOT NULL
+WHERE vehicle_no IS NOT NULL
 GROUP BY
     train_leg_id,
-    stock_number,
-    stock_class,
-    stock_subclass,
-    stock_cars;
+    train_vehicle_id,
+    vehicle_no,
+    train_class_id,
+    class_no,
+    train_subclass_id,
+    subclass_no,
+    cars;
 
 CREATE OR REPLACE VIEW train_leg_stock_unit_view AS
 SELECT
     train_leg_stock_view.train_leg_id,
-    train_leg_stock_view.stock_number,
-    train_leg_stock_view.stock_class,
-    train_leg_stock_view.stock_subclass,
-    train_leg_stock_view.stock_cars,
+    train_leg_stock_view.train_vehicle_id,
+    train_leg_stock_view.vehicle_no,
+    train_leg_stock_view.train_class_id,
+    train_leg_stock_view.class_no,
+    train_leg_stock_view.train_subclass_id,
+    train_leg_stock_view.subclass_no,
+    train_leg_stock_view.cars,
     train_leg_stock_view.segments,
     train_leg_stock_unit_summary_view.distance,
     train_leg_stock_unit_summary_view.duration
@@ -319,11 +363,11 @@ FROM train_leg_stock_view
 INNER JOIN train_leg_stock_unit_summary_view
 ON train_leg_stock_view.train_leg_id
     = train_leg_stock_unit_summary_view.train_leg_id
-AND train_leg_stock_view.stock_number
-    = train_leg_stock_unit_summary_view.stock_number
-AND train_leg_stock_view.stock_class
-    = train_leg_stock_unit_summary_view.stock_class
-AND train_leg_stock_view.stock_subclass
-    = train_leg_stock_unit_summary_view.stock_subclass
-AND train_leg_stock_view.stock_cars
-    = train_leg_stock_unit_summary_view.stock_cars;
+AND train_leg_stock_view.train_vehicle_id
+    = train_leg_stock_unit_summary_view.train_vehicle_id
+AND train_leg_stock_view.train_class_id
+    = train_leg_stock_unit_summary_view.train_class_id
+AND train_leg_stock_view.train_subclass_id
+    = train_leg_stock_unit_summary_view.train_subclass_id
+AND train_leg_stock_view.cars
+    = train_leg_stock_unit_summary_view.cars;
