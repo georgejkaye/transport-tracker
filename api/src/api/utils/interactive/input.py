@@ -82,21 +82,89 @@ def get_text_from_input(
     )
 
 
-def get_number_in_range_from_input(
-    input: str,
+def _validate_number_in_list[T](
+    input: int, values: list[T], get_int: Callable[[T], int]
+) -> bool | str:
+    for value in values:
+        if get_int(value) == input:
+            return True
+    return f"Number not in list of valid inputs"
+
+
+def _validate_number_in_range(
+    input: int,
     lower: Optional[int],
     upper: Optional[int],
+) -> bool | str:
+    if (lower is not None and input < lower) or (
+        upper is not None and input >= upper
+    ):
+        if lower is not None:
+            lower_range_string = f"{lower}"
+        else:
+            lower_range_string = ""
+        if upper is not None:
+            upper_range_string = f"{upper - 1}"
+        else:
+            upper_range_string = ""
+        return f"Expected number in the range {lower_range_string}-{upper_range_string}"
+    return True
+
+
+def get_int_from_list_from_input[T](
+    message: str,
+    values: list[T],
+    get_int: Callable[[T], int],
+    default: Optional[int] = None,
+    default_format: Optional[Callable[[int], str]] = None,
+    default_pad: Optional[int] = None,
     unknown: bool = False,
+) -> Optional[T]:
+    result = get_int_from_input(
+        message,
+        default,
+        default_format,
+        default_pad,
+        lambda x: _validate_number_in_list(x, values, get_int),
+        unknown,
+    )
+    if result is None:
+        return None
+    for value in values:
+        if get_int(value) == result:
+            return value
+    return None
+
+
+def get_int_in_range_from_input(
+    message: str,
+    default: Optional[int] = None,
+    default_format: Optional[Callable[[int], str]] = None,
+    default_pad: Optional[int] = None,
+    lower: Optional[int] = 0,
+    upper: Optional[int] = None,
+    unknown: bool = False,
+) -> Optional[int]:
+    return get_int_from_input(
+        message,
+        default,
+        default_format,
+        default_pad,
+        lambda x: _validate_number_in_range(x, lower, upper),
+        unknown,
+    )
+
+
+def _validate_int(
+    input: str, unknown: bool, validation: Optional[Callable[[int], bool | str]]
 ) -> bool | str:
     if unknown and input == "":
         return True
     if not input.isnumeric():
         return f"Expected a number but got '{input}'"
     input_number = int(input)
-    if (lower is not None and input_number < lower) or (
-        upper is not None and input_number > upper
-    ):
-        return f"Expected number in the range {lower}-{upper}"
+    if validation is not None:
+        return validation(input_number)
     return True
 
 
@@ -105,8 +173,7 @@ def get_int_from_input(
     default: Optional[int] = None,
     default_format: Optional[Callable[[int], str]] = None,
     default_pad: Optional[int] = None,
-    lower: Optional[int] = 0,
-    upper: Optional[int] = None,
+    validation: Optional[Callable[[int], bool | str]] = None,
     unknown: bool = False,
 ) -> Optional[int]:
     if default is None:
@@ -118,8 +185,8 @@ def get_int_from_input(
             default_string = str(default)
         if default_pad:
             default_string = str(default).rjust(default_pad, "0")
-    validation_fn: Callable[[str], bool | str] = (
-        lambda x: get_number_in_range_from_input(x, lower, upper, unknown)
+    validation_fn: Callable[[str], bool | str] = lambda x: _validate_int(
+        x, unknown, validation
     )
     result = text(
         f"{message}", default=default_string, validate=validation_fn
