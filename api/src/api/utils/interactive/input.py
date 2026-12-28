@@ -206,12 +206,12 @@ def get_year_from_input(
         default_year = default
     else:
         default_year = now.year
-    return get_int_from_input(
+    return get_int_in_range_from_input(
         message,
         default=default_year,
         default_pad=4,
         lower=0,
-        upper=now.year,
+        upper=now.year + 1,
         unknown=unknown,
     )
 
@@ -224,12 +224,12 @@ def get_month_from_input(
         default_month = default
     else:
         default_month = now.month
-    return get_int_from_input(
+    return get_int_in_range_from_input(
         message,
         default=default_month,
         default_pad=2,
         lower=1,
-        upper=12,
+        upper=13,
         unknown=unknown,
     )
 
@@ -261,12 +261,12 @@ def get_day_from_input(
         default_day = default
     else:
         default_day = now.day
-    return get_int_from_input(
+    return get_int_in_range_from_input(
         message,
         default=default_day,
         default_pad=2,
         lower=1,
-        upper=max_days,
+        upper=max_days + 1,
         unknown=unknown,
     )
 
