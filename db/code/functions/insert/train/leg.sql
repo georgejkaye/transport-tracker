@@ -32,8 +32,8 @@ BEGIN
             v_service.unique_identifier,
             v_service.run_date,
             v_service.headcode,
-            v_service.train_operator_id,
-            v_service.train_brand_id,
+            v_service.operator_id,
+            v_service.brand_id,
             v_service.power
         FROM UNNEST(p_leg.leg_services) AS v_service
         ON CONFLICT DO NOTHING
@@ -66,7 +66,7 @@ BEGIN
                 = v_endpoint.station_name
         ),
         v_endpoint.origin
-    FROM UNNEST(p_leg.service_endpointrain_subclass) AS v_endpoint
+    FROM UNNEST(p_leg.service_endpoints) AS v_endpoint
     ON CONFLICT DO NOTHING;
 
     WITH new_train_call(train_call_id) AS (
