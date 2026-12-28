@@ -2,6 +2,7 @@ DROP DOMAIN IF EXISTS train_brand_out_data_notnull CASCADE;
 DROP DOMAIN IF EXISTS train_operator_details_notnull CASCADE;
 DROP DOMAIN IF EXISTS train_operator_summary_notnull CASCADE;
 DROP DOMAIN IF EXISTS train_brand_summary_notnull CASCADE;
+DROP DOMAIN IF EXISTS train_operator_vehicle_summary_notnull CASCADE;
 
 DROP TYPE IF EXISTS train_brand_out_data CASCADE;
 DROP TYPE IF EXISTS train_operator_details CASCADE;
@@ -10,6 +11,7 @@ DROP TYPE IF EXISTS train_brand_summary CASCADE;
 DROP TYPE IF EXISTS train_operator_or_brand_id CASCADE;
 DROP TYPE IF EXISTS train_brand_colours CASCADE;
 DROP TYPE IF EXISTS train_operator_colours CASCADE;
+DROP TYPE IF EXISTS train_operator_vehicle_summary CASCADE;
 
 CREATE TYPE train_brand_out_data AS (
     brand_id INTEGER_NOTNULL,
@@ -69,3 +71,21 @@ CREATE TYPE train_brand_colours AS (
     bg_colour TEXT,
     fg_colour TEXT
 );
+
+CREATE TYPE train_operator_vehicle_summary AS (
+    train_vehicle_id BIGINT_NOTNULL,
+    vehicle_no INTEGER_NOTNULL,
+    vehicle_name TEXT,
+    train_class_id BIGINT_NOTNULL,
+    class_no INTEGER_NOTNULL,
+    class_name TEXT,
+    train_subclass_id BIGINT,
+    subclass_no INTEGER,
+    subclass_name TEXT,
+    cars INTEGER_NOTNULL,
+    brand train_brand_summary,
+    dates DATERANGE_NOTNULL
+);
+
+CREATE DOMAIN train_operator_vehicle_summary_notnull
+AS train_operator_vehicle_summary NOT NULL;
