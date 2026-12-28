@@ -30,6 +30,7 @@ from api.db.functions.select.train.station import (
 )
 from api.db.functions.select.train.stock import (
     select_train_operator_stock_fetchall,
+    select_train_operator_vehicles_fetchall,
 )
 from api.db.types.register import register_types
 from api.db.types.train.leg import (
@@ -65,6 +66,7 @@ from api.utils.interactive.input import (
     get_confirmation_from_input,
     get_datetime_from_input,
     get_int_from_input,
+    get_int_in_range_from_input,
     get_text_from_input,
     print_error,
     print_information,
@@ -241,11 +243,19 @@ class TrainRecorder:
         print_information("Recording stock formations")
         stock_segments: list[StockSegment] = []
         previous_stock_segment: Optional[StockSegment] = None
+        brand_id = brand.brand_id if brand is not None else None
+        run_date = datetime.combine(service.get_run_date(), time(0, 0, 0))
+        vehicles = select_train_operator_vehicles_fetchall(
+            self.db_conn,
+            operator.operator_id,
+            brand_id,
+            run_date,
+        )
         stock_list = select_train_operator_stock_fetchall(
             self.db_conn,
             operator.operator_id,
-            brand.brand_id if brand is not None else None,
-            datetime.combine(service.get_run_date(), time(0, 0, 0)),
+            brand_id,
+            run_date,
         )
         current_call = calls[0]
         remaining_calls = calls[1:]
@@ -269,7 +279,7 @@ class TrainRecorder:
             remaining_calls = next_remaining_calls
             segment_end = stock_calls[-1]
             current_segment_stock = get_next_segment_stock(
-                stock_list, previous_stock_segment
+                vehicles, stock_list, previous_stock_segment
             )
             stock_mileage = self._get_mileage_from_input(stock_calls)
             segment_start_call = stock_calls[0]
@@ -323,7 +333,7 @@ class TrainRecorder:
             f"Manual mileage input between {calls[0].station_name} and {calls[-1].station_name} required"
         )
         miles = get_int_from_input("Miles")
-        chains = get_int_from_input("Chains", upper=79)
+        chains = get_int_in_range_from_input("Chains", upper=79)
         if miles is None or chains is None:
             raise RuntimeError("Cannot be None")
         return miles_and_chains_to_miles(miles, chains)
