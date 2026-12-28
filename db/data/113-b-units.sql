@@ -2938,17 +2938,17 @@ SELECT
     NULL,
     CASE
         WHEN tc.class_no IN (165, 166)
-            THEN '[2006-04-01, 2026-12-16)'::daterange
+            THEN '[2006-04-01, 2026-12-14)'::daterange
         WHEN tc.class_no = 180
             THEN '[2001-12-01, 2017-09-01)'::daterange
         WHEN tc.class_no = 230
-            THEN '[2023-02-01, 2026-12-16)'::daterange
+            THEN '[2023-02-01, 2026-12-14)'::daterange
         WHEN tc.class_no = 387
-            THEN '[2016-09-05, 2026-12-16)'::daterange
+            THEN '[2016-09-05, 2026-12-14)'::daterange
         WHEN tc.class_no = 800
-            THEN '[2017-10-16, 2026-12-16)'::daterange
+            THEN '[2017-10-16, 2026-12-14)'::daterange
         WHEN tc.class_no = 802
-            THEN '[2018-08-18, 2026-12-16)'::daterange
+            THEN '[2018-08-18, 2026-12-14)'::daterange
     END
 FROM train_vehicle tv
 JOIN train_class tc ON tv.train_class_id = tc.train_class_id
@@ -6962,47 +6962,74 @@ WHERE ts.train_class_id = tc.train_class_id
 -- STEP 1: INSERT MISSING PRIVATISATION-ERA OPERATORS (1996-2021)
 -- ============================================================================
 
-INSERT INTO train_operator (operator_name, operation_range) VALUES
+ALTER TABLE train_operator
+ALTER COLUMN operator_code SET NOT NULL;
+
+INSERT INTO train_operator_code (operator_code) VALUES
+('AN'), -- Arriva Trains Northern
+('AR'), -- Anglia Railways
+('CT'), -- Central Trains
+('CX'), -- Connex South Eastern
+('FC'), -- First Capital Connect
+('GE'), -- First Great Eastern
+('GL'), -- First Great Western Link
+('ML'), -- Midland Mainline
+('NW'), -- First North Western
+('SC'), -- Connex South Central
+('SS'), -- Silverlink
+('TT'), -- Thames Trains
+('WB'), -- Wales & Borders
+('WE'), -- Wessex Trains
+('WN'), -- WAGN
+('WW')  -- Wales & West
+ON CONFLICT (operator_code) DO NOTHING;
+
+
+INSERT INTO train_operator (operator_name, operator_code, operation_range) VALUES
 -- InterCity & Long-Distance
-('Great North Eastern Railway', '[1996-04-28,2007-12-09)'::daterange), -- GNER
-('National Express East Coast', '[2007-12-09,2009-11-14)'::daterange), -- NXEC
-('East Coast', '[2009-11-14,2015-03-01)'::daterange),                  -- DOR East Coast
-('Virgin Trains East Coast', '[2015-03-01,2018-06-24)'::daterange),    -- VTEC
-('Virgin CrossCountry', '[1997-01-05,2007-11-11)'::daterange),
-('Midland Mainline', '[1996-04-28,2007-11-11)'::daterange),
+('Great North Eastern Railway', 'GR', '[1996-04-28,2007-12-09)'::daterange), -- GNER
+('National Express East Coast', 'GR', '[2007-12-09,2009-11-14)'::daterange), -- NXEC
+('East Coast', 'GR', '[2009-11-14,2015-03-01)'::daterange),                  -- DOR East Coast
+('Virgin Trains East Coast', 'GR', '[2015-03-01,2018-06-24)'::daterange),    -- VTEC
+('Virgin CrossCountry', 'XC', '[1997-01-05,2007-11-11)'::daterange),
+('Midland Mainline', 'ML', '[1996-04-28,2007-11-11)'::daterange),
 
 -- London & South East (South & West)
-('South West Trains', '[1996-02-04,2017-08-20)'::daterange),
-('Island Line', '[1996-10-13,2017-08-20)'::daterange),
-('Connex South Central', '[1996-05-26,2001-08-26)'::daterange),
-('Connex South Eastern', '[1996-10-13,2003-11-09)'::daterange),
-('South Eastern Trains', '[2003-11-09,2006-04-01)'::daterange),
-('Southeastern', '[2006-04-01,2021-10-17)'::daterange),
-('Thames Trains', '[1996-10-13,2004-04-01)'::daterange),
-('First Great Western Link', '[2004-04-01,2006-04-01)'::daterange),
+('South West Trains', 'SW', '[1996-02-04,2017-08-20)'::daterange),
+('Island Line', 'IL', '[1996-10-13,2017-08-20)'::daterange),
+('Connex South Central', 'SC', '[1996-05-26,2001-08-26)'::daterange),
+('Connex South Eastern', 'CX', '[1996-10-13,2003-11-09)'::daterange),
+('South Eastern Trains', 'SE', '[2003-11-09,2006-04-01)'::daterange),
+('Southeastern', 'SE', '[2006-04-01,2021-10-17)'::daterange),
+('Thames Trains', 'TT', '[1996-10-13,2004-04-01)'::daterange),
+('First Great Western Link', 'GL', '[2004-04-01,2006-04-01)'::daterange),
 
 -- London & South East (North & East)
-('Thameslink', '[1997-03-02,2006-04-01)'::daterange),
-('WAGN', '[1997-01-05,2006-04-01)'::daterange),
-('First Capital Connect', '[2006-04-01,2014-09-14)'::daterange),
-('First Great Eastern', '[1997-01-05,2004-04-01)'::daterange),
-('Anglia Railways', '[1997-01-05,2004-04-01)'::daterange),
-('National Express East Anglia', '[2004-04-01,2012-02-05)'::daterange),
-('Silverlink', '[1997-03-02,2007-11-11)'::daterange),
+('Thameslink', 'TL', '[1997-03-02,2006-04-01)'::daterange),
+('WAGN', 'WN', '[1997-01-05,2006-04-01)'::daterange),
+('First Capital Connect', 'FC', '[2006-04-01,2014-09-14)'::daterange),
+('First Great Eastern', 'GE', '[1997-01-05,2004-04-01)'::daterange),
+('Anglia Railways', 'AR', '[1997-01-05,2004-04-01)'::daterange),
+('National Express East Anglia', 'LE', '[2004-04-01,2012-02-05)'::daterange),
+('Silverlink', 'SS', '[1997-03-02,2007-11-11)'::daterange),
 
 -- Regional, Midlands, North & Scotland
-('Central Trains', '[1997-03-02,2007-11-11)'::daterange),
-('London Midland', '[2007-11-11,2017-12-10)'::daterange),
-('Wales & West', '[1996-10-13,2001-10-14)'::daterange),
-('Wessex Trains', '[2001-10-14,2006-04-01)'::daterange),
-('Wales & Borders', '[2001-10-14,2003-12-07)'::daterange),
-('Arriva Trains Wales', '[2003-12-07,2018-10-14)'::daterange),
-('First North Western', '[1997-03-02,2004-04-01)'::daterange),
-('Arriva Trains Northern', '[1997-03-02,2004-12-12)'::daterange),
-('First TransPennine Express', '[2004-02-01,2016-04-01)'::daterange),
-('Northern Rail', '[2004-12-12,2016-04-01)'::daterange),
-('First ScotRail', '[2004-10-17,2015-03-31)'::daterange),
-('ScotRail', '[1997-03-31,2004-10-17)'::daterange);
+('Central Trains', 'CT', '[1997-03-02,2007-11-11)'::daterange),
+('London Midland', 'LM', '[2007-11-11,2017-12-10)'::daterange),
+('Wales & West', 'WW', '[1996-10-13,2001-10-14)'::daterange),
+('Wessex Trains', 'WE', '[2001-10-14,2006-04-01)'::daterange),
+('Wales & Borders', 'WB', '[2001-10-14,2003-12-07)'::daterange),
+('Arriva Trains Wales', 'AW', '[2003-12-07,2018-10-14)'::daterange),
+('First North Western', 'NW', '[1997-03-02,2004-04-01)'::daterange),
+('Arriva Trains Northern', 'AN', '[1997-03-02,2004-12-12)'::daterange),
+('First TransPennine Express', 'TP', '[2004-02-01,2016-04-01)'::daterange),
+('Northern Rail', 'NT', '[2004-12-12,2016-04-01)'::daterange),
+('First ScotRail', 'SR', '[2004-10-17,2015-03-31)'::daterange),
+('ScotRail', 'SR', '[1997-03-31,2004-10-17)'::daterange),
+
+-- new GWR
+('Great Western Railway', 'GW', '[2026-12-14,)'::daterange);
+
 
 -- ============================================================================
 -- BATCH 1 (INTERCITY: 55-60) - BLOCK 1: CLASSES, SUBCLASSES & VEHICLES
@@ -9227,6 +9254,449 @@ WHERE tfw.train_vehicle_id = nor.train_vehicle_id
   AND nor.train_operator_id = 28
   AND upper(nor.dates) <= COALESCE(upper(tfw.dates), 'infinity'::date)
   AND tfw.dates && nor.dates;
+
+-- ============================================================================
+-- GREATER WESTERN RAILWAY LIMITED / DFTO (2026-PRESENT) - BLOCK 1: LOCOS
+-- Operator ID: 56 | Public Operations Start: 2026-12-14 (Active / Open-Ended)
+-- ============================================================================
+
+INSERT INTO train_class (class_no, name) VALUES
+(8, NULL),
+(57, NULL),
+(150, 'Sprinter'),
+(158, 'Express Sprinter'),
+(165, 'Networker Turbo'),
+(166, 'Networker Turbo Express'),
+(175, 'Coradia 1000'),
+(230, 'D-Train'),
+(387, 'Electrostar'),
+(800, 'IET'),
+(802, 'IET')
+ON CONFLICT (class_no) DO NOTHING;
+
+INSERT INTO train_subclass (subclass_no, name, train_class_id)
+SELECT v.subclass_no, NULL, c.train_class_id
+FROM (VALUES
+    (8, 0),
+    (57, 3), (57, 6),
+    (150, 2),
+    (158, 0), (158, 9),
+    (165, 1),
+    (166, 2),
+    (175, 0), (175, 1),
+    (230, 0),
+    (387, 1),
+    (800, 0), (800, 3),
+    (802, 0), (802, 1)
+) AS v(class_no, subclass_no)
+JOIN train_class c ON c.class_no = v.class_no
+ON CONFLICT (train_class_id, subclass_no) DO NOTHING;
+
+INSERT INTO train_vehicle (vehicle_no, name, cars, train_class_id, train_subclass_id)
+SELECT v.vehicle_no, v.name, v.cars, c.train_class_id, s.train_subclass_id
+FROM (
+    VALUES
+    -- Class 08 Depot Shunters (3 active units)
+    (8641, NULL, 1, 8, 0), (8644, NULL, 1, 8, 0), (8836, NULL, 1, 8, 0),
+
+    -- Class 57/3 & 57/6 Night Riviera / Thunderbird Locomotives (6 units)
+    (57301, NULL, 1, 57, 3), (57312, NULL, 1, 57, 3),
+    (57602, 'Restormel Castle', 1, 57, 6), (57603, 'Tintagel Castle', 1, 57, 6),
+    (57604, 'Pendennis Castle', 1, 57, 6), (57605, 'Totnes Castle', 1, 57, 6)
+) AS v(vehicle_no, name, cars, class_no, subclass_no)
+JOIN train_class c ON c.class_no = v.class_no
+JOIN train_subclass s ON s.train_class_id = c.train_class_id AND s.subclass_no = v.subclass_no
+ON CONFLICT (vehicle_no) DO NOTHING;
+
+-- ============================================================================
+-- GREATER WESTERN RAILWAY LIMITED / DFTO (2026-PRESENT) - BLOCK 2: DMUs & BEMUs
+-- Operator ID: 56 | Public Operations Start: 2026-12-14 (Active / Open-Ended)
+-- ============================================================================
+
+INSERT INTO train_vehicle (vehicle_no, name, cars, train_class_id, train_subclass_id)
+SELECT v.vehicle_no, v.name, v.cars, c.train_class_id, s.train_subclass_id
+FROM (
+    VALUES
+    -- Class 150/2 Sprinter (20 units - 2 cars)
+    (150202, NULL, 2, 150, 2), (150207, NULL, 2, 150, 2), (150216, NULL, 2, 150, 2), (150219, NULL, 2, 150, 2),
+    (150221, NULL, 2, 150, 2), (150232, NULL, 2, 150, 2), (150233, NULL, 2, 150, 2), (150234, NULL, 2, 150, 2),
+    (150238, NULL, 2, 150, 2), (150239, NULL, 2, 150, 2), (150243, NULL, 2, 150, 2), (150244, NULL, 2, 150, 2),
+    (150246, NULL, 2, 150, 2), (150247, NULL, 2, 150, 2), (150248, NULL, 2, 150, 2), (150249, NULL, 2, 150, 2),
+    (150261, NULL, 2, 150, 2), (150263, NULL, 2, 150, 2), (150265, NULL, 2, 150, 2), (150266, NULL, 2, 150, 2),
+
+    -- Class 158/0 Express Sprinter (14 units - 2 cars)
+    (158745, NULL, 2, 158, 0), (158747, NULL, 2, 158, 0), (158748, NULL, 2, 158, 0), (158749, NULL, 2, 158, 0),
+    (158750, NULL, 2, 158, 0), (158760, NULL, 2, 158, 0), (158762, NULL, 2, 158, 0), (158765, NULL, 2, 158, 0),
+    (158766, NULL, 2, 158, 0), (158767, NULL, 2, 158, 0), (158768, NULL, 2, 158, 0), (158769, NULL, 2, 158, 0),
+    (158771, NULL, 2, 158, 0), (158798, NULL, 2, 158, 0),
+
+    -- Class 158/9 Express Sprinter (4 units - 3 cars)
+    (158950, NULL, 3, 158, 9), (158951, NULL, 3, 158, 9), (158958, NULL, 3, 158, 9), (158959, NULL, 3, 158, 9),
+
+    -- Class 165/1 Networker Turbo (36 units: 165101-165117 3-car, 165118-165137 2-car; excl. 165115)
+    (165101, NULL, 3, 165, 1), (165102, NULL, 3, 165, 1), (165103, NULL, 3, 165, 1), (165104, NULL, 3, 165, 1),
+    (165105, NULL, 3, 165, 1), (165106, NULL, 3, 165, 1), (165107, NULL, 3, 165, 1), (165108, NULL, 3, 165, 1),
+    (165109, NULL, 3, 165, 1), (165110, NULL, 3, 165, 1), (165111, NULL, 3, 165, 1), (165112, NULL, 3, 165, 1),
+    (165113, NULL, 3, 165, 1), (165114, NULL, 3, 165, 1), (165116, NULL, 3, 165, 1), (165117, NULL, 3, 165, 1),
+    (165118, NULL, 2, 165, 1), (165119, NULL, 2, 165, 1), (165120, NULL, 2, 165, 1), (165121, NULL, 2, 165, 1),
+    (165122, NULL, 2, 165, 1), (165123, NULL, 2, 165, 1), (165124, NULL, 2, 165, 1), (165125, NULL, 2, 165, 1),
+    (165126, NULL, 2, 165, 1), (165127, NULL, 2, 165, 1), (165128, NULL, 2, 165, 1), (165129, NULL, 2, 165, 1),
+    (165130, NULL, 2, 165, 1), (165131, NULL, 2, 165, 1), (165132, NULL, 2, 165, 1), (165133, NULL, 2, 165, 1),
+    (165134, NULL, 2, 165, 1), (165135, NULL, 2, 165, 1), (165136, NULL, 2, 165, 1), (165137, NULL, 2, 165, 1),
+
+    -- Class 166/2 Networker Turbo Express (21 units - 3 cars)
+    (166201, NULL, 3, 166, 2), (166202, NULL, 3, 166, 2), (166203, NULL, 3, 166, 2), (166204, NULL, 3, 166, 2),
+    (166205, NULL, 3, 166, 2), (166206, NULL, 3, 166, 2), (166207, NULL, 3, 166, 2), (166208, NULL, 3, 166, 2),
+    (166209, NULL, 3, 166, 2), (166210, NULL, 3, 166, 2), (166211, NULL, 3, 166, 2), (166212, NULL, 3, 166, 2),
+    (166213, NULL, 3, 166, 2), (166214, NULL, 3, 166, 2), (166215, NULL, 3, 166, 2), (166216, NULL, 3, 166, 2),
+    (166217, NULL, 3, 166, 2), (166218, NULL, 3, 166, 2), (166219, NULL, 3, 166, 2), (166220, NULL, 3, 166, 2),
+    (166221, NULL, 3, 166, 2),
+
+    -- Class 175/0 Coradia 1000 (10 leased units - 2 cars; excl. 175008 scrapped for spares)
+    (175001, NULL, 2, 175, 0), (175002, NULL, 2, 175, 0), (175003, NULL, 2, 175, 0), (175004, NULL, 2, 175, 0),
+    (175005, NULL, 2, 175, 0), (175006, NULL, 2, 175, 0), (175007, NULL, 2, 175, 0), (175009, NULL, 2, 175, 0),
+    (175010, NULL, 2, 175, 0), (175011, NULL, 2, 175, 0),
+
+    -- Class 175/1 Coradia 1000 (16 leased units - 3 cars)
+    (175101, NULL, 3, 175, 1), (175102, NULL, 3, 175, 1), (175103, NULL, 3, 175, 1), (175104, NULL, 3, 175, 1),
+    (175105, NULL, 3, 175, 1), (175106, NULL, 3, 175, 1), (175107, NULL, 3, 175, 1), (175108, NULL, 3, 175, 1),
+    (175109, NULL, 3, 175, 1), (175110, NULL, 3, 175, 1), (175111, NULL, 3, 175, 1), (175112, NULL, 3, 175, 1),
+    (175113, NULL, 3, 175, 1), (175114, NULL, 3, 175, 1), (175115, NULL, 3, 175, 1), (175116, NULL, 3, 175, 1),
+
+    -- Class 230 D-Train Fast-Charge Battery Unit (1 active passenger unit - 3 cars)
+    (230001, NULL, 3, 230, 0)
+) AS v(vehicle_no, name, cars, class_no, subclass_no)
+JOIN train_class c ON c.class_no = v.class_no
+JOIN train_subclass s ON s.train_class_id = c.train_class_id AND s.subclass_no = v.subclass_no
+ON CONFLICT (vehicle_no) DO NOTHING;
+
+-- ============================================================================
+-- GREATER WESTERN RAILWAY LIMITED / DFTO (2026-PRESENT) - BLOCK 3: EMUs & BMUs
+-- Operator ID: 56 | Public Operations Start: 2026-12-14 (Active / Open-Ended)
+-- ============================================================================
+
+INSERT INTO train_vehicle (vehicle_no, name, cars, train_class_id, train_subclass_id)
+SELECT v.vehicle_no, v.name, v.cars, c.train_class_id, s.train_subclass_id
+FROM (
+    VALUES
+    -- Class 387/1 Electrostar (33 GWR-operated units - 4 cars; excl. 387130-141 on Heathrow Express)
+    (387142, NULL, 4, 387, 1), (387143, NULL, 4, 387, 1), (387144, NULL, 4, 387, 1), (387145, NULL, 4, 387, 1),
+    (387146, NULL, 4, 387, 1), (387147, NULL, 4, 387, 1), (387148, NULL, 4, 387, 1), (387149, NULL, 4, 387, 1),
+    (387150, NULL, 4, 387, 1), (387151, NULL, 4, 387, 1), (387152, NULL, 4, 387, 1), (387153, NULL, 4, 387, 1),
+    (387154, NULL, 4, 387, 1), (387155, NULL, 4, 387, 1), (387156, NULL, 4, 387, 1), (387157, NULL, 4, 387, 1),
+    (387158, NULL, 4, 387, 1), (387159, NULL, 4, 387, 1), (387160, NULL, 4, 387, 1), (387161, NULL, 4, 387, 1),
+    (387162, NULL, 4, 387, 1), (387163, NULL, 4, 387, 1), (387164, NULL, 4, 387, 1), (387165, NULL, 4, 387, 1),
+    (387166, NULL, 4, 387, 1), (387167, NULL, 4, 387, 1), (387168, NULL, 4, 387, 1), (387169, NULL, 4, 387, 1),
+    (387170, NULL, 4, 387, 1), (387171, NULL, 4, 387, 1),
+
+    -- Class 800/0 IET (36 units - 5 cars)
+    (800001, NULL, 5, 800, 0), (800002, NULL, 5, 800, 0), (800003, NULL, 5, 800, 0), (800004, NULL, 5, 800, 0),
+    (800005, NULL, 5, 800, 0), (800006, NULL, 5, 800, 0), (800007, NULL, 5, 800, 0), (800008, NULL, 5, 800, 0),
+    (800009, NULL, 5, 800, 0), (800010, NULL, 5, 800, 0), (800011, NULL, 5, 800, 0), (800012, NULL, 5, 800, 0),
+    (800013, NULL, 5, 800, 0), (800014, NULL, 5, 800, 0), (800015, NULL, 5, 800, 0), (800016, NULL, 5, 800, 0),
+    (800017, NULL, 5, 800, 0), (800018, NULL, 5, 800, 0), (800019, NULL, 5, 800, 0), (800020, NULL, 5, 800, 0),
+    (800021, NULL, 5, 800, 0), (800022, NULL, 5, 800, 0), (800023, NULL, 5, 800, 0), (800024, NULL, 5, 800, 0),
+    (800025, NULL, 5, 800, 0), (800026, NULL, 5, 800, 0), (800027, NULL, 5, 800, 0), (800028, NULL, 5, 800, 0),
+    (800029, NULL, 5, 800, 0), (800030, NULL, 5, 800, 0), (800031, NULL, 5, 800, 0), (800032, NULL, 5, 800, 0),
+    (800033, NULL, 5, 800, 0), (800034, NULL, 5, 800, 0), (800035, NULL, 5, 800, 0), (800036, NULL, 5, 800, 0),
+
+    -- Class 800/3 IET (21 units - 9 cars)
+    (800301, 'Isambard Kingdom Brunel / Hettie Bussell', 9, 800, 3),
+    (800302, NULL, 9, 800, 3), (800303, NULL, 9, 800, 3), (800304, NULL, 9, 800, 3), (800305, NULL, 9, 800, 3),
+    (800306, NULL, 9, 800, 3), (800307, NULL, 9, 800, 3), (800308, NULL, 9, 800, 3), (800309, NULL, 9, 800, 3),
+    (800310, NULL, 9, 800, 3), (800311, NULL, 9, 800, 3), (800312, NULL, 9, 800, 3), (800313, NULL, 9, 800, 3),
+    (800314, NULL, 9, 800, 3), (800315, NULL, 9, 800, 3), (800316, NULL, 9, 800, 3), (800317, NULL, 9, 800, 3),
+    (800318, NULL, 9, 800, 3), (800319, NULL, 9, 800, 3), (800320, NULL, 9, 800, 3), (800321, NULL, 9, 800, 3),
+
+    -- Class 802/0 IET (22 units - 5 cars)
+    (802001, NULL, 5, 802, 0), (802002, NULL, 5, 802, 0), (802003, NULL, 5, 802, 0), (802004, NULL, 5, 802, 0),
+    (802005, NULL, 5, 802, 0), (802006, NULL, 5, 802, 0), (802007, NULL, 5, 802, 0), (802008, NULL, 5, 802, 0),
+    (802009, NULL, 5, 802, 0), (802010, NULL, 5, 802, 0), (802011, NULL, 5, 802, 0), (802012, NULL, 5, 802, 0),
+    (802013, NULL, 5, 802, 0), (802014, NULL, 5, 802, 0), (802015, NULL, 5, 802, 0), (802016, NULL, 5, 802, 0),
+    (802017, NULL, 5, 802, 0), (802018, NULL, 5, 802, 0), (802019, NULL, 5, 802, 0), (802020, NULL, 5, 802, 0),
+    (802021, NULL, 5, 802, 0), (802022, NULL, 5, 802, 0),
+
+    -- Class 802/1 IET (14 units - 9 cars)
+    (802101, NULL, 9, 802, 1), (802102, NULL, 9, 802, 1), (802103, NULL, 9, 802, 1), (802104, NULL, 9, 802, 1),
+    (802105, NULL, 9, 802, 1), (802106, NULL, 9, 802, 1), (802107, NULL, 9, 802, 1), (802108, NULL, 9, 802, 1),
+    (802109, NULL, 9, 802, 1), (802110, NULL, 9, 802, 1), (802111, NULL, 9, 802, 1), (802112, NULL, 9, 802, 1),
+    (802113, NULL, 9, 802, 1), (802114, NULL, 9, 802, 1)
+) AS v(vehicle_no, name, cars, class_no, subclass_no)
+JOIN train_class c ON c.class_no = v.class_no
+JOIN train_subclass s ON s.train_class_id = c.train_class_id AND s.subclass_no = v.subclass_no
+ON CONFLICT (vehicle_no) DO NOTHING;
+
+-- ============================================================================
+-- GREATER WESTERN RAILWAY LIMITED / DFTO (2026-PRESENT) - BLOCK 4A: ALLOCATIONS (08-175)
+-- Operator ID: 56 | Public Operations Start: 2026-12-14 (Active / Open-Ended)
+-- ============================================================================
+
+INSERT INTO train_vehicle_operator (train_vehicle_id, train_operator_id, train_brand_id, dates)
+SELECT
+    tv.train_vehicle_id,
+    88, -- Greater Western Railway Limited (Public / DfTO)
+    NULL,
+    '[2026-12-14,)'::daterange
+FROM train_vehicle tv
+WHERE tv.vehicle_no IN (
+    -- Class 08 Depot Shunters (3 units)
+    8641, 8644, 8836,
+
+    -- Class 57/3 & 57/6 Night Riviera / Thunderbird Locomotives (6 units)
+    57301, 57312, 57602, 57603, 57604, 57605,
+
+    -- Class 150/2 Sprinter (20 units)
+    150202, 150207, 150216, 150219, 150221, 150232, 150233, 150234, 150238, 150239,
+    150243, 150244, 150246, 150247, 150248, 150249, 150261, 150263, 150265, 150266,
+
+    -- Class 158/0 & 158/9 Express Sprinter (18 units)
+    158745, 158747, 158748, 158749, 158750, 158760, 158762, 158765, 158766, 158767,
+    158768, 158769, 158771, 158798,
+    158950, 158951, 158958, 158959,
+
+    -- Class 165/1 Networker Turbo (36 units)
+    165101, 165102, 165103, 165104, 165105, 165106, 165107, 165108, 165109, 165110,
+    165111, 165112, 165113, 165114, 165116, 165117, 165118, 165119, 165120, 165121,
+    165122, 165123, 165124, 165125, 165126, 165127, 165128, 165129, 165130, 165131,
+    165132, 165133, 165134, 165135, 165136, 165137,
+
+    -- Class 166/2 Networker Turbo Express (21 units)
+    166201, 166202, 166203, 166204, 166205, 166206, 166207, 166208, 166209, 166210,
+    166211, 166212, 166213, 166214, 166215, 166216, 166217, 166218, 166219, 166220,
+    166221,
+
+    -- Class 175/0 & 175/1 Coradia 1000 (26 units)
+    175001, 175002, 175003, 175004, 175005, 175006, 175007, 175009, 175010, 175011,
+    175101, 175102, 175103, 175104, 175105, 175106, 175107, 175108, 175109, 175110,
+    175111, 175112, 175113, 175114, 175115, 175116
+)
+ON CONFLICT DO NOTHING;
+
+-- ============================================================================
+-- GREATER WESTERN RAILWAY LIMITED / DFTO (2026-PRESENT) - BLOCK 4B: ALLOCATIONS (230-802)
+-- Operator ID: 56 | Public Operations Start: 2026-12-14 (Active / Open-Ended)
+-- ============================================================================
+
+INSERT INTO train_vehicle_operator (train_vehicle_id, train_operator_id, train_brand_id, dates)
+SELECT
+    tv.train_vehicle_id,
+    88, -- Greater Western Railway Limited (Public / DfTO)
+    NULL,
+    '[2026-12-14,)'::daterange
+FROM train_vehicle tv
+WHERE tv.vehicle_no IN (
+    -- Class 230 D-Train Battery Unit (1 unit)
+    230001,
+
+    -- Class 387/1 Electrostar (30 GWR-operated units; excludes 387130-141 on Heathrow Express & 387172-174 on Southern)
+    387142, 387143, 387144, 387145, 387146, 387147, 387148, 387149, 387150, 387151,
+    387152, 387153, 387154, 387155, 387156, 387157, 387158, 387159, 387160, 387161,
+    387162, 387163, 387164, 387165, 387166, 387167, 387168, 387169, 387170, 387171,
+
+    -- Class 800/0 IET (36 units)
+    800001, 800002, 800003, 800004, 800005, 800006, 800007, 800008, 800009, 800010,
+    800011, 800012, 800013, 800014, 800015, 800016, 800017, 800018, 800019, 800020,
+    800021, 800022, 800023, 800024, 800025, 800026, 800027, 800028, 800029, 800030,
+    800031, 800032, 800033, 800034, 800035, 800036,
+
+    -- Class 800/3 IET (21 units)
+    800301, 800302, 800303, 800304, 800305, 800306, 800307, 800308, 800309, 800310,
+    800311, 800312, 800313, 800314, 800315, 800316, 800317, 800318, 800319, 800320,
+    800321,
+
+    -- Class 802/0 IET (22 units)
+    802001, 802002, 802003, 802004, 802005, 802006, 802007, 802008, 802009, 802010,
+    802011, 802012, 802013, 802014, 802015, 802016, 802017, 802018, 802019, 802020,
+    802021, 802022,
+
+    -- Class 802/1 IET (14 units)
+    802101, 802102, 802103, 802104, 802105, 802106, 802107, 802108, 802109, 802110,
+    802111, 802112, 802113, 802114
+)
+ON CONFLICT DO NOTHING;
+
+
+UPDATE train_vehicle_operator tvo
+SET dates = daterange(lower(tvo.dates), '2018-08-01', '[)')
+FROM train_vehicle tv
+WHERE tvo.train_vehicle_id = tv.train_vehicle_id
+  AND tv.vehicle_no = 150207
+  AND tvo.train_operator_id = 40
+  AND (upper(tvo.dates) IS NULL OR upper(tvo.dates) > '2018-08-01');
+
+UPDATE train_vehicle_operator tvo
+SET dates = daterange(lower(tvo.dates), '2023-10-17', '[)')
+FROM train_vehicle tv
+WHERE tvo.train_vehicle_id = tv.train_vehicle_id
+  AND tv.vehicle_no IN (
+      175001, 175002, 175003, 175004, 175005, 175006, 175007, 175009, 175010, 175011,
+      175101, 175102, 175103, 175104, 175105, 175106, 175107, 175108, 175109, 175110,
+      175111, 175112, 175113, 175114, 175115, 175116
+  )
+  AND tvo.train_operator_id = 38
+  AND (upper(tvo.dates) IS NULL OR upper(tvo.dates) > '2023-10-17');
+
+-- 1. Close Northern Trains (28) on 2022-10-17
+UPDATE train_vehicle_operator
+SET dates = '[2020-03-01, 2022-10-17)'::daterange
+WHERE train_vehicle_id = 2494
+  AND train_operator_id = 28;
+
+-- 2. Insert GWR's (15) second spell from 2022-10-17 to 2026-12-14
+INSERT INTO train_vehicle_operator (train_vehicle_id, train_operator_id, train_brand_id, dates)
+VALUES (2494, 15, NULL, '[2022-10-17, 2026-12-14)'::daterange);
+
+-- 1. Remove the accidental 2026-12-14 rows from National Express East Coast (56)
+DELETE FROM train_vehicle_operator
+WHERE train_operator_id = 56
+  AND lower(dates) = '2026-12-14';
+
+-- 2. Remove 387172-387174 from Public GWR (88) since they moved to Great Northern / Southern in 2023
+DELETE FROM train_vehicle_operator tvo
+USING train_vehicle tv
+WHERE tvo.train_vehicle_id = tv.train_vehicle_id
+  AND tvo.train_operator_id = 88
+  AND tv.vehicle_no IN (387172, 387173, 387174);
+
+-- Close private Great Northern on 2026-06-01 to match Southern (32) and Thameslink (34)
+UPDATE train_operator
+SET operation_range = '[2014-09-14, 2026-06-01)'::daterange
+WHERE train_operator_id = 14;
+
+-- Optional: If you want Gatwick Express (11) to run right up to the GTR transfer on 2026-06-01
+UPDATE train_operator
+SET operation_range = '[1996-04-28, 2026-06-01)'::daterange
+WHERE train_operator_id = 11;
+
+INSERT INTO train_operator (operator_name, operator_code, operation_range) VALUES
+-- Greater Anglia (DfTO / GA Trains Limited - transferred 12 Oct 2025)
+('Greater Anglia', 'LE', '[2025-10-13,)'::daterange),
+
+-- Govia Thameslink Railway brands (DfTO / Thameslink Southern Great Northern Limited - transferred 31 May 2026)
+('Thameslink', 'TL', '[2026-06-01,)'::daterange),
+('Southern', 'SN', '[2026-06-01,)'::daterange),
+('Great Northern', 'GN', '[2026-06-01,)'::daterange),
+('Gatwick Express', 'GX', '[2026-06-01,)'::daterange);
+
+-- ============================================================================
+-- A. GREATER ANGLIA (ID 16 -> Public Greater Anglia '[2025-10-13,)')
+-- ============================================================================
+INSERT INTO train_vehicle_operator (train_vehicle_id, train_operator_id, train_brand_id, dates)
+SELECT
+    tvo.train_vehicle_id,
+    pub.train_operator_id,
+    tvo.train_brand_id,
+    daterange(GREATEST(lower(tvo.dates), '2025-10-13'::date), upper(tvo.dates), '[)')
+FROM train_vehicle_operator tvo
+CROSS JOIN (
+    SELECT train_operator_id
+    FROM train_operator
+    WHERE operator_name = 'Greater Anglia'
+      AND operation_range = '[2025-10-13,)'::daterange
+) pub
+WHERE tvo.train_operator_id = 16
+  AND (upper(tvo.dates) IS NULL OR upper(tvo.dates) > '2025-10-13'::date)
+ON CONFLICT DO NOTHING;
+
+DELETE FROM train_vehicle_operator
+WHERE train_operator_id = 16
+  AND lower(dates) >= '2025-10-13'::date;
+
+UPDATE train_vehicle_operator
+SET dates = daterange(lower(dates), '2025-10-13'::date, '[)')
+WHERE train_operator_id = 16
+  AND (upper(dates) IS NULL OR upper(dates) > '2025-10-13'::date);
+
+
+-- ============================================================================
+-- B. SOUTHERN (ID 32 -> Public Southern '[2026-06-01,)')
+-- ============================================================================
+INSERT INTO train_vehicle_operator (train_vehicle_id, train_operator_id, train_brand_id, dates)
+SELECT
+    tvo.train_vehicle_id,
+    pub.train_operator_id,
+    tvo.train_brand_id,
+    daterange(GREATEST(lower(tvo.dates), '2026-06-01'::date), upper(tvo.dates), '[)')
+FROM train_vehicle_operator tvo
+CROSS JOIN (
+    SELECT train_operator_id
+    FROM train_operator
+    WHERE operator_name = 'Southern'
+      AND operation_range = '[2026-06-01,)'::daterange
+) pub
+WHERE tvo.train_operator_id = 32
+  AND (upper(tvo.dates) IS NULL OR upper(tvo.dates) > '2026-06-01'::date)
+ON CONFLICT DO NOTHING;
+
+DELETE FROM train_vehicle_operator
+WHERE train_operator_id = 32
+  AND lower(dates) >= '2026-06-01'::date;
+
+UPDATE train_vehicle_operator
+SET dates = daterange(lower(dates), '2026-06-01'::date, '[)')
+WHERE train_operator_id = 32
+  AND (upper(dates) IS NULL OR upper(dates) > '2026-06-01'::date);
+
+
+-- ============================================================================
+-- C. THAMESLINK (ID 34 -> Public Thameslink '[2026-06-01,)')
+-- ============================================================================
+INSERT INTO train_vehicle_operator (train_vehicle_id, train_operator_id, train_brand_id, dates)
+SELECT
+    tvo.train_vehicle_id,
+    pub.train_operator_id,
+    tvo.train_brand_id,
+    daterange(GREATEST(lower(tvo.dates), '2026-06-01'::date), upper(tvo.dates), '[)')
+FROM train_vehicle_operator tvo
+CROSS JOIN (
+    SELECT train_operator_id
+    FROM train_operator
+    WHERE operator_name = 'Thameslink'
+      AND operation_range = '[2026-06-01,)'::daterange
+) pub
+WHERE tvo.train_operator_id = 34
+  AND (upper(tvo.dates) IS NULL OR upper(tvo.dates) > '2026-06-01'::date)
+ON CONFLICT DO NOTHING;
+
+DELETE FROM train_vehicle_operator
+WHERE train_operator_id = 34
+  AND lower(dates) >= '2026-06-01'::date;
+
+UPDATE train_vehicle_operator
+SET dates = daterange(lower(dates), '2026-06-01'::date, '[)')
+WHERE train_operator_id = 34
+  AND (upper(dates) IS NULL OR upper(dates) > '2026-06-01'::date);
+
+
+-- ============================================================================
+-- D. GREAT NORTHERN (ID 14 -> Public Great Northern '[2026-06-01,)')
+-- ============================================================================
+INSERT INTO train_vehicle_operator (train_vehicle_id, train_operator_id, train_brand_id, dates)
+SELECT
+    tvo.train_vehicle_id,
+    pub.train_operator_id,
+    tvo.train_brand_id,
+    daterange(GREATEST(lower(tvo.dates), '2026-06-01'::date), upper(tvo.dates), '[)')
+FROM train_vehicle_operator tvo
+CROSS JOIN (
+    SELECT train_operator_id
+    FROM train_operator
+    WHERE operator_name = 'Great Northern'
+      AND operation_range = '[2026-06-01,)'::daterange
+) pub
+WHERE tvo.train_operator_id = 14
+  AND (upper(tvo.dates) IS NULL OR upper(tvo.dates) > '2026-06-01'::date)
+ON CONFLICT DO NOTHING;
+
+DELETE FROM train_vehicle_operator
+WHERE train_operator_id = 14
+  AND lower(dates) >= '2026-06-01'::date;
+
+UPDATE train_vehicle_operator
+SET dates = daterange(lower(dates), '2026-06-01'::date, '[)')
+WHERE train_operator_id = 14
+  AND (upper(dates) IS NULL OR upper(dates) > '2026-06-01'::date);
+
 
 -- Lock in the database-level exclusion constraint:
 CREATE EXTENSION IF NOT EXISTS btree_gist;
