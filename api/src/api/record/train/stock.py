@@ -1,9 +1,9 @@
 from typing import Optional
 
+from api.db.types.train.operator import TrainOperatorVehicleSummary
 from api.db.types.train.stock import (
     TrainClassWithSubclassesSummary,
     TrainOptionalSubclassSummary,
-    TrainVehicleSummary,
 )
 from api.record.classes import StockReport, StockSegment
 from api.utils.interactive.classes import PickMultiple, PickSingle, PickUnknown
@@ -17,7 +17,7 @@ from api.utils.interactive.input import (
 
 
 def get_next_segment_stock(
-    vehicles: list[TrainVehicleSummary],
+    vehicles: list[TrainOperatorVehicleSummary],
     stock_list: list[TrainClassWithSubclassesSummary],
     previous_stock_segment: Optional[StockSegment],
 ) -> list[StockReport]:
@@ -69,7 +69,7 @@ def _string_of_stock_report(report: StockReport) -> str:
 
 
 def _get_new_stock(
-    vehicles: list[TrainVehicleSummary],
+    vehicles: list[TrainOperatorVehicleSummary],
     stock_list: list[TrainClassWithSubclassesSummary],
 ) -> list[StockReport]:
     number_of_units = get_int_from_input("Number of new units")
@@ -86,8 +86,8 @@ def _get_new_stock(
 
 
 def _get_vehicle_from_input(
-    vehicles: list[TrainVehicleSummary],
-) -> Optional[TrainVehicleSummary]:
+    vehicles: list[TrainOperatorVehicleSummary],
+) -> Optional[TrainOperatorVehicleSummary]:
     return get_int_from_list_from_input(
         "Vehicle no", vehicles, lambda v: v.vehicle_no, unknown=True
     )
@@ -198,7 +198,7 @@ def _string_of_class_and_subclass(
 
 
 def _get_unit_report_from_input(
-    vehicles: list[TrainVehicleSummary],
+    vehicles: list[TrainOperatorVehicleSummary],
     stock_list: list[TrainClassWithSubclassesSummary],
 ) -> Optional[StockReport]:
     vehicle = _get_vehicle_from_input(vehicles)

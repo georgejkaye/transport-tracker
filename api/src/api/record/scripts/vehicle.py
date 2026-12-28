@@ -9,7 +9,7 @@ from api.utils.database import connect_with_env
 from api.utils.interactive.classes import PickSingle
 from api.utils.interactive.input import (
     get_choice_from_input,
-    get_int_from_input,
+    get_int_in_range_from_input,
     get_text_from_input,
     print_error,
 )
@@ -40,7 +40,7 @@ def main(conn: Connection) -> None:
     if bus_vehicle is None:
         print_error("Bus vehicle not inserted")
         return
-    bus_leg_id = get_int_from_input("Add vehicle to bus leg", lower=0)
+    bus_leg_id = get_int_in_range_from_input("Add vehicle to bus leg", lower=0)
     if bus_leg_id is None:
         return
     update_bus_leg_vehicle(conn, bus_leg_id, bus_vehicle.bus_vehicle_id)
