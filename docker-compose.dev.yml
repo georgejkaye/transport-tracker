@@ -168,8 +168,8 @@ services:
     ports:
       - "${INTERNAL_CLIENT_PORT:-3000}:3000"
     environment:
-      PUBLIC_API_PROTOCOL: ${PUBLIC_API_PROTOCOL}
-      PUBLIC_API_HOST: ${PUBLIC_API_HOST}
+      PUBLIC_API_PROTOCOL: http
+      PUBLIC_API_HOST: api:8000
       MAPTILER_KEY: ${MAPTILER_KEY}
     volumes:
       - ./client/src:/app/src
