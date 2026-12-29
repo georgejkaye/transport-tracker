@@ -2,7 +2,6 @@
 
 import {
   createContext,
-  useState,
   PropsWithChildren,
   useEffect,
   useContext,
@@ -57,15 +56,8 @@ export const UserProvider = ({ children }: PropsWithChildren) => {
   const setToken = useCallback((newToken: string | undefined) => updateToken(newToken), [])
   const logOut = useCallback(() => {
     updateToken(undefined)
-    queryClient.removeQueries()
+    queryClient.removeQueries({ queryKey: ["get", "/auth/me"] })
   }, [queryClient])
-
-  useEffect(() => {
-    if (isHydrated && !hasToken) {
-      queryClient.removeQueries
-        ()
-    }
-  }, [isHydrated, hasToken, queryClient])
 
   const {
     data,
