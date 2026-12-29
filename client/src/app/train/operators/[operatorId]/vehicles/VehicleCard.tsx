@@ -21,15 +21,9 @@ const getUnitClassDescriptor = (vehicle: TrainOperatorVehicleSummary) => {
 }
 
 export const VehicleCard = ({ vehicle }: { vehicle: TrainOperatorVehicleSummary }) => {
-    const isHistoric = Boolean(vehicle.end_date)
-
-    const cardColours = isHistoric
-        ? "bg-gray-50 border-gray-200 opacity-85"
-        : "bg-white border-gray-200 hover:shadow-md"
-
     return (
         <div
-            className={`p-5 rounded-lg border shadow-sm transition-shadow flex flex-col justify-between space-y-4 ${cardColours}`}
+            className={`p-5 rounded-lg border shadow-sm transition-shadow flex flex-col justify-between space-y-4 bg-white border-gray-200 hover:shadow-md`}
         >
             <div>
                 <div className="flex items-start justify-between gap-2">
@@ -48,11 +42,6 @@ export const VehicleCard = ({ vehicle }: { vehicle: TrainOperatorVehicleSummary 
                         {vehicle.brand?.name && (
                             <span className="px-2.5 py-0.5 text-xs font-medium rounded-full bg-slate-100 text-slate-800 border border-slate-200">
                                 {vehicle.brand.name}
-                            </span>
-                        )}
-                        {isHistoric && (
-                            <span className="px-2 py-0.5 text-xs font-medium rounded bg-amber-100 text-amber-800">
-                                Former
                             </span>
                         )}
                     </div>
