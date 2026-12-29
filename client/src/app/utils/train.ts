@@ -51,6 +51,8 @@ export type TransportUserTrainStationOutData =
 
 export type TrainLegGeometry = components["schemas"]["TrainLegGeometry"]
 
+export type TrainOperatorVehiclesResponse =
+  components["schemas"]["TrainOperatorVehiclesResponse"]
 export type TrainBrandSummary = components["schemas"]["TrainBrandSummary"]
 export type TrainOperatorVehicleSummary =
   components["schemas"]["TrainOperatorVehicleSummary"]
