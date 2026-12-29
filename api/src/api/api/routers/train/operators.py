@@ -2,18 +2,22 @@ from dataclasses import dataclass
 from datetime import date, datetime
 from typing import Optional
 
-from api.db.functions.select.train.stock import (
-    select_train_operator_vehicles_fetchall,
-)
-from api.db.types.train.operator import (
-    TrainBrandSummary,
-)
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
 
 from api.api.lifespan import (
     OperatorBrandLookup,
     get_db_connection,
     get_operator_brand_lookup,
+)
+from api.api.responses import ErrorResponse
+from api.db.functions.select.train.operator import (
+    select_train_operator_details_by_id_fetchone,
+)
+from api.db.functions.select.train.stock import (
+    select_train_operator_vehicles_fetchall,
+)
+from api.db.types.train.operator import (
+    TrainBrandSummary,
 )
 
 router = APIRouter(prefix="/operators", tags=["train/operators"])
@@ -41,30 +45,55 @@ class TrainOperatorVehicleSummary:
     end_date: Optional[date]
 
 
-@router.get("/{operator_id}/vehicles", summary="Get vehicles for operator")
+@dataclass
+class TrainOperatorVehiclesResponse:
+    id: int
+    code: str
+    name: str
+    start_date: Optional[date]
+    end_date: Optional[date]
+    vehicles: list[TrainOperatorVehicleSummary]
+
+
+@router.get(
+    "/{operator_id}/vehicles",
+    summary="Get vehicles for operator",
+    responses={404: {"model": ErrorResponse}},
+)
 async def get_vehicles_for_operator(
     operator_id: int,
     brand_id: Optional[int] = None,
     run_date: Optional[datetime] = None,
-) -> list[TrainOperatorVehicleSummary]:
+) -> TrainOperatorVehiclesResponse:
+    conn = get_db_connection()
+    operator = select_train_operator_details_by_id_fetchone(conn, operator_id)
+    if operator is None:
+        raise HTTPException(404)
     vehicles = select_train_operator_vehicles_fetchall(
         get_db_connection(), operator_id, brand_id, run_date
     )
-    return [
-        TrainOperatorVehicleSummary(
-            vehicle.train_vehicle_id,
-            vehicle.vehicle_no,
-            vehicle.vehicle_name,
-            vehicle.train_class_id,
-            vehicle.class_no,
-            vehicle.class_name,
-            vehicle.train_subclass_id,
-            vehicle.subclass_no,
-            vehicle.subclass_name,
-            vehicle.cars,
-            vehicle.brand,
-            vehicle.dates.lower,
-            vehicle.dates.upper,
-        )
-        for vehicle in vehicles
-    ]
+    return TrainOperatorVehiclesResponse(
+        operator.operator_id,
+        operator.operator_code,
+        operator.operator_name,
+        operator.operation_range.lower,
+        operator.operation_range.upper,
+        [
+            TrainOperatorVehicleSummary(
+                vehicle.train_vehicle_id,
+                vehicle.vehicle_no,
+                vehicle.vehicle_name,
+                vehicle.train_class_id,
+                vehicle.class_no,
+                vehicle.class_name,
+                vehicle.train_subclass_id,
+                vehicle.subclass_no,
+                vehicle.subclass_name,
+                vehicle.cars,
+                vehicle.brand,
+                vehicle.dates.lower,
+                vehicle.dates.upper,
+            )
+            for vehicle in vehicles
+        ],
+    )
