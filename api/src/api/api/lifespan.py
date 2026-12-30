@@ -5,13 +5,14 @@ from contextlib import asynccontextmanager
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
+from threading import Lock
 from typing import Any, AsyncGenerator, Callable, Optional
 
 from api.utils.emails.classes import SmtpConnectionDetails
 from fastapi import FastAPI
 from fastapi.openapi.utils import get_openapi
 from networkx import MultiDiGraph
-from psycopg import Connection
+from psycopg import Connection, DatabaseError, OperationalError
 
 from api.data.bus.pages.bustimes import (
     accept_bustimes_cookies,
@@ -49,6 +50,7 @@ class OperatorBrandLookup:
 
 
 conn: Optional[Connection] = None
+conn_lock = Lock()
 network: Optional[MultiDiGraph[int]] = None
 operator_brand_lookup: Optional[OperatorBrandLookup] = None
 rtt_api_client: Optional[RttApiClientInterface] = None
@@ -93,9 +95,16 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
 
 
 def get_db_connection() -> Connection:
-    if conn is None:
-        raise RuntimeError("DB connection not initialised")
-    return conn
+    global conn
+    # Some routes run in worker threads, so only let one of them reconnect
+    with conn_lock:
+        if conn is None:
+            raise RuntimeError("DB connection not initialised")
+        if not _is_db_conn_alive(conn):
+            print("DB connection lost, reconnecting", flush=True)
+            conn.close()
+            conn = _initialise_db_conn()
+        return conn
 
 
 def get_network() -> MultiDiGraph[int]:
@@ -162,14 +171,36 @@ def _initialise_train_operator_brand_lookup(
     return OperatorBrandLookup(operators, brands)
 
 
+def _is_db_conn_alive(conn: Connection) -> bool:
+    try:
+        conn.execute("SELECT 1")
+        # Commit rather than roll back, as the connection is shared and another
+        # thread may be part way through writing something
+        conn.commit()
+    except OperationalError:
+        return False
+    except DatabaseError:
+        # The server replied, but it may also have closed the connection
+        return not conn.closed
+    return True
+
+
 def _initialise_db_conn() -> Connection:
     conn = Connection.connect(
         dbname=get_mandatory_env_variable("DB_NAME"),
         user=get_mandatory_env_variable("DB_USER"),
         password=get_mandatory_secret("DB_PASSWORD_FILE"),
         host=get_env_variable("DB_HOST"),
+        # Without these a silently dropped connection can block for minutes
+        connect_timeout=5,
+        keepalives_idle=60,
+        tcp_user_timeout=5000,
     )
-    register_types(conn)
+    try:
+        register_types(conn)
+    except Exception:
+        conn.close()
+        raise
     return conn
 
 
