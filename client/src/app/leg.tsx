@@ -109,8 +109,8 @@ const getDurationString = (origin: Date, destination: Date) => {
   return `${Math.floor(duration / 1000 / 60 / 60)
     .toString()
     .padStart(2, "0")}h ${((duration / 1000 / 60) % 60)
-    .toString()
-    .padStart(2, "0")}m`
+      .toString()
+      .padStart(2, "0")}m`
 }
 
 export const Duration = (props: {
