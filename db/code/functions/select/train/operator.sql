@@ -96,17 +96,20 @@ ON train_operator.train_operator_id = train_brand_array.train_operator_id
 WHERE train_operator.train_operator_id = p_operator_id;
 $$;
 
-CREATE OR REPLACE FUNCTION select_train_operator_count ()
+CREATE OR REPLACE FUNCTION select_train_operator_count (
+    p_include_historic BOOLEAN_NOTNULL
+)
 RETURNS SETOF count_result
 LANGUAGE sql
 AS
 $$
 SELECT COUNT(*)
-FROM train_operator;
-
+FROM train_operator
+WHERE p_include_historic = TRUE OR NOW()::date <@ operation_range;
 $$;
 
 CREATE OR REPLACE FUNCTION select_train_operator_summaries (
+    p_include_historic BOOLEAN_NOTNULL,
     p_rows_to_return INTEGER,
     p_first_row INTEGER
 )
@@ -118,15 +121,20 @@ SELECT
     train_operator_id,
     operator_code,
     operator_name,
-    operation_range
+    operation_range,
+    bg_colour,
+    fg_colour
 FROM (
     SELECT
         ROW_NUMBER() OVER ( ORDER BY operator_name ) AS rownum,
         train_operator.train_operator_id,
         train_operator.operator_code,
         train_operator.operator_name,
-        train_operator.operation_range
+        train_operator.operation_range,
+        train_operator.bg_colour,
+        train_operator.fg_colour
     FROM train_operator
+    WHERE (p_include_historic = TRUE OR NOW()::date <@ operation_range)
 )
 WHERE (p_first_row IS NULL OR rownum >= p_first_row)
 AND (

@@ -96,7 +96,9 @@ CREATE TYPE train_operator_summary AS (
     train_operator_id INTEGER_NOTNULL,
     code TEXT_NOTNULL,
     name TEXT_NOTNULL,
-    dates DATERANGE_NOTNULL
+    dates DATERANGE_NOTNULL,
+    bg_colour TEXT,
+    fg_colour TEXT
 );
 
 CREATE DOMAIN train_operator_summary_notnull
