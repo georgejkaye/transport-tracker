@@ -1,5 +1,5 @@
 from collections.abc import AsyncGenerator
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from typing import Optional
 
 from api.utils.result import Failure, Success
@@ -59,12 +59,14 @@ class UserManager(IntegerIDMixin, BaseUserManager[FastApiUser, int]):
         print(
             f"Verification requested for user {user.id}. Verification token: {token}"
         )
-        request_time = datetime.now()
+        request_time = datetime.now(timezone.utc)
         if user.last_verify_request is not None:
             timedelta_since_last_request = (
                 request_time - user.last_verify_request
             )
-            should_send_email = timedelta_since_last_request.seconds / 60 >= 15
+            should_send_email = timedelta_since_last_request >= timedelta(
+                minutes=15
+            )
         else:
             should_send_email = True
         if should_send_email:
