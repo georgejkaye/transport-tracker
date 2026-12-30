@@ -215,8 +215,8 @@ AS (
     board_datetime TIMESTAMP_NOTNULL,
     alight_station train_station_summary_notnull,
     alight_datetime TIMESTAMP_NOTNULL,
-    operator train_operator_summary_notnull,
-    brand train_brand_summary,
+    operator train_operator_reference_notnull,
+    brand train_brand_reference,
     distance DECIMAL,
     duration INTERVAL_NOTNULL,
     delay INTEGER

@@ -52,7 +52,7 @@ FROM (
                     train_brand_id,
                     brand_code,
                     brand_name
-                )::train_brand_summary
+                )::train_brand_reference
             ) AS brands
         FROM train_brand
         GROUP BY train_operator_id
@@ -76,7 +76,7 @@ SELECT
     distance,
     delay,
     legs,
-    ARRAY[]::train_brand_summary[] AS brands
+    ARRAY[]::train_brand_reference[] AS brands
 FROM (
     SELECT
         transport_user_train_leg_summary_view.user_id,

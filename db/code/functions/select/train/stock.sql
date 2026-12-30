@@ -93,7 +93,7 @@ SELECT
             train_brand.train_brand_id,
             train_brand.brand_code,
             train_brand.brand_name
-        )::train_brand_summary
+        )::train_brand_reference
     END AS brand,
     train_vehicle_operator.dates
 FROM train_vehicle_operator

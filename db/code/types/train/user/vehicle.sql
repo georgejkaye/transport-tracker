@@ -49,8 +49,8 @@ CREATE TYPE transport_user_train_class_leg_out_data AS (
     leg_start TIMESTAMP_NOTNULL,
     board train_station_summary_notnull,
     alight train_station_summary_notnull,
-    operator train_operator_summary,
-    brand train_brand_summary,
+    operator train_operator_reference,
+    brand train_brand_reference,
     units transport_user_train_class_leg_unit_out_data_notnull[],
     distance DECIMAL,
     duration INTERVAL
@@ -90,8 +90,8 @@ CREATE TYPE transport_user_train_unit_leg_out_data AS (
     leg_start TIMESTAMP_NOTNULL,
     board train_station_summary_notnull,
     alight train_station_summary_notnull,
-    operator train_operator_summary,
-    brand train_brand_summary,
+    operator train_operator_reference,
+    brand train_brand_reference,
     segments transport_user_train_leg_unit_segment_out_data_notnull[],
     distance DECIMAL,
     duration INTERVAL

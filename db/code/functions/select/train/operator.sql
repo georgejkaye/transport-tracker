@@ -8,7 +8,7 @@ CREATE OR REPLACE FUNCTION select_brands_by_operator_code (
     p_operator_code TEXT_NOTNULL,
     p_run_date TIMESTAMP_NOTNULL
 )
-RETURNS SETOF train_brand_out_data
+RETURNS SETOF train_brand_details
 LANGUAGE sql
 AS
 $$
@@ -41,7 +41,7 @@ SELECT
     train_operator.bg_colour,
     train_operator.fg_colour,
     train_operator.operation_range,
-    COALESCE(train_brand_array.train_brand, ARRAY[]::train_brand_out_data[])
+    COALESCE(train_brand_array.train_brand, ARRAY[]::train_brand_details[])
 FROM train_operator
 LEFT JOIN (
     SELECT
@@ -51,7 +51,7 @@ LEFT JOIN (
             train_brand.brand_code,
             train_brand.brand_name,
             train_brand.bg_colour,
-            train_brand.fg_colour)::train_brand_out_data
+            train_brand.fg_colour)::train_brand_details
             ORDER BY train_brand.brand_name
         ) AS train_brand
     FROM train_brand
@@ -76,7 +76,7 @@ SELECT
     train_operator.bg_colour,
     train_operator.fg_colour,
     train_operator.operation_range,
-    COALESCE(train_brand_array.train_brand, ARRAY[]::train_brand_out_data[])
+    COALESCE(train_brand_array.train_brand, ARRAY[]::train_brand_details[])
 FROM train_operator
 LEFT JOIN (
     SELECT
@@ -86,7 +86,7 @@ LEFT JOIN (
             train_brand.brand_code,
             train_brand.brand_name,
             train_brand.bg_colour,
-            train_brand.fg_colour)::train_brand_out_data
+            train_brand.fg_colour)::train_brand_details
             ORDER BY train_brand.brand_name
         ) AS train_brand
     FROM train_brand
@@ -96,20 +96,48 @@ ON train_operator.train_operator_id = train_brand_array.train_operator_id
 WHERE train_operator.train_operator_id = p_operator_id;
 $$;
 
-CREATE OR REPLACE FUNCTION select_train_operator_summaries ()
+CREATE OR REPLACE FUNCTION select_train_operator_count ()
+RETURNS SETOF count_result
+LANGUAGE sql
+AS
+$$
+SELECT COUNT(*)
+FROM train_operator;
+
+$$;
+
+CREATE OR REPLACE FUNCTION select_train_operator_summaries (
+    p_rows_to_return INTEGER,
+    p_first_row INTEGER
+)
 RETURNS SETOF train_operator_summary
 LANGUAGE sql
 AS
 $$
 SELECT
-    train_operator.train_operator_id,
-    train_operator.operator_code,
-    train_operator.operator_name
-FROM train_operator;
+    train_operator_id,
+    operator_code,
+    operator_name,
+    operation_range
+FROM (
+    SELECT
+        ROW_NUMBER() OVER ( ORDER BY operator_name ) AS rownum,
+        train_operator.train_operator_id,
+        train_operator.operator_code,
+        train_operator.operator_name,
+        train_operator.operation_range
+    FROM train_operator
+)
+WHERE (p_first_row IS NULL OR rownum >= p_first_row)
+AND (
+    (p_rows_to_return IS NULL OR p_first_row IS NULL)
+    OR rownum < p_first_row + p_rows_to_return
+)
+ORDER BY operator_name
 $$;
 
 CREATE OR REPLACE FUNCTION select_train_brand_summaries ()
-RETURNS SETOF train_brand_summary
+RETURNS SETOF train_brand_reference
 LANGUAGE sql
 AS
 $$

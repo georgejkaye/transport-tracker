@@ -10,8 +10,8 @@ CREATE TYPE train_service_summary AS (
     start_datetime TIMESTAMP_NOTNULL,
     origins train_station_summary_notnull[],
     destinations train_station_summary_notnull[],
-    operator train_operator_summary_notnull,
-    brand train_brand_summary
+    operator train_operator_reference_notnull,
+    brand train_brand_reference
 );
 
 CREATE DOMAIN train_service_summary_notnull

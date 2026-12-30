@@ -21,7 +21,7 @@ SELECT
         train_operator.train_operator_id,
         train_operator.operator_code,
         train_operator.operator_name
-    )::train_operator_summary AS operator,
+    )::train_operator_reference AS operator,
     CASE
         WHEN train_brand.train_brand_id IS NULL
         THEN NULL
@@ -29,7 +29,7 @@ SELECT
             train_brand.train_brand_id,
             train_brand.brand_code,
             train_brand.brand_name
-        )::train_brand_summary
+        )::train_brand_reference
     END AS brand,
     train_leg_boundary_time.total_calls
 FROM (
