@@ -58,3 +58,6 @@ export type TrainOperatorVehicleSummary =
     components["schemas"]["TrainOperatorVehicleSummary"]
 
 export type TrainOperatorSummary = components["schemas"]["TrainOperatorSummary"]
+
+export type TrainOperatorSummaryPage =
+    components["schemas"]["Page_TrainOperatorSummary_"]
