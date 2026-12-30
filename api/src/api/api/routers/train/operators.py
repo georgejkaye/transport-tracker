@@ -32,13 +32,20 @@ class TrainOperatorSummary:
     name: str
     start_date: Optional[date]
     end_date: Optional[date]
+    bg_colour: Optional[str]
+    fg_colour: Optional[str]
 
 
-@router.get("/", summary="Get operators")
+@router.get("", summary="Get operators")
 async def get_operators(
-    request: Request, page: int = 1, size: int = 10
+    request: Request,
+    include_historic: bool = False,
+    page: int = 1,
+    size: int = 10,
 ) -> Page[TrainOperatorSummary]:
-    result = get_operator_summary_page(get_db_connection(), page, size, request)
+    result = get_operator_summary_page(
+        get_db_connection(), include_historic, page, size, request
+    )
     return Page(
         [
             TrainOperatorSummary(
@@ -47,6 +54,8 @@ async def get_operators(
                 operator.name,
                 operator.dates.lower,
                 operator.dates.upper,
+                operator.bg_colour,
+                operator.fg_colour,
             )
             for operator in result.items
         ],
