@@ -1,4 +1,4 @@
-import { components } from "../api/api"
+import { components } from "../api"
 
 export type TrainLegOutData = components["schemas"]["TrainLegDetails"]
 

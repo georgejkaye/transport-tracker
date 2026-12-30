@@ -28,7 +28,7 @@ import {
   LegStat,
   LegStatSorter,
 } from "@/app/structs"
-import { TrainLegOutData } from "@/app/utils/train"
+import { TrainLegOutData } from "@/app/api/types/train"
 import Link from "next/link"
 import { ReactNode, useEffect, useState } from "react"
 import { FaAngleUp, FaAngleDown } from "react-icons/fa6"

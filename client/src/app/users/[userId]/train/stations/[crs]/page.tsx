@@ -16,7 +16,7 @@ import Link from "next/link"
 import {
   TransportUserTrainStationLegOutData,
   TransportUserTrainStationOutData,
-} from "@/app/utils/train"
+} from "@/app/api/types/train"
 import client from "@/app/api/client"
 import { ClientContext } from "@/app/contexts/client"
 

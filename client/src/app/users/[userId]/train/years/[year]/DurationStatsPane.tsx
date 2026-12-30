@@ -2,7 +2,7 @@ import { Duration } from "js-joda"
 
 import { LegRankingGadget } from "@/app/components/dashboard/RankingGadget"
 import { getDurationStringFromDuration } from "@/app/utils/duration"
-import { TransportUserTrainLegOutData } from "@/app/utils/train"
+import { TransportUserTrainLegOutData } from "@/app/api/types/train"
 import { legendClasses } from "@mui/x-charts"
 
 interface DurationStatsPaneProps {

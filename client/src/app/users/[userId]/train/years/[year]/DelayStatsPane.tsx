@@ -1,6 +1,6 @@
 import { LegRankingGadget } from "@/app/components/dashboard/RankingGadget"
 import { getDelayString } from "@/app/utils/delay"
-import { TransportUserTrainLegOutData } from "@/app/utils/train"
+import { TransportUserTrainLegOutData } from "@/app/api/types/train"
 
 interface DelayStatsPaneProps {
   longestDelayLegs: TransportUserTrainLegOutData[]

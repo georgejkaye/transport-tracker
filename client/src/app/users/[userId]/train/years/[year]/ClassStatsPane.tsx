@@ -1,5 +1,5 @@
 import { GenericRankingGadget } from "@/app/components/dashboard/RankingGadget"
-import { TransportUserTrainClassHighOutData } from "@/app/utils/train"
+import { TransportUserTrainClassHighOutData } from "@/app/api/types/train"
 
 interface ClassStatsPaneProps {
   topClasses: TransportUserTrainClassHighOutData[]

@@ -8,7 +8,7 @@ import {
   TransportUserTrainOperatorStats,
   UserTrainStats,
   UserTrainAllStats,
-} from "@/app/utils/train"
+} from "@/app/api/types/train"
 import { useState } from "react"
 import { FaAngleDown } from "react-icons/fa6"
 

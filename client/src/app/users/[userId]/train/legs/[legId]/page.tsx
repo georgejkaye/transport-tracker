@@ -40,7 +40,7 @@ import {
   TrainLegServiceOutData,
   TrainLegStockSegmentOutData,
   TrainStockReportOutData,
-} from "@/app/utils/train"
+} from "@/app/api/types/train"
 import { notFound, useRouter } from "next/navigation"
 import {
   getBoundingBoxForFeatureCollection,

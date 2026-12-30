@@ -1,5 +1,5 @@
 import { getLongDate, getShortDate } from "@/app/utils/datetime"
-import { TransportUserTrainLegOutData } from "@/app/utils/train"
+import { TransportUserTrainLegOutData } from "@/app/api/types/train"
 
 interface HeadlineLegProps {
   leg: TransportUserTrainLegOutData

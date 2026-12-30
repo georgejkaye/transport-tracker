@@ -1,4 +1,4 @@
-import { TrainOperatorVehicleSummary } from "@/app/utils/train"
+import { TrainOperatorVehicleSummary } from "@/app/api/types/train"
 
 const formatDate = (dateStr: string | null) => {
     if (!dateStr) {

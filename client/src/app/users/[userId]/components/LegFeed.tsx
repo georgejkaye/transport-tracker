@@ -10,7 +10,7 @@ import { getLongDateAndTime } from "@/app/utils/datetime"
 import { getDelayString } from "@/app/utils/delay"
 import { getMilesAndChainsStringFromNumber } from "@/app/utils/distance"
 import { getDurationStringFromString } from "@/app/utils/duration"
-import { TrainLegSummary } from "@/app/utils/train"
+import { TrainLegSummary } from "@/app/api/types/train"
 import { FaTrain } from "react-icons/fa6"
 import {
   getBoundingBoxForFeatureCollection,

@@ -11,7 +11,7 @@ import {
 import { Feature, FeatureCollection } from "geojson"
 import bbox from "@turf/bbox"
 
-import { TrainLegGeometry } from "@/app/utils/train"
+import { TrainLegGeometry } from "@/app/api/types/train"
 
 
 const getLinesAndBoundingBox = (legs: TrainLegGeometry[]) => {

@@ -1,6 +1,6 @@
 import { getMilesAndChainsStringFromNumber } from "@/app/utils/distance"
 import { getDurationStringFromString } from "@/app/utils/duration"
-import { UserTrainStats } from "@/app/utils/train"
+import { UserTrainStats } from "@/app/api/types/train"
 import { FaBusSimple, FaTrain } from "react-icons/fa6"
 
 interface UserHeaderProps {

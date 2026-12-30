@@ -1,6 +1,6 @@
 import { LegRankingGadget } from "@/app/components/dashboard/RankingGadget"
 import { getMilesAndChainsStringFromNumber } from "@/app/utils/distance"
-import { TransportUserTrainLegOutData } from "@/app/utils/train"
+import { TransportUserTrainLegOutData } from "@/app/api/types/train"
 
 interface DistanceStatsPaneProps {
   longestDistanceLegs: TransportUserTrainLegOutData[]

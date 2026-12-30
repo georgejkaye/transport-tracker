@@ -8,7 +8,7 @@ import {
 } from "./structs"
 import { linkStyle } from "./styles"
 import TrainOutlinedIcon from "@mui/icons-material/TrainOutlined"
-import { TrainLegCallOutData, TrainStationHighOutData } from "./utils/train"
+import { TrainLegCallOutData, TrainStationHighOutData } from "./api/types/train"
 
 export const LegIconLink = (props: { userId: number; legId: number }) => {
   let { userId, legId } = props

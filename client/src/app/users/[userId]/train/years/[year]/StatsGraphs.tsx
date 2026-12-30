@@ -3,7 +3,7 @@ import {
   TransportUserDetailsTrainStationOutData,
   TransportUserTrainOperatorStats,
   UserTrainYearStats,
-} from "@/app/utils/train"
+} from "@/app/api/types/train"
 import { LineChart } from "@mui/x-charts/LineChart"
 import { getMilesAndChainsStringFromNumber } from "@/app/utils/distance"
 import { yellowPaletteDark } from "@mui/x-charts"

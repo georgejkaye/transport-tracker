@@ -18,7 +18,7 @@ import {
 import { Feature, FeatureCollection } from "geojson"
 import bbox from "@turf/bbox"
 import { Duration } from "js-joda"
-import { TrainLegGeometry, TransportUserTrainLegOutData } from "@/app/utils/train"
+import { TrainLegGeometry, TransportUserTrainLegOutData } from "@/app/api/types/train"
 import { ClientContext } from "@/app/contexts/client"
 import { useContext } from "react"
 
