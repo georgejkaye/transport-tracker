@@ -11,6 +11,7 @@ const PAGE_SIZE = 50
 const Page = () => {
     const { client } = useContext(ClientContext)
     const [page, setPage] = useState(1)
+    const [includeHistoric, setIncludeHistoric] = useState(false)
 
     const {
         data: operatorsResponse,
@@ -21,36 +22,55 @@ const Page = () => {
             query: {
                 page,
                 size: PAGE_SIZE,
+                include_historic: includeHistoric,
             },
         },
     })
+
+    const handleToggleHistoric = (checked: boolean) => {
+        setIncludeHistoric(checked)
+        setPage(1)
+    }
 
     if (error) {
         return <ErrorCard title="Could not get operators" message="Could not retrieve operators" />
     }
 
-    if (isLoading) {
-        return <LoadingCards />
-    }
-
-    const operators = operatorsResponse?.items ?? []
-    const meta = operatorsResponse?.meta
-
     return (
         <div className="space-y-6">
-            <header className="border-b pb-4">
-                <h1 className="text-2xl font-bold text-gray-900">Train operators</h1>
-                <p aria-live="polite" className="text-sm text-gray-500">
-                    Showing {operators.length} of {meta?.count ?? 0} operators
-                </p>
+            <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b pb-4">
+                <div>
+                    <h1 className="text-2xl font-bold text-gray-900">Train operators</h1>
+                    <p aria-live="polite" className="text-sm text-gray-500">
+                        {isLoading
+                            ? "Loading operators..."
+                            : `Showing ${operatorsResponse?.items.length ?? 0} of ${operatorsResponse?.meta.count ?? 0} operators`}
+                    </p>
+                </div>
+
+                <label
+                    htmlFor="include-historic"
+                    className="inline-flex items-center gap-2 text-sm font-medium text-gray-700 cursor-pointer select-none"
+                >
+                    <input
+                        id="include-historic"
+                        type="checkbox"
+                        checked={includeHistoric}
+                        onChange={(e) => handleToggleHistoric(e.target.checked)}
+                        className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-2 focus:ring-blue-500 cursor-pointer"
+                    />
+                    Include historic operators
+                </label>
             </header>
 
-            {operators.length === 0 ? (
+            {isLoading ? (
+                <LoadingCards />
+            ) : !operatorsResponse || operatorsResponse.items.length === 0 ? (
                 <p className="text-sm text-gray-500">No train operators found.</p>
             ) : (
                 <>
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                        {operators.map((operator) => {
+                        {operatorsResponse.items.map((operator) => {
                             const startYear = operator.start_date?.substring(0, 4) ?? ""
                             const endYear = operator.end_date?.substring(0, 4) ?? ""
                             const yearString = startYear || endYear ? `${startYear}-${endYear}` : null
@@ -61,7 +81,7 @@ const Page = () => {
                             return (
                                 <Link
                                     key={operator.id}
-                                    href={`/train/operators/${operator.id}/vehicles`}
+                                    href={`/train/operator/${operator.id}/vehicles`}
                                     className="group flex flex-col justify-between p-4 bg-white border border-gray-200 rounded-lg shadow-sm hover:border-blue-500 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all"
                                 >
                                     <div className="flex items-start justify-between gap-3">
@@ -95,21 +115,21 @@ const Page = () => {
                         })}
                     </div>
 
-                    {meta && meta.total_pages > 1 && (
+                    {operatorsResponse.meta.total_pages > 1 && (
                         <nav
                             aria-label="Pagination"
                             className="flex items-center justify-between border-t pt-4"
                         >
                             <p className="text-sm text-gray-500">
-                                Page <span className="font-medium text-gray-900">{meta.page}</span> of{" "}
-                                <span className="font-medium text-gray-900">{meta.total_pages}</span>
+                                Page <span className="font-medium text-gray-900">{operatorsResponse.meta.page}</span> of{" "}
+                                <span className="font-medium text-gray-900">{operatorsResponse.meta.total_pages}</span>
                             </p>
 
                             <div className="flex items-center gap-2">
                                 <button
                                     type="button"
                                     onClick={() => setPage((p) => Math.max(1, p - 1))}
-                                    disabled={meta.page <= 1}
+                                    disabled={operatorsResponse.meta.page <= 1}
                                     aria-label="Previous page"
                                     className="px-3 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors disabled:bg-gray-50 disabled:text-gray-400 disabled:border-gray-200 disabled:cursor-not-allowed disabled:hover:bg-gray-50"
                                 >
@@ -117,8 +137,8 @@ const Page = () => {
                                 </button>
                                 <button
                                     type="button"
-                                    onClick={() => setPage((p) => Math.min(meta.total_pages, p + 1))}
-                                    disabled={meta.page >= meta.total_pages}
+                                    onClick={() => setPage((p) => Math.min(operatorsResponse.meta.total_pages, p + 1))}
+                                    disabled={operatorsResponse.meta.page >= operatorsResponse.meta.total_pages}
                                     aria-label="Next page"
                                     className="px-3 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors disabled:bg-gray-50 disabled:text-gray-400 disabled:border-gray-200 disabled:cursor-not-allowed disabled:hover:bg-gray-50"
                                 >
