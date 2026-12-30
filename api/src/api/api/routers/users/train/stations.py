@@ -11,7 +11,10 @@ from api.api.extract.train.stations import (
 )
 from api.api.lifespan import get_db_connection
 from api.api.pagination import Page, create_page, get_first_row
-from api.db.types.train.operator import TrainBrandSummary, TrainOperatorSummary
+from api.db.types.train.operator import (
+    TrainBrandReference,
+    TrainOperatorReference,
+)
 from api.db.types.train.user.station import (
     TransportUserTrainStationLegSummary,
     TransportUserTrainStationSummary,
@@ -23,8 +26,8 @@ class TransportUserTrainStationDetails:
     station_id: int
     station_crs: str
     station_name: str
-    station_operator: TrainOperatorSummary
-    station_brand: Optional[TrainBrandSummary]
+    station_operator: TrainOperatorReference
+    station_brand: Optional[TrainBrandReference]
     boards: int
     alights: int
     calls: int

@@ -5,7 +5,7 @@ from typing import Optional
 
 from fastapi import APIRouter, HTTPException, Request
 
-from api.api.extract.train.operators import (
+from api.api.extract.train.users.operators import (
     get_transport_user_operator_details,
     get_transport_user_operator_summary_page,
 )

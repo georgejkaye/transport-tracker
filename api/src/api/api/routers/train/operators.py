@@ -2,7 +2,12 @@ from dataclasses import dataclass
 from datetime import date, datetime
 from typing import Optional
 
-from fastapi import APIRouter, HTTPException
+from api.api.extract.train.operators import get_operator_summary_page
+from api.api.pagination import Page
+from api.db.types.train.operator import (
+    TrainBrandReference,
+)
+from fastapi import APIRouter, HTTPException, Request
 
 from api.api.lifespan import (
     OperatorBrandLookup,
@@ -16,11 +21,38 @@ from api.db.functions.select.train.operator import (
 from api.db.functions.select.train.stock import (
     select_train_operator_vehicles_fetchall,
 )
-from api.db.types.train.operator import (
-    TrainBrandSummary,
-)
 
 router = APIRouter(prefix="/operators", tags=["train/operators"])
+
+
+@dataclass
+class TrainOperatorSummary:
+    id: int
+    code: str
+    name: str
+    start_date: Optional[date]
+    end_date: Optional[date]
+
+
+@router.get("/", summary="Get operators")
+async def get_operators(
+    request: Request, page: int = 1, size: int = 10
+) -> Page[TrainOperatorSummary]:
+    result = get_operator_summary_page(get_db_connection(), page, size, request)
+    return Page(
+        [
+            TrainOperatorSummary(
+                operator.train_operator_id,
+                operator.code,
+                operator.name,
+                operator.dates.lower,
+                operator.dates.upper,
+            )
+            for operator in result.items
+        ],
+        result.meta,
+        result.links,
+    )
 
 
 @router.get("/lookup", summary="Get operator lookup")
@@ -40,7 +72,7 @@ class TrainOperatorVehicleSummary:
     subclass_no: Optional[int]
     subclass_name: Optional[str]
     cars: int
-    brand: Optional[TrainBrandSummary]
+    brand: Optional[TrainBrandReference]
     start_date: Optional[date]
     end_date: Optional[date]
 

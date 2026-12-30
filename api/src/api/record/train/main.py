@@ -43,7 +43,7 @@ from api.db.types.train.leg import (
     TrainLegServiceInData,
     TrainLegStockSegmentInData,
 )
-from api.db.types.train.operator import TrainBrandOutData, TrainOperatorDetails
+from api.db.types.train.operator import TrainBrandDetails, TrainOperatorDetails
 from api.db.types.train.station import TrainStationOutData
 from api.record.classes import StockSegment
 from api.record.train.stock import get_next_segment_stock
@@ -214,7 +214,7 @@ class TrainRecorder:
 
     def _get_brand_from_input(
         self, service: RttGbnrServiceData, operator: TrainOperatorDetails
-    ) -> Optional[TrainBrandOutData]:
+    ) -> Optional[TrainBrandDetails]:
         if len(operator.operator_brands) == 0:
             return None
         if len(operator.operator_brands) == 1:
@@ -237,7 +237,7 @@ class TrainRecorder:
         calls: list[TrainLegCallInData],
         service: RttGbnrServiceData,
         operator: TrainOperatorDetails,
-        brand: Optional[TrainBrandOutData],
+        brand: Optional[TrainBrandDetails],
         stock_number: int = 0,
     ) -> list[StockSegment]:
         print_information("Recording stock formations")
@@ -587,7 +587,7 @@ class TrainRecorder:
         self,
         service: RttGbnrServiceData,
         operator: TrainOperatorDetails,
-        brand: Optional[TrainBrandOutData],
+        brand: Optional[TrainBrandDetails],
     ) -> TrainLegServiceInData:
         return TrainLegServiceInData(
             service.get_identity(),
@@ -687,7 +687,7 @@ class TrainRecorder:
         self,
         services: list[RttGbnrServiceData],
         operator: TrainOperatorDetails,
-        brand: Optional[TrainBrandOutData],
+        brand: Optional[TrainBrandDetails],
     ) -> tuple[
         list[TrainLegServiceInData],
         list[TrainLegServiceEndpointInData],
