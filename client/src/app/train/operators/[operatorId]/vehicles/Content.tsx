@@ -9,10 +9,11 @@ import LoadingCards from "@/app/components/LoadingCards"
 import Header from "./Header"
 import NoVehiclesCard from "./NoVehiclesCard"
 import CurrentVehiclesCards from "./CurrentVehiclesCards"
-import FormerVehiclesCards from "./FormerVehiclesCards"
+import NonCurrentVehiclesCards from "./FormerVehiclesCards"
 import { filterByText } from "@/app/utils/filter"
+import { getIsoDateString } from "@/app/utils/datetime"
 
-const filterVehicleByClass = (vehicle: TrainOperatorVehicleSummary, selectedClassFilter: string) => {
+const filterVehicleByClass = (vehicle: TrainOperatorVehicleSummary, selectedClassFilter: string): boolean => {
     if (selectedClassFilter !== "all") {
         if (selectedClassFilter.startsWith("class:")) {
             const targetClass = Number(selectedClassFilter.slice("class:".length))
@@ -29,13 +30,15 @@ const filterVehicleByClass = (vehicle: TrainOperatorVehicleSummary, selectedClas
             }
         }
     }
+
+    return true
 }
 
 
 const filterVehicleByText = (
     vehicle: TrainOperatorVehicleSummary,
     searchQuery: string
-) => {
+): boolean => {
     const fullClassSlash = vehicle.subclass_no != null ? `${vehicle.class_no}/${vehicle.subclass_no}` : ""
     const stringsToCheck = [
         vehicle.vehicle_no,
@@ -50,19 +53,22 @@ const filterVehicleByText = (
     return filterByText(stringsToCheck, searchQuery)
 }
 
-const classifyVehicles = (filteredVehicles: TrainOperatorVehicleSummary[]) => {
+const classifyVehicles = (filteredVehicles: TrainOperatorVehicleSummary[], startDate: string, endDate: string) => {
     const current = []
     const former = []
+    const future = []
 
     for (const v of filteredVehicles) {
-        if (v.end_date) {
+        if (v.end_date && v.end_date < startDate) {
             former.push(v)
+        } else if (v.start_date && v.start_date > endDate) {
+            future.push(v)
         } else {
             current.push(v)
         }
     }
 
-    return { currentVehicles: current, formerVehicles: former }
+    return { currentVehicles: current, formerVehicles: former, futureVehicles: future }
 }
 
 interface ContentProps {
@@ -70,9 +76,12 @@ interface ContentProps {
 }
 
 const Content = ({ operatorId }: ContentProps) => {
+    const today = getIsoDateString(new Date())
     const { client } = useContext(ClientContext)
     const [searchQuery, setSearchQuery] = useState("")
     const [selectedClassFilter, setSelectedClassFilter] = useState<string>("all")
+    const [startDate, setStartDate] = useState<string>(today)
+    const [endDate, setEndDate] = useState<string>(today)
 
     const {
         data: operatorVehiclesResponse,
@@ -94,13 +103,13 @@ const Content = ({ operatorId }: ContentProps) => {
         }
         return operatorVehiclesResponse.vehicles.filter(
             vehicle =>
-                filterVehicleByClass(vehicle, searchQuery)
-                && filterVehicleByText(vehicle, selectedClassFilter))
+                filterVehicleByClass(vehicle, selectedClassFilter)
+                && filterVehicleByText(vehicle, searchQuery))
     }, [operatorVehiclesResponse, searchQuery, selectedClassFilter])
 
-    const { currentVehicles, formerVehicles } = useMemo(
-        () => classifyVehicles(filteredVehicles),
-        [filteredVehicles]
+    const { currentVehicles, formerVehicles, futureVehicles } = useMemo(
+        () => classifyVehicles(filteredVehicles, startDate, endDate),
+        [filteredVehicles, startDate, endDate]
     )
 
     return (
@@ -115,6 +124,10 @@ const Content = ({ operatorId }: ContentProps) => {
                         searchQuery={searchQuery}
                         setSearchQuery={setSearchQuery}
                         classGroups={classGroups}
+                        startDate={startDate}
+                        setStartDate={setStartDate}
+                        endDate={endDate}
+                        setEndDate={setEndDate}
                         selectedClassFilter={selectedClassFilter}
                         setSelectedClassFilter={setSelectedClassFilter}
                         filteredVehicles={filteredVehicles}
@@ -134,8 +147,15 @@ const Content = ({ operatorId }: ContentProps) => {
                                 />
                             )}
                             {formerVehicles.length > 0 && (
-                                <FormerVehiclesCards
-                                    formerVehicles={formerVehicles}
+                                <NonCurrentVehiclesCards
+                                    vehicleType={"Former"}
+                                    vehicles={formerVehicles}
+                                />
+                            )}
+                            {futureVehicles.length > 0 && (
+                                <NonCurrentVehiclesCards
+                                    vehicleType={"Future"}
+                                    vehicles={futureVehicles}
                                 />
                             )}
                         </div>
