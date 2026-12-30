@@ -4,7 +4,6 @@ import { ClientContext } from "@/app/contexts/client"
 import { useContext, useMemo, useState } from "react"
 import { TrainOperatorVehicleSummary } from "@/app/api/types/train"
 import { ClassGroupOption, getClassGroups } from "@/app/utils/train/vehicles"
-import ErrorCard from "./ErrorCard"
 import LoadingCards from "@/app/components/LoadingCards"
 import Header from "./Header"
 import NoVehiclesCard from "./NoVehiclesCard"
@@ -12,6 +11,7 @@ import CurrentVehiclesCards from "./CurrentVehiclesCards"
 import NonCurrentVehiclesCards from "./FormerVehiclesCards"
 import { filterByText } from "@/app/utils/filter"
 import { getIsoDateString } from "@/app/utils/datetime"
+import ErrorCard from "@/app/components/ErrorCard"
 
 const filterVehicleByClass = (vehicle: TrainOperatorVehicleSummary, selectedClassFilter: string): boolean => {
     if (selectedClassFilter !== "all") {
@@ -112,55 +112,60 @@ const Content = ({ operatorId }: ContentProps) => {
         [filteredVehicles, startDate, endDate]
     )
 
+    if (error) {
+        const [title, message] =
+            error.detail === "Not Found"
+                ? ["Operator not found", `Operator ${operatorId} does not exist`]
+                : ["Failed to load operator vehicles", `Could not retrieve vehicles for operator ${operatorId}`]
+        return <ErrorCard title={title} message={message} />
+    }
+
     return (
         isLoading
             ? <LoadingCards />
-            : error
-                ? <ErrorCard operatorId={operatorId} error={error} />
-                :
-                <div className="max-w-7xl mx-auto p-6 space-y-8">
-                    <Header
-                        operatorVehiclesResponse={operatorVehiclesResponse}
-                        searchQuery={searchQuery}
-                        setSearchQuery={setSearchQuery}
-                        classGroups={classGroups}
-                        startDate={startDate}
-                        setStartDate={setStartDate}
-                        endDate={endDate}
-                        setEndDate={setEndDate}
-                        selectedClassFilter={selectedClassFilter}
-                        setSelectedClassFilter={setSelectedClassFilter}
-                        filteredVehicles={filteredVehicles}
-                    />
+            : <div className="max-w-7xl mx-auto p-6 space-y-8">
+                <Header
+                    operatorVehiclesResponse={operatorVehiclesResponse}
+                    searchQuery={searchQuery}
+                    setSearchQuery={setSearchQuery}
+                    classGroups={classGroups}
+                    startDate={startDate}
+                    setStartDate={setStartDate}
+                    endDate={endDate}
+                    setEndDate={setEndDate}
+                    selectedClassFilter={selectedClassFilter}
+                    setSelectedClassFilter={setSelectedClassFilter}
+                    filteredVehicles={filteredVehicles}
+                />
 
-                    {filteredVehicles.length === 0 ? (
-                        <NoVehiclesCard
-                            searchQuery={searchQuery}
-                            selectedClassFilter={selectedClassFilter}
-                        />
-                    ) : (
-                        <div className="space-y-8">
-                            {currentVehicles.length > 0 && (
-                                <CurrentVehiclesCards
-                                    currentVehicles={currentVehicles}
-                                    formerVehicles={formerVehicles}
-                                />
-                            )}
-                            {formerVehicles.length > 0 && (
-                                <NonCurrentVehiclesCards
-                                    vehicleType={"Former"}
-                                    vehicles={formerVehicles}
-                                />
-                            )}
-                            {futureVehicles.length > 0 && (
-                                <NonCurrentVehiclesCards
-                                    vehicleType={"Future"}
-                                    vehicles={futureVehicles}
-                                />
-                            )}
-                        </div>
-                    )}
-                </div>
+                {filteredVehicles.length === 0 ? (
+                    <NoVehiclesCard
+                        searchQuery={searchQuery}
+                        selectedClassFilter={selectedClassFilter}
+                    />
+                ) : (
+                    <div className="space-y-8">
+                        {currentVehicles.length > 0 && (
+                            <CurrentVehiclesCards
+                                currentVehicles={currentVehicles}
+                                formerVehicles={formerVehicles}
+                            />
+                        )}
+                        {formerVehicles.length > 0 && (
+                            <NonCurrentVehiclesCards
+                                vehicleType={"Former"}
+                                vehicles={formerVehicles}
+                            />
+                        )}
+                        {futureVehicles.length > 0 && (
+                            <NonCurrentVehiclesCards
+                                vehicleType={"Future"}
+                                vehicles={futureVehicles}
+                            />
+                        )}
+                    </div>
+                )}
+            </div>
     )
 }
 
