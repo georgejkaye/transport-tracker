@@ -14,8 +14,7 @@ export const ClassStatsPane = ({ topClasses }: ClassStatsPaneProps) => {
           title="Top class (count)"
           colour="#760588"
           getItemName={(cls) =>
-            `Class ${cls.class_no}${
-              cls.name ? ` (${cls.name})` : ""
+            `Class ${cls.class_no}${cls.name ? ` (${cls.name})` : ""
             }`
           }
           getStatValue={(cls) => `${cls.count} legs`}
