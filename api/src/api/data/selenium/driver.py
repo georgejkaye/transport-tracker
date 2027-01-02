@@ -34,6 +34,19 @@ class SeleniumDriver(Driver):
         options.page_load_strategy = "eager"
         if headless:
             options.add_argument("--headless")
+
+        # Collapse content processes & spare process pool
+        options.set_preference("fission.autostart", False)
+        options.set_preference("dom.ipc.processCount", 1)
+        options.set_preference("dom.ipc.processCount.webIsolated", 1)
+        options.set_preference("dom.ipc.keepProcessesAlive.web", 1)
+        options.set_preference("browser.tabs.remote.warmup.enabled", False)
+
+        # Cut software WebRender / animation CPU burn
+        options.set_preference("gfx.webrender.software", True)
+        options.set_preference("image.animation_mode", "none")
+        options.set_preference("toolkit.cosmeticAnimations.enabled", False)
+
         self.driver = Firefox(options)
 
     def get_page_html(
