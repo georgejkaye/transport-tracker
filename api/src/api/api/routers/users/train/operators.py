@@ -3,6 +3,10 @@ from datetime import datetime, timedelta
 from decimal import Decimal
 from typing import Optional
 
+from api.db.functions.select.train.user.units import (
+    select_transport_user_units_by_user_id_and_operator_fetchall,
+)
+from api.db.types.train.stock import TrainVehicleReference
 from fastapi import APIRouter, HTTPException, Request
 
 from api.api.extract.train.users.operators import (
@@ -158,4 +162,16 @@ def get_user_operator_by_year(
         operator.distance,
         operator.delay,
         create_page(operator.legs or [], operator.count, size, page, request),
+    )
+
+
+@router.get(
+    "/{operator_id}/vehicles",
+    summary="Get operator vehicles a user has travelled on",
+)
+async def get_user_operator_vehicles(
+    user_id: int, operator_id: int
+) -> list[TrainVehicleReference]:
+    return select_transport_user_units_by_user_id_and_operator_fetchall(
+        get_db_connection(), user_id, operator_id
     )
