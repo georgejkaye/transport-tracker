@@ -34,3 +34,12 @@ CREATE TABLE IF NOT EXISTS train_vehicle_operator (
     FOREIGN KEY (train_operator_id) REFERENCES train_operator (train_operator_id),
     FOREIGN KEY (train_brand_id) REFERENCES train_brand (train_brand_id)
 );
+
+CREATE EXTENSION IF NOT EXISTS btree_gist;
+
+ALTER TABLE train_vehicle_operator
+ADD CONSTRAINT excl_vehicle_operator_dates
+EXCLUDE USING gist (
+    train_vehicle_id WITH =,
+    dates WITH &&
+);
