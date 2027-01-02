@@ -123,7 +123,7 @@ def _generate_sql_for_csv(i: int, full_path: Path) -> None:
         brand_id = file_parts[1]
         script_name = file_parts[2]
     else:
-        print(f"Could not parse {candidate_file_to_remove}, skipping..")
+        print(f"Could not parse {full_path}, skipping..")
         return
 
     with open(full_path, encoding="utf-8") as f:
