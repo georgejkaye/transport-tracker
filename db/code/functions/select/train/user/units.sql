@@ -2,6 +2,7 @@ DROP FUNCTION IF EXISTS select_transport_user_train_unit_count_by_user_id;
 DROP FUNCTION IF EXISTS select_transport_user_train_unit_by_user_id_order_count;
 DROP FUNCTION IF EXISTS select_transport_user_train_unit_by_user_id_and_unit_no;
 DROP FUNCTION IF EXISTS select_transport_user_train_unit_stats_by_user_id;
+DROP FUNCTION IF EXISTS select_transport_user_units_by_user_id_and_operator;
 
 CREATE FUNCTION select_transport_user_train_unit_count_by_user_id (
     p_user_id INTEGER_NOTNULL,
@@ -348,4 +349,30 @@ FROM (
         train_leg_stock_unit_summary_view.subclass_no,
         train_leg_stock_unit_summary_view.cars
 ) train_leg_unit_stock
+$$;
+
+CREATE FUNCTION select_transport_user_units_by_user_id_and_operator (
+    p_user_id INTEGER_NOTNULL,
+    p_operator_id INTEGER_NOTNULL
+)
+RETURNS SETOF train_vehicle_reference
+LANGUAGE sql
+AS
+$$
+SELECT
+    train_vehicle.train_vehicle_id,
+    train_vehicle.vehicle_no,
+    train_vehicle.name
+FROM train_leg_stock_unit_summary_view
+INNER JOIN train_vehicle
+ON train_leg_stock_unit_summary_view.train_vehicle_id
+    = train_vehicle.train_vehicle_id
+INNER JOIN transport_user_train_leg
+ON train_leg_stock_unit_summary_view.train_leg_id
+    = transport_user_train_leg.train_leg_id
+INNER JOIN train_vehicle_operator
+ON train_vehicle.train_vehicle_id
+    = train_vehicle_operator.train_vehicle_id
+WHERE transport_user_train_leg.user_id = p_user_id
+AND train_vehicle_operator.train_operator_id = p_operator_id;
 $$;
