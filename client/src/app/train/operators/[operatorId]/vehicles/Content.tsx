@@ -5,13 +5,14 @@ import { useContext, useMemo, useState } from "react"
 import { TrainOperatorVehicleSummary } from "@/app/api/types/train"
 import { ClassGroupOption, getClassGroups } from "@/app/utils/train/vehicles"
 import LoadingCards from "@/app/components/LoadingCards"
-import Header from "./Header"
+import Header, { SeenStatusFilter } from "./Header"
 import NoVehiclesCard from "./NoVehiclesCard"
 import CurrentVehiclesCards from "./CurrentVehiclesCards"
-import NonCurrentVehiclesCards from "./FormerVehiclesCards"
+import NonCurrentVehiclesCards from "./NonCurrentVehiclesCards"
 import { filterByText } from "@/app/utils/filter"
 import { getIsoDateString } from "@/app/utils/datetime"
 import ErrorCard from "@/app/components/ErrorCard"
+import { UserContext } from "@/app/contexts/user"
 
 const filterVehicleByClass = (vehicle: TrainOperatorVehicleSummary, selectedClassFilter: string): boolean => {
     if (selectedClassFilter !== "all") {
@@ -78,8 +79,10 @@ interface ContentProps {
 const Content = ({ operatorId }: ContentProps) => {
     const today = getIsoDateString(new Date())
     const { client } = useContext(ClientContext)
+    const { user } = useContext(UserContext)
     const [searchQuery, setSearchQuery] = useState("")
     const [selectedClassFilter, setSelectedClassFilter] = useState<string>("all")
+    const [seenFilter, setSeenFilter] = useState<SeenStatusFilter>("all")
     const [startDate, setStartDate] = useState<string>(today)
     const [endDate, setEndDate] = useState<string>(today)
 
@@ -91,6 +94,26 @@ const Content = ({ operatorId }: ContentProps) => {
         params: { path: { operator_id: operatorId } },
     })
 
+    const { data: userOperatorVehiclesResponse } = client.useQuery(
+        "get",
+        "/users/{user_id}/train/operators/{operator_id}/vehicles",
+        {
+            params: {
+                path: {
+                    user_id: 1,
+                    operator_id: operatorId,
+                },
+            },
+        }, { enabled: !!user }
+    )
+
+    const userVehicleIds = useMemo<Set<number>>(() => {
+        if (!userOperatorVehiclesResponse) {
+            return new Set()
+        }
+        return new Set(userOperatorVehiclesResponse.map(vehicle => vehicle.train_vehicle_id))
+    }, [userOperatorVehiclesResponse])
+
     const classGroups = useMemo<ClassGroupOption[]>(() =>
         operatorVehiclesResponse
             ? getClassGroups(operatorVehiclesResponse.vehicles)
@@ -101,11 +124,23 @@ const Content = ({ operatorId }: ContentProps) => {
         if (!operatorVehiclesResponse) {
             return []
         }
-        return operatorVehiclesResponse.vehicles.filter(
-            vehicle =>
-                filterVehicleByClass(vehicle, selectedClassFilter)
-                && filterVehicleByText(vehicle, searchQuery))
-    }, [operatorVehiclesResponse, searchQuery, selectedClassFilter])
+        return operatorVehiclesResponse.vehicles.filter((vehicle) => {
+            if (!filterVehicleByClass(vehicle, selectedClassFilter)) {
+                return false
+            }
+            if (!filterVehicleByText(vehicle, searchQuery)) {
+                return false
+            }
+            const isSeen = userVehicleIds.has(vehicle.train_vehicle_id)
+            if (seenFilter === "seen" && !isSeen) {
+                return false
+            }
+            if (seenFilter === "unseen" && isSeen) {
+                return false
+            }
+            return true
+        })
+    }, [operatorVehiclesResponse, searchQuery, selectedClassFilter, seenFilter, userVehicleIds])
 
     const { currentVehicles, formerVehicles, futureVehicles } = useMemo(
         () => classifyVehicles(filteredVehicles, startDate, endDate),
@@ -135,7 +170,10 @@ const Content = ({ operatorId }: ContentProps) => {
                     setEndDate={setEndDate}
                     selectedClassFilter={selectedClassFilter}
                     setSelectedClassFilter={setSelectedClassFilter}
+                    seenFilter={seenFilter}
+                    setSeenFilter={setSeenFilter}
                     filteredVehicles={filteredVehicles}
+                    userCount={userOperatorVehiclesResponse ? userVehicleIds.size : undefined}
                 />
 
                 {filteredVehicles.length === 0 ? (
@@ -149,18 +187,21 @@ const Content = ({ operatorId }: ContentProps) => {
                             <CurrentVehiclesCards
                                 currentVehicles={currentVehicles}
                                 formerVehicles={formerVehicles}
+                                userVehicleIds={userVehicleIds}
                             />
                         )}
                         {formerVehicles.length > 0 && (
                             <NonCurrentVehiclesCards
                                 vehicleType={"Former"}
                                 vehicles={formerVehicles}
+                                userVehicleIds={userVehicleIds}
                             />
                         )}
                         {futureVehicles.length > 0 && (
                             <NonCurrentVehiclesCards
                                 vehicleType={"Future"}
                                 vehicles={futureVehicles}
+                                userVehicleIds={userVehicleIds}
                             />
                         )}
                     </div>

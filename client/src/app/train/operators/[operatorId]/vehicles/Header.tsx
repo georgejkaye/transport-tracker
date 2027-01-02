@@ -2,18 +2,23 @@ import { TrainOperatorVehiclesResponse, TrainOperatorVehicleSummary } from "@/ap
 import DatePicker from "@/app/components/forms/DatePicker"
 import { ClassGroupOption } from "@/app/utils/train/vehicles"
 
+export type SeenStatusFilter = "all" | "seen" | "unseen"
+
 interface HeaderProps {
     operatorVehiclesResponse: TrainOperatorVehiclesResponse | undefined
     searchQuery: string
     setSearchQuery: (searchQuery: string) => void
     selectedClassFilter: string
     setSelectedClassFilter: (selectedClassFilter: string) => void
+    seenFilter: SeenStatusFilter
+    setSeenFilter: (seenFilter: SeenStatusFilter) => void
     startDate: string
     setStartDate: (startDate: string) => void
     endDate: string
     setEndDate: (endDate: string) => void
     filteredVehicles: TrainOperatorVehicleSummary[]
     classGroups: ClassGroupOption[]
+    userCount?: number
 }
 
 const toInputDateString = (date: Date = new Date()): string => {
@@ -29,12 +34,15 @@ const Header = ({
     setSearchQuery,
     selectedClassFilter,
     setSelectedClassFilter,
+    seenFilter,
+    setSeenFilter,
     startDate,
     setStartDate,
     endDate,
     setEndDate,
     filteredVehicles,
     classGroups,
+    userCount,
 }: HeaderProps) => {
     const today = toInputDateString()
 
@@ -42,12 +50,19 @@ const Header = ({
     const endYear = operatorVehiclesResponse?.end_date?.substring(0, 4) ?? ""
     const yearString = startYear || endYear ? ` (${startYear}-${endYear})` : ""
 
+    const totalVehicles = operatorVehiclesResponse?.vehicles.length ?? 0
+    const touchedPercentage =
+        userCount !== undefined && totalVehicles > 0
+            ? Math.round((userCount / totalVehicles) * 100)
+            : null
+
     const showClassDropdown =
         classGroups.length > 1 || (classGroups.length === 1 && classGroups[0] && classGroups[0].subclasses.length > 1)
 
     const hasActiveFilters =
         searchQuery.trim() !== "" ||
         selectedClassFilter !== "all" ||
+        seenFilter !== "all" ||
         startDate !== today ||
         endDate !== today
 
@@ -68,6 +83,7 @@ const Header = ({
     const handleReset = () => {
         setSearchQuery("")
         setSelectedClassFilter("all")
+        setSeenFilter("all")
         setStartDate(today)
         setEndDate(today)
     }
@@ -79,9 +95,20 @@ const Header = ({
                     {operatorVehiclesResponse?.name}
                     {yearString} vehicles
                 </h1>
-                <p aria-live="polite" className="text-sm text-gray-500">
-                    Showing {filteredVehicles.length} of {operatorVehiclesResponse?.vehicles.length ?? 0} vehicles
-                </p>
+                <div aria-live="polite" className="flex flex-wrap items-center gap-x-2 text-sm text-gray-500">
+                    <span>
+                        Showing {filteredVehicles.length} of {totalVehicles} vehicles
+                    </span>
+                    {userCount !== undefined && (
+                        <>
+                            <span aria-hidden="true">•</span>
+                            <span className="font-medium text-blue-600">
+                                {userCount} / {totalVehicles} seen
+                                {touchedPercentage !== null && ` (${touchedPercentage}%)`}
+                            </span>
+                        </>
+                    )}
+                </div>
             </div>
 
             <div
@@ -107,6 +134,19 @@ const Header = ({
                                 ))}
                             </optgroup>
                         ))}
+                    </select>
+                )}
+
+                {userCount !== undefined && (
+                    <select
+                        aria-label="Filter by seen status"
+                        value={seenFilter}
+                        onChange={(e) => setSeenFilter(e.target.value as SeenStatusFilter)}
+                        className="px-3 py-2 border border-gray-300 rounded-md text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    >
+                        <option value="all">All status</option>
+                        <option value="seen">Seen</option>
+                        <option value="unseen">Unseen</option>
                     </select>
                 )}
 
