@@ -1,44 +1,19 @@
 import os
-from os.path import isfile, join
 import sys
+from os.path import isfile, join
+from pathlib import Path
 
-input_folder = sys.argv[1]
-output_folder = sys.argv[2]
-script_prefix = sys.argv[3]
 
-i = 0
+def _remove_previous_sql_files(output_folder: Path) -> None:
+    for candidate_file_to_remove in os.listdir(output_folder):
+        if script_prefix in candidate_file_to_remove:
+            full_path_to_remove = join(output_folder, candidate_file_to_remove)
+            print(f"Removing {full_path_to_remove}...")
+            os.remove(full_path_to_remove)
 
-for file in os.listdir(output_folder):
-    if script_prefix in file:
-        os.remove(join(output_folder, file))
 
-for file in os.listdir(input_folder):
-    full_path = join(input_folder, file)
-
-    if isfile(full_path):
-        file_name = file.split(".")[0]
-        file_parts = file_name.split("-")
-        if len(file_parts) == 2:
-            operator_id = file_parts[0]
-            brand_id = "NULL"
-            script_name = file_parts[1]
-        elif len(file_parts) == 3:
-            operator_id = file_parts[0]
-            brand_id = file_parts[1]
-            script_name = file_parts[2]
-        else:
-            print(f"Could not parse {file}, skipping")
-            continue
-
-        with open(full_path, encoding="utf-8") as f:
-            next(f, None)
-            csv_string = "\n".join(
-                line for line in f.read().splitlines() if line.strip()
-            )
-
-        print(f"Processing {full_path}")
-
-        output_string = """BEGIN;
+def _wrap_in_sql(csv_string: str, operator_id: str, brand_id: str) -> str:
+    return """BEGIN;
 
 CREATE TEMP TABLE staging_fleet (
     class_no          integer,
@@ -133,9 +108,55 @@ ON train_vehicle.vehicle_no = staging_fleet.vehicle_no;
 COMMIT;
 """.format(csv_string=csv_string, operator_id=operator_id, brand_id=brand_id)
 
-        with open(
-            join(output_folder, f"{script_prefix}-{i}-{file_name}.sql"), "w"
-        ) as f:
-            f.write(output_string)
 
-        i = i + 1
+def _generate_sql_for_csv(i: int, full_path: Path) -> None:
+    print(f"Processing {full_path}...")
+
+    file_name = full_path.name.split(".")[0]
+    file_parts = file_name.split("-")
+    if len(file_parts) == 2:
+        operator_id = file_parts[0]
+        brand_id = "NULL"
+        script_name = file_parts[1]
+    elif len(file_parts) == 3:
+        operator_id = file_parts[0]
+        brand_id = file_parts[1]
+        script_name = file_parts[2]
+    else:
+        print(f"Could not parse {candidate_file_to_remove}, skipping..")
+        return
+
+    with open(full_path, encoding="utf-8") as f:
+        next(f, None)
+        csv_string = "\n".join(
+            line for line in f.read().splitlines() if line.strip()
+        )
+
+    output_string = _wrap_in_sql(csv_string, operator_id, brand_id)
+
+    output_file_name = f"{script_prefix}-{i:03d}-{script_name}.sql"
+    full_output_path = join(output_folder, output_file_name)
+
+    print(f"Writing to {full_output_path}...")
+
+    with open(full_output_path, "w") as f:
+        f.write(output_string)
+
+
+def _write_new_sql_files(input_folder: Path) -> None:
+    for i, csv_file in enumerate(os.listdir(input_folder)):
+        full_csv_path = Path(input_folder) / csv_file
+
+        if not isfile(full_csv_path):
+            print(f"Skipping {full_csv_path}, is directory")
+        else:
+            _generate_sql_for_csv(i, full_csv_path)
+
+
+if __name__ == "__main__":
+    input_folder = Path(sys.argv[1])
+    output_folder = Path(sys.argv[2])
+    script_prefix = sys.argv[3]
+
+    _remove_previous_sql_files(output_folder)
+    _write_new_sql_files(input_folder)
