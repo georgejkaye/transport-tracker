@@ -38,6 +38,9 @@ CREATE TABLE IF NOT EXISTS train_vehicle_operator (
 CREATE EXTENSION IF NOT EXISTS btree_gist;
 
 ALTER TABLE train_vehicle_operator
+DROP CONSTRAINT IF EXISTS excl_vehicle_operator_dates;
+
+ALTER TABLE train_vehicle_operator
 ADD CONSTRAINT excl_vehicle_operator_dates
 EXCLUDE USING gist (
     train_vehicle_id WITH =,
