@@ -160,7 +160,7 @@ cache
 .volume
 api/data
 api/openapi
-data
+/data
 
 # Generated db code
 
