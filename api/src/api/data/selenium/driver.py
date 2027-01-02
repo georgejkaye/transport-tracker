@@ -34,6 +34,19 @@ class SeleniumDriver(Driver):
         options.page_load_strategy = "eager"
         if headless:
             options.add_argument("--headless")
+
+        # Collapse content processes & spare process pool
+        options.set_preference("fission.autostart", False)
+        options.set_preference("dom.ipc.processCount", 1)
+        options.set_preference("dom.ipc.processCount.webIsolated", 1)
+        options.set_preference("dom.ipc.keepProcessesAlive.web", 1)
+        options.set_preference("browser.tabs.remote.warmup.enabled", False)
+
+        # Cut software WebRender / animation CPU burn
+        options.set_preference("gfx.webrender.software", True)
+        options.set_preference("image.animation_mode", "none")
+        options.set_preference("toolkit.cosmeticAnimations.enabled", False)
+
         self.driver = Firefox(options)
 
     def get_page_html(
@@ -44,6 +57,14 @@ class SeleniumDriver(Driver):
         html = self.driver.page_source
         soup = BeautifulSoup(html, "html.parser")
         return soup
+
+    def switch_to_new_tab(self) -> None:
+        original_tab = self.driver.current_window_handle
+        self.driver.switch_to.new_window("tab")
+        new_tab = self.driver.current_window_handle
+        self.driver.switch_to.window(original_tab)
+        self.driver.close()
+        self.driver.switch_to.window(new_tab)
 
 
 class DriverManager(Driver):
@@ -67,6 +88,12 @@ class DriverManager(Driver):
     def __enter__(self) -> "DriverManager":
         return self
 
+    def clear_tab(self) -> None:
+        self._executor.submit(self._clear_tab).result()
+
+    def _clear_tab(self) -> None:
+        self._driver_future.result().switch_to_new_tab()
+
     def get_page_html(
         self, url: str, action: Callable[[WebDriver], None] = do_nothing
     ) -> BeautifulSoup:
@@ -75,7 +102,9 @@ class DriverManager(Driver):
     def _get_page_html(
         self, url: str, action: Callable[[WebDriver], None]
     ) -> BeautifulSoup:
-        return self._driver_future.result().get_page_html(url, action)
+        soup = self._driver_future.result().get_page_html(url, action)
+        self._clear_tab()
+        return soup
 
     def __exit__(
         self,
