@@ -58,6 +58,14 @@ class SeleniumDriver(Driver):
         soup = BeautifulSoup(html, "html.parser")
         return soup
 
+    def switch_to_new_tab(self) -> None:
+        original_tab = self.driver.current_window_handle
+        self.driver.switch_to.new_window("tab")
+        new_tab = self.driver.current_window_handle
+        self.driver.switch_to.window(original_tab)
+        self.driver.close()
+        self.driver.switch_to.window(new_tab)
+
 
 class DriverManager(Driver):
     def __init__(
@@ -80,6 +88,12 @@ class DriverManager(Driver):
     def __enter__(self) -> "DriverManager":
         return self
 
+    def clear_tab(self) -> None:
+        self._executor.submit(self._clear_tab).result()
+
+    def _clear_tab(self) -> None:
+        self._driver_future.result().switch_to_new_tab()
+
     def get_page_html(
         self, url: str, action: Callable[[WebDriver], None] = do_nothing
     ) -> BeautifulSoup:
@@ -88,7 +102,9 @@ class DriverManager(Driver):
     def _get_page_html(
         self, url: str, action: Callable[[WebDriver], None]
     ) -> BeautifulSoup:
-        return self._driver_future.result().get_page_html(url, action)
+        soup = self._driver_future.result().get_page_html(url, action)
+        self._clear_tab()
+        return soup
 
     def __exit__(
         self,
